@@ -47,22 +47,21 @@ button, input { font: inherit; color: inherit; }
 .hero { position: relative; overflow: hidden; isolation: isolate; padding: 128px 0 0; }
 .scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(70% 90% at 88% 100%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), linear-gradient(180deg, #02040a, #070c1b); }
 .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.scene .worlds { position: absolute; right: max(-20px, calc(50% - 740px)); bottom: 16px; height: min(calc(100% - 76px), 46vw); aspect-ratio: 5 / 4; }
-.scene img { position: absolute; width: 100%; animation: float var(--time) ease-in-out infinite alternate; }
-@keyframes float { from { transform: translateY(6px); } to { transform: translateY(-10px); } }
-.scene .desert { bottom: 0; }
-.scene .ship { width: 40%; left: 0; top: 0; }
-.scene .city { width: 65%; right: 8%; bottom: 0; }
+/* the worlds share one scale: --across is how many pixels of the renders the box is wide */
+.scene .worlds { --across: 1180; position: absolute; right: max(0px, calc(50% - 720px)); bottom: 16px; height: min(calc(100% - 76px), 46vw); aspect-ratio: 5 / 4; }
+.worlds > div { position: absolute; width: calc(var(--width) / var(--across) * 100%); animation: float var(--time) ease-in-out infinite alternate; }
+.worlds img { display: block; width: 100%; height: auto; }
+.worlds canvas { position: absolute; left: 0; top: 0; }
+@keyframes float { from { transform: translateY(5px); } to { transform: translateY(-7px); } }
+.scene .station, .scene .city, .scene .fighter { right: 0; bottom: 4%; }
+.scene.city .worlds { --across: 1400; }
 /* the front page shows all of them */
+#opensaga-home .hero { min-height: min(780px, 94svh); }
 .scene.worlds { background: radial-gradient(60% 80% at 78% 60%, #1a2350, transparent 75%), linear-gradient(180deg, #05070d, #0a0f24); }
-#opensaga-home .hero { min-height: min(760px, 92svh); }
-.scene.worlds .worlds { height: min(calc(100% - 80px), 44vw); aspect-ratio: 4 / 3; }
-.scene.worlds .temple { width: 51%; left: 0; bottom: 0; }
-.scene.worlds .city { width: 50%; }
-.scene.worlds .desert { width: 50%; left: 16%; top: 4%; bottom: auto; }
-.scene.worlds .ship { width: 25%; left: 0; top: 0; }
-.scene.worlds .loose { bottom: 0; }
-.scene.ship .ship { width: 82%; top: 18%; left: auto; right: 0; }
+.scene.worlds .worlds { --across: 1840; height: min(calc(100% - 80px), 44vw); aspect-ratio: 4 / 3; }
+.scene.worlds .temple { left: 0; bottom: 0; }
+.scene.worlds .city { right: 0; bottom: 0; }
+.scene.worlds .station { --across: 2350; left: 17%; right: auto; bottom: auto; top: -5%; } /* farther away */
 .hero.away .scene * { animation-play-state: paused; }
 .scene::after { content: ""; position: absolute; inset: auto 0 0; height: 110px; background: linear-gradient(180deg, transparent, var(--bg)); }
 

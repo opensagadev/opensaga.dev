@@ -2,15 +2,31 @@
 
 from __future__ import annotations
 
+import json
 import random
+from html import escape
+from pathlib import Path
 
+WORLDS = Path(__file__).parents[1] / "site/shared/worlds"
 # Each scene lists its worlds with the seconds that one drift up or down takes; decomp.css places them.
 SCENES = {
-    "worlds": {"desert": 9, "ship": 6, "city": 11, "temple": 10, "loose": 7},
-    "desert": {"desert": 9, "ship": 6},
+    "worlds": {"station": 9, "city": 11, "temple": 10},
+    "station": {"station": 9},
     "city": {"city": 10},
-    "ship": {"ship": 6},
+    "fighter": {"fighter": 6},
 }
+
+
+def _world(name, seconds, root):
+    about = json.loads((WORLDS / f"{name}.json").read_text(encoding="utf-8"))
+    moves = about.get("moves")
+    canvas = ""
+    if moves:
+        data = escape(json.dumps(moves, separators=(",", ":")))
+        canvas = (f'<canvas data-sheet="{root}worlds/{name}-moves.webp" data-moves="{data}"'
+                  f' style="width: {100 * moves["width"] / about["width"]:.3f}%"></canvas>')
+    return (f'<div class="{name}" style="--time: {seconds}s; --width: {about["width"]}">'
+            f'<img src="{root}worlds/{name}.webp" width="{about["width"]}" height="{about["height"]}" alt="">{canvas}</div>')
 
 
 def render_scene(name, root):
@@ -21,7 +37,6 @@ def render_scene(name, root):
         f' r="{rng.choice((.6, .8, 1, 1.6))}" fill-opacity="{rng.uniform(.25, .95):.2f}"/>'
         for _ in range(240)
     )
-    worlds = "".join(f'<img class="{world}" src="{root}worlds/{world}.webp" alt="" style="--time: {time}s">'
-                     for world, time in SCENES[name].items())
+    worlds = "".join(_world(world, seconds, root) for world, seconds in SCENES[name].items())
     return (f'<div class="scene {name}" aria-hidden="true"><svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice">'
-            f'<g fill="#fff">{stars}</g></svg><div class="worlds">{worlds}</div></div>')
+            f'<g fill="#fff">{stars}</g></svg><div class="worlds">{worlds}</div></div><script type="module" src="{root}worlds.js"></script>')

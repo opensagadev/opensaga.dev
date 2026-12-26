@@ -11,21 +11,21 @@ from math import cos, pi, radians, sin
 
 import bmesh
 import bpy
-from mathutils import Euler, Matrix, Vector
+from mathutils import Matrix, Vector
 
 PLATE = .4
 GAP = .012  # between neighbours, on each side
 BEVEL = .035
 
 COLORS = {
-    "white": "#e9ebee", "light": "#a3a9b1", "grey": "#666d76", "dark": "#3b414a", "black": "#101216",
+    "white": "#e9ebee", "light": "#a3a9b1", "pale": "#b4bac1", "silver": "#8a9199", "grey": "#666d76", "dark": "#3b414a", "black": "#101216",
     "red": "#b3130f", "darkred": "#5e1512", "orange": "#d8661a", "yellow": "#f2b40c", "gold": "#d09a2c",
     "sand": "#dcc08a", "darksand": "#a88a5c", "clay": "#c48a52", "brown": "#51301c",
     "green": "#2c9a45", "lime": "#74ad2a", "darkgreen": "#1b6238",
     "blue": "#1553b0", "navy": "#263d73", "steel": "#526a88", "violet": "#7f63c4",
 }
-GLASS = {"window": "#ff9d14", "night": "#1b2f52", "water": "#2f9fe0", "canopy": "#1f7fd6", "engine": "#48c8ff", "lamp": "#ffd98a"}
-GLOW = {"window": 1.5, "engine": 9, "lamp": 12}
+GLASS = {"window": "#ff9d14", "laser": "#7dff8a", "night": "#1b2f52", "water": "#2f9fe0", "canopy": "#1f7fd6", "engine": "#48c8ff", "lamp": "#ffd98a"}
+GLOW = {"window": 1.5, "engine": 9, "laser": 3, "lamp": 12}
 
 
 def _linear(color):
@@ -223,15 +223,14 @@ class Build:
             thing.rotation_euler.z = radians(self.rng.uniform(-.12, .12))
 
 
-def stage(build, width, height, turn, tilt, span, look, samples, key=1.0):
-    """Light, camera and the settings of the renderer. `span` is how many studs the picture is wide."""
+def stage(samples, key=1.0, fill=1.0):
+    """The light and the settings of the renderer."""
     scene = bpy.context.scene
-    build.root.rotation_euler = Euler((0, 0, radians(turn)))
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = samples, True, 8
     scene.cycles.seed = 1977
+    scene.render.use_persistent_data = True
     scene.render.film_transparent = True
-    scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.render.image_settings.file_format, scene.render.image_settings.color_mode = "PNG", "RGBA"
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Punchy"
@@ -240,24 +239,66 @@ def stage(build, width, height, turn, tilt, span, look, samples, key=1.0):
     scene.world = world
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (.16, .22, .42, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = .75
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = .75 * fill
 
-    def lamp(position, size, power, color):
+    look = Vector((0, 0, 7))
+    for position, size, power, color in (
+        ((-26, -20, 34), 9, 26000 * key, (1, .9, .78)),    # the sun, from the left
+        ((30, -16, 12), 18, 5200 * fill, (.55, .68, 1)),   # cool fill on the right side
+        ((10, 34, 22), 16, 11000 * fill, (.6, .62, 1)),    # an edge of light from behind
+    ):
         data = bpy.data.lights.new("lamp", "AREA")
-        data.shape, data.size, data.energy, data.color = "DISK", size, power * key, color
+        data.shape, data.size, data.energy, data.color = "DISK", size, power, color
         thing = bpy.data.objects.new("lamp", data)
-        thing.location = Vector(position) + Vector(look)
-        thing.rotation_euler = (Vector(look) - thing.location).to_track_quat("-Z", "Y").to_euler()
+        thing.location = Vector(position) + look
+        thing.rotation_euler = (-Vector(position)).to_track_quat("-Z", "Y").to_euler()
         scene.collection.objects.link(thing)
-    lamp((-26, -20, 34), 9, 26000, (1, .9, .78))     # the sun, from the left
-    lamp((30, -16, 12), 18, 5200, (.55, .68, 1))     # cool fill on the right side
-    lamp((10, 34, 22), 16, 11000, (.6, .62, 1))      # an edge of light from behind
 
-    data = bpy.data.cameras.new("camera")
-    camera = bpy.data.objects.new("camera", data)
-    distance, angle = 90, radians(tilt)
-    camera.location = Vector(look) + Vector((0, -distance * cos(angle), distance * sin(angle)))
-    camera.rotation_euler = (Vector(look) - camera.location).to_track_quat("-Z", "Y").to_euler()
-    data.sensor_width, data.lens = 36, 36 * distance / span
-    scene.collection.objects.link(camera)
-    scene.camera = camera
+
+class Camera:
+    """Orthographic and always from the same height, so that every world has the same scale and the same angle."""
+
+    TILT = radians(30)
+    RIGHT, UP = Vector((1, 0, 0)), Vector((0, sin(TILT), cos(TILT)))
+
+    def __init__(self, boxes, scale):
+        """`boxes` are the (left, bottom, right, top) to show, from `extent`; `scale` is pixels for one stud."""
+        self.scale = scale
+        self.left, self.top = min(box[0] for box in boxes) - .5, max(box[3] for box in boxes) + .5
+        right, bottom = max(box[2] for box in boxes) + .5, min(box[1] for box in boxes) - .5
+        self.width, self.height = round((right - self.left) * scale), round((self.top - bottom) * scale)
+        data = bpy.data.cameras.new("camera")
+        data.type, data.sensor_fit, data.ortho_scale = "ORTHO", "HORIZONTAL", self.width / scale
+        data.clip_end = 400
+        camera = bpy.data.objects.new("camera", data)
+        away = Vector((0, -cos(self.TILT), sin(self.TILT)))
+        camera.location = away * 150 + self.RIGHT * (self.left + right) / 2 + self.UP * (self.top + bottom) / 2
+        camera.rotation_euler = away.to_track_quat("Z", "Y").to_euler()
+        scene = bpy.context.scene
+        scene.collection.objects.link(camera)
+        scene.camera = camera
+        scene.render.resolution_x, scene.render.resolution_y = self.width, self.height
+
+    @classmethod
+    def extent(cls, build):
+        """The box around a build in the plane of the picture, in studs."""
+        bpy.context.view_layer.update()
+        points = [thing.matrix_world @ Vector(corner) for thing in build.root.children for corner in thing.bound_box]
+        across, up = [point.dot(cls.RIGHT) for point in points], [point.dot(cls.UP) for point in points]
+        return min(across), min(up), max(across), max(up)
+
+    def pixels(self, box, margin):
+        """The same box in pixels from the top left, with a margin in studs, inside the picture."""
+        left, bottom, right, top = box
+        return (max(0, int((left - margin - self.left) * self.scale)), max(0, int((self.top - top - margin) * self.scale)),
+                min(self.width, int((right + margin - self.left) * self.scale)), min(self.height, int((self.top - bottom + margin) * self.scale)))
+
+    def render(self, picture, crop=None):
+        render = bpy.context.scene.render
+        render.use_border = render.use_crop_to_border = crop is not None
+        if crop:
+            # a little over the edge of the pixel, because Blender rounds down
+            render.border_min_x, render.border_max_x = ((x + .1) / self.width for x in (crop[0], crop[2]))
+            render.border_min_y, render.border_max_y = ((self.height - y + .1) / self.height for y in (crop[3], crop[1]))
+        render.filepath = str(picture)
+        bpy.ops.render.render(write_still=True)

@@ -196,5 +196,6 @@ def generate_site(output, data):
         shutil.copyfile(SITE_DIRECTORY.parent / "build" / name, output / name)
     for name in ("favicon.svg", "favicon.png"):
         shutil.copyfile(SHARED_DIRECTORY / "assets" / name, output / name)
-    shutil.copytree(SHARED_DIRECTORY / "worlds", output / "worlds", dirs_exist_ok=True)
+    shutil.copytree(SHARED_DIRECTORY / "worlds", output / "worlds", ignore=shutil.ignore_patterns("*.json"), dirs_exist_ok=True)
+    shutil.copyfile(SHARED_DIRECTORY / "worlds.js", output / "worlds.js")
     (output / ".nojekyll").touch()
