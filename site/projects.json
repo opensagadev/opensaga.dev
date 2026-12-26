@@ -1,0 +1,90 @@
+[
+  {
+    "id": "decomp",
+    "name": "Decomp",
+    "title": "Decompilations",
+    "about": "Source code that compiles back to the original game.",
+    "projects": [
+      {
+        "id": "saga-pc",
+        "game": "The Complete Saga",
+        "series": "LEGO® Star Wars™",
+        "platform": "windows",
+        "repo": "opensagadev/saga-pc",
+        "accent": "#62b4ff",
+        "scene": "space",
+        "headline": "exact"
+      },
+      {
+        "id": "lb1",
+        "game": "Batman: The Videogame",
+        "series": "LEGO®",
+        "platform": "windows",
+        "repo": "wasdhjklxyz/lb1",
+        "accent": "#ffd21f",
+        "scene": "city",
+        "headline": "exact"
+      },
+      {
+        "id": "lij",
+        "game": "Indiana Jones",
+        "series": "LEGO®",
+        "about": "In the works",
+        "accent": "#e08a4a"
+      },
+      {
+        "id": "saga",
+        "game": "The Complete Saga",
+        "series": "LEGO® Star Wars™",
+        "platform": "android",
+        "repo": "opensagadev/saga",
+        "accent": "#43e0a3",
+        "scene": "space",
+        "headline": "similar"
+      }
+    ]
+  },
+  {
+    "id": "recomp",
+    "name": "Recomp",
+    "title": "Recompilation",
+    "about": "The same game, built for today's computers.",
+    "projects": [
+      {
+        "id": "saga64",
+        "game": "The Complete Saga",
+        "series": "LEGO® Star Wars™",
+        "about": "Planned",
+        "repo": "opensagadev/saga64",
+        "accent": "#ff7d9c",
+        "page": "saga64"
+      }
+    ]
+  },
+  {
+    "id": "tools",
+    "name": "Tools",
+    "title": "Tools",
+    "about": "They run in your browser. Your files stay on your computer.",
+    "projects": [
+      {
+        "id": "nudat",
+        "icon": "archive",
+        "game": "Archive explorer",
+        "about": "Look inside DAT and OBB files",
+        "repo": "opensagadev/nudat",
+        "accent": "#b9a1ff",
+        "page": "nudat archive explorer"
+      },
+      {
+        "id": "nusave",
+        "icon": "save",
+        "game": "Save editor",
+        "about": "Edit PC and Android saves",
+        "repo": "opensagadev/nusave",
+        "accent": "#b9a1ff",
+        "page": "nusave save editor"
+      }
+    ]
+  }
+]

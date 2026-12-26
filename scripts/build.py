@@ -6,7 +6,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
-from decomps import READERS, build_data
+from decomps import build_data
 from pages import generate_site, load_decomps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ def run(*args, cwd=ROOT):
 def assemble(saga: Path, output: Path, *, skip_wasm=False):
     output.mkdir(parents=True, exist_ok=True)
     sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc'}
-    data = {decomp['id']: build_data(decomp, sources[decomp['id']]) for decomp in load_decomps() if decomp['id'] in READERS}
+    data = {decomp['id']: build_data(decomp, sources.get(decomp['id'])) for decomp in load_decomps()}
     generate_site(output, data)
     assets = output / 'assets'
     assets.mkdir(exist_ok=True)
@@ -27,17 +27,15 @@ def assemble(saga: Path, output: Path, *, skip_wasm=False):
     shutil.copyfile(ROOT / 'node_modules/fflate/esm/browser.js', assets / 'fflate.js')
     if skip_wasm:
         # A layout preview must clearly distinguish itself from a playable build.
-        for route in ['play', 'nudat', 'nusave']:
+        for route in ['saga', 'nudat', 'nusave']:
             path = output / route / 'index.html'
             html = path.read_text()
-            html = html.replace('<!--__PREVIEW__-->', '')
-            html = html.replace('<main class="site-container site-content">',
-                '<main class="site-container site-content"><p role="status" class="status-message">Layout preview. Run npm run build to compile the applications.</p>', 1)
+            html = html.replace('<main', '<p role="status" style="text-align: center">Layout preview. Run npm run build to compile the applications.</p>\n<main', 1)
             path.write_text(html)
     else:
         wasm = saga / 'bazel-bin/src'
         for name in ['saga.js', 'saga.wasm']:
-            shutil.copyfile(wasm / name, output / 'play' / name)
+            shutil.copyfile(wasm / name, output / 'saga' / name)
         for name in ['nudat', 'nusave']:
             shutil.copytree(ROOT / 'build' / name, output / name / 'pkg', dirs_exist_ok=True)
     versions = {}

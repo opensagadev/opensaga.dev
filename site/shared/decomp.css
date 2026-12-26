@@ -4,6 +4,7 @@
    (OFL). Each decompilation sets its own --accent on <body>. */
 @import "./tokens.css";
 @import "./header.css";
+@import "./player.css";
 @font-face { font-family: "Anton"; src: url("assets/decomp/anton.woff2") format("woff2"); font-display: swap; }
 
 :root {
@@ -46,7 +47,7 @@ button, input { font: inherit; color: inherit; }
 /* --- top bar ------------------------------------------------------------- */
 .top {
   position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 22px;
-  padding: 10px 24px; background: color-mix(in srgb, var(--bg) 76%, transparent);
+  padding: 10px max(24px, calc(50% - 636px)); background: color-mix(in srgb, var(--bg) 76%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 }
 .mark { font: 400 26px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
@@ -60,7 +61,18 @@ button, input { font: inherit; color: inherit; }
 .hero { position: relative; overflow: hidden; isolation: isolate; padding: 64px 0 0; }
 .scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(70% 90% at 88% 100%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), linear-gradient(180deg, #02040a, #070c1b); }
 .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.scene circle { fill: #fff; }
+.scene .lit { fill: var(--accent); opacity: .4; }
+.scene.city::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, #04071af0 25%, transparent 62%); }
+.scene .moon { fill: color-mix(in srgb, var(--accent) 45%, #fff); filter: drop-shadow(0 0 50px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.scene.bricks { background: linear-gradient(180deg, #02040a, #0a1024); }
+.scene.bricks .wall { inset: auto; right: max(-40px, calc(50% - 760px)); bottom: 0; width: min(60%, 860px); height: 100%; }
+.wall rect { fill: var(--c); stroke: #0004; }
+.wall text { font: 600 12px var(--mono); fill: #000a; text-anchor: middle; }
+.wall .missing rect { fill: none; stroke: #fff2; stroke-dasharray: 4 4; }
+.wall .brick { animation: place .7s var(--wait) cubic-bezier(.3, 1.3, .6, 1) backwards; }
+.wall .falling { animation: hover 5s var(--wait) ease-in-out infinite alternate; }
+@keyframes place { from { transform: translateY(-420px); opacity: 0; } }
+@keyframes hover { from { transform: translateY(-14px); } to { transform: translateY(-40px) rotate(1.2deg); } }
 .planet {
   position: absolute; right: max(-140px, calc(50% - 780px)); bottom: -190px; width: 520px; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle at 30% 24%, transparent 32%, rgba(2, 4, 10, .72) 66%, #02040a 88%),
@@ -339,32 +351,26 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .actions .btn { padding: 12px 20px; }
 .actions .btn:first-child { grid-column: auto; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.card { position: relative; display: flex; flex-direction: column; padding: 24px; overflow: hidden; background: radial-gradient(90% 120% at 100% 0, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), var(--panel); border: 1px solid var(--line); border-radius: var(--r); transition: border-color .2s, transform .2s; }
+.card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 18px; padding: 24px; background: radial-gradient(90% 120% at 100% 0, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), var(--panel); border: 1px solid var(--line); border-radius: var(--r); transition: border-color .2s, transform .2s; }
 .card:has(h3 a):hover { border-color: var(--accent); transform: translateY(-2px); }
-.card h3 { margin: 0; font: 400 clamp(28px, 3vw, 38px)/1.05 var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--ink); }
+.card h3 { margin: 0; font: 400 clamp(26px, 2.8vw, 36px)/1.05 var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--ink); }
 .card h3 small { display: block; margin-bottom: 6px; font: 600 12px/1.3 var(--mono); letter-spacing: .1em; color: var(--accent); }
 .card h3 a { color: inherit; text-decoration: none; }
-.card h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link; the repository's stays above it */
-.card > p { flex: 1; margin: 12px 0 20px; color: var(--dim); }
-.card .soon { flex: none; margin: 14px 0 0; font: 600 13px var(--mono); color: var(--accent); }
-.card .big { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--dim); }
-.card .big b { font: 400 34px/1 var(--display); letter-spacing: var(--track); color: var(--accent); font-variant-numeric: tabular-nums; }
-.card progress { display: block; appearance: none; width: 100%; height: 8px; margin: 10px 0 0; border: 0; border-radius: 999px; overflow: hidden; background: var(--todo); }
-.card progress::-webkit-progress-bar { background: var(--todo); }
-.card progress::-webkit-progress-value { background: var(--accent); }
-.card progress::-moz-progress-bar { background: var(--accent); }
-.card .foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 13px; color: var(--dim); }
-.card .foot a { position: relative; z-index: 1; }
-.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.tool { padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); color: var(--dim); }
-.tool:hover { border-color: var(--accent); text-decoration: none; }
-.tool b { display: block; margin-bottom: 6px; font-size: 17px; color: var(--ink); }
+.card h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
+.card > svg:not(.strip) { width: 34px; height: 34px; fill: var(--accent); }
+.card svg.outline { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+.card p { grid-column: 1 / -1; margin: -8px 0 0; color: var(--dim); }
+.strip { grid-column: 1 / -1; width: 100%; fill: var(--accent); }
+.card .big { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: 14px; color: var(--dim); }
+.card .big b { font: 400 38px/1 var(--display); letter-spacing: var(--track); color: var(--accent); font-variant-numeric: tabular-nums; }
+.card .count { margin-left: auto; white-space: nowrap; }
+.kicker svg { display: block; width: 34px; height: 34px; fill: var(--accent); }
 .faq ul { margin: 0 0 14px; padding-left: 22px; color: var(--dim); }
 
 @media (max-width: 1000px) {
   .mapwrap { grid-template-columns: 1fr; }
   .tree { height: 340px; min-height: 0; }
-  .two, .tools { grid-template-columns: minmax(0, 1fr); }
+  .two { grid-template-columns: minmax(0, 1fr); }
   .stats { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
   .stats div:nth-child(3) { border-left: 0; padding-left: 0; }
   .fine { grid-template-columns: 1fr; gap: 18px; }
@@ -396,6 +402,13 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
   .saga { grid-template-columns: 1fr; gap: 10px; }
   .next { grid-template-columns: 62px minmax(0, 1fr); }
   .how { padding: 18px 16px; }
+}
+
+@media (max-width: 1000px) {
+  .scene.bricks .wall { width: 100%; right: -30%; opacity: .28; }
+}
+@media (max-width: 760px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

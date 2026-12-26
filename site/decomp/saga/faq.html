@@ -7,8 +7,16 @@
       <p>Every function is compared with the original, instruction by instruction. "Similar" gives a function credit for the part that lines up. "Identical" only counts functions whose machine code is exactly the same, so it is always the lower number.</p>
     </details>
     <details>
+      <summary>Why is the Windows version further along than Android?</summary>
+      <ul>
+        <li>Android mixes optimization levels: each file is built with anything from <code>-O0</code> to <code>-O3</code>, and we have to work out which.</li>
+        <li><code>-O3</code> inlines and unrolls a lot, which makes the original source harder to recognise.</li>
+        <li>For the Windows compiler, Visual C++ 2005, Microsoft publishes debug symbols. They helped us trace how it makes its decisions.</li>
+      </ul>
+    </details>
+    <details>
       <summary>Can I play it yet?</summary>
-      <p>You can try the current state in the <a href="../play/">experimental web build</a>. You need your own copy of the game files.</p>
+      <p>You can try the current state in the <a href="#play">experimental player</a>. You need your own copy of the game files.</p>
     </details>
     <details>
       <summary>How is this related to saga-pc?</summary>

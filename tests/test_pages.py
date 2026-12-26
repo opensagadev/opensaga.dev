@@ -30,15 +30,16 @@ class PagesTest(unittest.TestCase):
     def generate(self):
         data = {
             "saga": {"totals": self.totals, "functions": [[4096, 5, "m", "report_only_function"]]},
-            "saga-pc": {"totals": {**self.totals, "exact": 100}, "functions": []},
+            "saga-pc": {"totals": {**self.totals, "exact": 100}, "functions": [[4096, 5, "m", "f"]]},
+            "lb1": {"totals": {**self.totals, "exact": 100}, "functions": [[4096, 5, "m", "f"]]},
         }
         generate_site(self.output, data)
         assets = self.output / "assets"
         (assets / "d3.min.js").write_text("// test fixture")
         return {
             name: (self.output / name).read_text(encoding="utf-8")
-            for name in ("index.html", "saga/index.html", "saga-pc/index.html", "progress/index.html",
-                         "play/index.html", "nudat/index.html", "nusave/index.html")
+            for name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "saga64/index.html",
+                         "progress/index.html", "play/index.html", "nudat/index.html", "nusave/index.html")
         }
 
     def test_nudat_uses_shared_shell_and_owns_its_worker(self):
@@ -61,15 +62,20 @@ class PagesTest(unittest.TestCase):
             with self.subTest(percent=percent):
                 self.totals["similar"] = percent
                 home = self.generate()["index.html"]
-                bars = [attrs for tag, attrs in PageElements(home).elements if tag == "progress"]
-                self.assertEqual([bar["value"] for bar in bars], [expected, "100.00", "100.00"])
-                self.assertIn(f"{expected}%", home)
-        order = [home.index(text) for text in ('href="./saga/"', 'href="./saga-pc/"', 'href="https://lb1.dev/"', "Indiana Jones</h3>")]
+                self.assertIn(f"<b>{expected}%</b><span>similar</span>", home)
+                self.assertEqual(home.count("<b>100.00%</b><span>identical</span>"), 2)
+        cards = home[home.index('id="decomp"'):]
+        order = [cards.index(text) for text in ('href="./saga-pc/"', 'href="./lb1/"', "Indiana Jones</h3>", 'href="./saga/"',
+                                                'href="./saga64/"', 'href="./nudat/"', 'href="./nusave/"')]
         self.assertEqual(order, sorted(order))
+
+    def test_a_project_that_is_only_announced_has_no_link(self):
+        for name, page in self.generate().items():
+            self.assertNotIn("lij/", page, name)
 
     def test_each_decompilation_has_its_own_page_and_data(self):
         pages = self.generate()
-        for name, repository in (("saga", "opensagadev/saga"), ("saga-pc", "opensagadev/saga-pc")):
+        for name, repository in (("saga", "opensagadev/saga"), ("saga-pc", "opensagadev/saga-pc"), ("lb1", "wasdhjklxyz/lb1")):
             page = pages[f"{name}/index.html"]
             self.assertIn(f'href="https://github.com/{repository}"', page)
             self.assertIn("wasdhjklxyz/lb1", page)
@@ -80,21 +86,23 @@ class PagesTest(unittest.TestCase):
 
     def test_old_links_reach_the_player_and_the_progress_page(self):
         pages = self.generate()
-        home, moved, player = (pages[name] for name in ("index.html", "progress/index.html", "play/index.html"))
-        self.assertIn('new URL("./play/", location.href)', home)
-        self.assertIn("player.search = location.search", home)
-        self.assertIn('has("obb") ? "../play/" : "../saga/"', moved)
-        self.assertIn("next.search = location.search", moved)
-        self.assertIn('id="obb-file"', player)
-        self.assertIn('id="loading-screen"', player)
-        self.assertIn('src="./coi-serviceworker.js"', player)
-        self.assertIn('runtimeScript.src = "./saga.js"', player)
-        self.assertTrue((self.output / "play/coi-serviceworker.js").is_file())
+        self.assertIn('location.replace(`./play/${location.search}`)', pages["index.html"])
+        self.assertIn('new URL("../saga/", location.href)', pages["progress/index.html"])
+        self.assertIn('new URL("../saga/?play#play", location.href)', pages["play/index.html"])
         self.assertTrue((self.output / ".nojekyll").is_file())
-        self.assertFalse((self.output / "coi-serviceworker.js").exists())
+
+    def test_only_sagas_page_has_the_player(self):
+        pages = self.generate()
+        saga = pages.pop("saga/index.html")
+        for name in ("play", "obb-file", "loading-screen", "canvas"):
+            self.assertIn(f'id="{name}"', saga)
+        self.assertIn('src="./player.js"', saga)
+        for name in ("player.js", "coi-serviceworker.js"):
+            self.assertTrue((self.output / "saga" / name).is_file())
+            self.assertFalse((self.output / name).exists())
         for name, page in pages.items():
-            if name != "play/index.html":
-                self.assertNotIn("coi-serviceworker.js", page)
+            self.assertNotIn("player.js", page, name)
+            self.assertNotIn('id="canvas"', page, name)
 
     def test_internal_links_work_under_a_project_subdirectory(self):
         pages = self.generate()
@@ -109,7 +117,7 @@ class PagesTest(unittest.TestCase):
                                      for tag, attrs in elements), 1)
                 stylesheets = [attrs["href"] for tag, attrs in elements
                                if tag == "link" and attrs.get("rel") == "stylesheet"]
-                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html") else "site.css"
+                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html") else "site.css"
                 self.assertEqual(stylesheets, [("./" if name == "index.html" else "../") + styles])
                 icons = [attrs["href"] for tag, attrs in elements
                          if tag == "link" and attrs.get("rel") == "icon"]
@@ -118,7 +126,8 @@ class PagesTest(unittest.TestCase):
                 self.assertNotIn("@tailwindcss/browser", html)
                 active = [attrs["href"] for tag, attrs in elements
                           if tag == "a" and attrs.get("aria-current") == "page"]
-                expected_active = ["./"] if name == "index.html" else ["../" + name.split("/")[0].replace("progress", "saga") + "/"]
+                route = name.split("/")[0]
+                expected_active = [] if name == "index.html" else [f"../{'saga' if route in ('progress', 'play') else route}/"]
                 self.assertEqual(active, expected_active)
                 for tag, attrs in elements:
                     for attr in ("href", "src"):

@@ -10,7 +10,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         # Isolation is scoped to the threaded player, matching its service worker.
-        if self.path.split('?', 1)[0].startswith('/play/'):
+        if self.path.split('?', 1)[0].startswith('/saga/'):
             self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
             self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
         self.send_header('Cache-Control', 'no-store')

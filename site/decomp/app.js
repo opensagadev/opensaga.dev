@@ -70,6 +70,8 @@
   for (const l of libs) l.units.sort((a, b) => a.label.localeCompare(b.label));
   const tint = d3.scaleOrdinal(["#4cb2ff", "#ffd500", "#ff7ab6", "#7be0a0", "#c77dff", "#ff9f43", "#8fa3c7"]).domain(libs.map(l => l.name));
 
+  new IntersectionObserver(([e]) => $(".hero").classList.toggle("away", !e.isIntersecting)).observe($(".hero")); // its animations rest while it is out of sight
+
   // --- hero ----------------------------------------------------------------------
   const N = D.totals, done = N.matched === N.functions;
   (function hero() {
@@ -527,18 +529,20 @@
     svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "%").tickSize(0).tickPadding(8)).select(".domain").remove();
     const X = d => x(d.t * 1000), curve = d3.curveMonotoneX;
     svg.append("path").attr("class", "area").attr("d", d3.area().x(X).y0(y(0)).y1(d => y(d.exact)).curve(curve)(hist));
-    svg.append("path").attr("class", "line soft").attr("d", d3.line().x(X).y(d => y(d.similar)).curve(curve)(hist));
+    const both = hist.some(d => d.similar != null); // lb1 records identical code only
+    if (both) svg.append("path").attr("class", "line soft").attr("d", d3.line().x(X).y(d => y(d.similar)).curve(curve)(hist));
     svg.append("path").attr("class", "line").attr("d", d3.line().x(X).y(d => y(d.exact)).curve(curve)(hist));
     const dot = svg.append("g").attr("class", "at").style("display", "none");
     dot.append("line").attr("y1", m.t).attr("y2", h - m.b);
-    dot.append("circle").attr("class", "soft").attr("r", 4); dot.append("circle").attr("r", 4);
+    if (both) dot.append("circle").attr("class", "soft").attr("r", 4);
+    dot.append("circle").attr("r", 4);
     svg.on("pointermove", e => {
       const at = d3.least(hist, d => Math.abs(X(d) - d3.pointer(e)[0]));
       dot.style("display", null).attr("transform", `translate(${X(at)},0)`);
-      dot.selectAll("circle").data([at.similar, at.exact]).attr("cy", y);
+      dot.selectAll("circle").data(both ? [at.similar, at.exact] : [at.exact]).attr("cy", y);
       key(at);
     }).on("pointerleave", () => { dot.style("display", "none"); key(hist[hist.length - 1]); });
-    const key = d => { $("#chartkey").innerHTML = `<span><i class="k-m"></i>identical <b>${down(d.exact, 1)}%</b></span><span><i class="k-s"></i>similar <b>${down(d.similar, 1)}%</b></span><span id="chartday">${when(d.t)} · ${num(d.n)} functions identical</span>`; };
+    const key = d => { $("#chartkey").innerHTML = `<span><i class="k-m"></i>identical <b>${down(d.exact, 1)}%</b></span>${both ? `<span><i class="k-s"></i>similar <b>${down(d.similar, 1)}%</b></span>` : ""}<span id="chartday">${when(d.t)} · ${num(d.n)} functions identical</span>`; };
     key(hist[hist.length - 1]);
     return $("#chart .line:not(.soft)");
   }
@@ -585,7 +589,7 @@
       if (on) nav.scrollTo({ left: a.offsetLeft - nav.offsetLeft - 24, behavior: calm ? "auto" : "smooth" });
     });
   }), { rootMargin: "-45% 0px -50% 0px" });
-  $$("main section").forEach(s => spy.observe(s));
+  $$(".hero, main section").forEach(s => spy.observe(s));
 
   function resize() {
     layout();

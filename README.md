@@ -1,17 +1,18 @@
 # opensaga.dev
 
 Standalone GitHub Pages site for opensaga. This repository owns the front page,
-the decompilations' progress pages, the shared design, the Saga player, the nudat
+one page per project, the shared design, the Saga player, the nudat
 archive explorer, and the nusave save editor.
 CI and deployment builds always use the latest `main` of each source repository
 and record the exact revisions in `build-info.json`.
 
 | Route | Application | Input |
 | --- | --- | --- |
-| `/` | Front page: the games, the tools, and the project FAQ | `site/decomps.json` and the data below |
-| `/saga/`, `/saga-pc/` | Progress page of each decompilation | Its committed `matching.json` and that file's git history |
-| `/progress/` | Redirect to `/saga/` | |
-| `/play/` | Experimental Saga WebAssembly player | Bazel build and your own Android OBB |
+| `/` | Front page: every project by group, and the FAQ | `site/projects.json` and the data below |
+| `/saga/`, `/saga-pc/` | Page of each decompilation; saga's has the WebAssembly player | Its committed `matching.json` and that file's git history; for the player a Bazel build and your own Android OBB |
+| `/lb1/` | The same page for LB1 | The data published at <https://lb1.dev/data.json> |
+| `/saga64/` | Planned portable version | |
+| `/progress/`, `/play/` | Redirects to `/saga/` | |
 | `/nudat/` | nudat archive explorer | Rust library built to WASM and your local DAT/OBB |
 | `/nusave/` | nusave save editor | Rust library built to WASM and your local PC/Android save |
 
@@ -86,24 +87,22 @@ prefers; `tokens.css` holds the colors of every page. There are two stylesheets,
 and a page loads exactly one: `site.css` (Tailwind, `theme.css`) for the tools, and
 `decomp.css` for the front page and the progress pages.
 Navigation, panels, buttons, inputs, tables,
-and focus states all use these shared tokens. There are no page-local stylesheets. `site/apps.json` supplies navigation and
-application titles; `"wide": true` gives an application the shared wide workspace.
-For mixed widths, `"sectioned": true` lets the content use separate `site-container`
-and `site-container site-container-wide` sections, as nudat does for its introduction
+and focus states all use these shared tokens. There are no page-local stylesheets. `site/projects.json` supplies navigation and
+application titles. Content uses `site-container` and `site-container
+site-container-wide` sections, as nudat does for its introduction
 and explorer. Workspaces use up to 1440px with outer gutters. Save fields and
 desktop archive lists flow with the page; section navigation and the archive
 preview stay alongside them while scrolling. Shared tinted navigation areas
 and purple primary actions distinguish the tools without
 row-by-row borders. nusave groups labelled controls into a responsive form and
 keeps technical descriptions in expandable details. Existing `/play/` links, including `?obb=`,
-retain their behavior, and `/progress/` links lead to `/saga/`.
+open the player on `/saga/`, and `/progress/` links lead there too.
 
-Add a manifest entry and a `site/apps/<id>/index.html` content fragment. The
+To add a tool, give it an entry with a `page` title in `site/projects.json` and a `site/apps/<id>/index.html` content fragment. The
 builder wraps it in `site/shared/layout.html` and copies its JavaScript files.
 Use ordinary semantic HTML and the shared `site-section`, `site-title`,
 `site-subtitle`, `site-intro`, `site-actions`, and `field-label` classes. Add
-reusable UI components to `site/shared/theme.css`. The migrated player retains
-its complete HTML template and receives the same shared header, head, and footer.
+reusable UI components to `site/shared/theme.css`.
 
 `crates/nudat-web` and `crates/nusave-web` are thin WASM adapters. Save parsing,
 checksums, schema, summaries, and validated edits live in the nusave library;
@@ -115,16 +114,19 @@ owns files, directories, temporary staging, and thread scheduling.
 
 ## Decompilations
 
-`site/decomps.json` lists the games in the front page's order. An entry with only
-an `about` text is announced without a link; one with a `url` links to a page
-elsewhere. To give a decompilation a page here:
+`site/projects.json` lists all projects in the front page's order, grouped into
+decompilations, recompilations and tools. An entry with neither `headline` nor `page` is
+announced without a link. To give a decompilation a page here:
 
 1. Add its repository as a submodule in `vendor/`, and to `pages.yml` and `scripts/build.py`.
 2. Add a reader for its report to `READERS` in `scripts/decomps.py`. It returns
    the functions and the totals; the map, history and lists follow from them.
 3. Add `repo`, `platform`, `accent` (the page's color) and `headline` (`similar`
-   or `exact`, the big number) to its entry, and a navigation entry to `site/apps.json`.
-4. Write `site/decomp/<id>/start.html` and `faq.html`.
+   or `exact`, the big number) to its entry, and a `scene` from `scripts/pages.py`.
+4. Write `site/decomp/<id>/start.html` and `faq.html`. `play.html`, `credits.html` and scripts are optional.
+
+LB1's numbers need its own tools, so the build downloads what lb1.dev publishes instead
+and fails if that site cannot be reached.
 
 `site/decomp/index.html` and `app.js` are shared by all of them. The page shows
 every function by address or by size, its source once pinned, the share of similar
@@ -208,7 +210,7 @@ The apex domain uses GitHub Pages IP addresses; `www` redirects to the apex
 domain over HTTPS. `CNAME` in the build artifact alone does not configure
 an Actions deployment; the repository's Pages settings own the domain.
 
-Saga's threaded player has a `/play/`-scoped isolation service worker; other
+Saga's threaded player has a `/saga/`-scoped isolation service worker, installed when someone asks to play; other
 applications use normal browser isolation. Remote OBB sources must permit
 CORS. For local assets, use the player's file selector.
 
@@ -221,6 +223,6 @@ are in `site/decomp/vendor/`.
 
 The existing opensaga branding was migrated from Saga. Stud proportions refer
 to James Jessiman's [LDraw 6141](https://library.ldraw.org/parts/10969),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Discord and GitHub
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Discord, GitHub and Android
 icons come from Simple Icons 16.31.0 (CC0). D3 (ISC) and fflate (MIT) are bundled
 locally from their pinned npm packages. Copyrighted game assets are not included.

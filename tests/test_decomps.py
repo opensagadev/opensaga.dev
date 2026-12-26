@@ -1,7 +1,10 @@
 """Verify how each repository's matching.json becomes progress data."""
+import io
+import json
 import unittest
+from unittest.mock import patch
 
-from scripts.decomps import read_saga, read_saga_pc, undecorate
+from scripts.decomps import build_data, read_saga, read_saga_pc, undecorate
 
 
 class DecompsTest(unittest.TestCase):
@@ -35,6 +38,21 @@ class DecompsTest(unittest.TestCase):
         self.assertEqual([row[2] for row in rows], ["m", "s", "l"])
         self.assertEqual((totals["matched"], totals["functions"], totals["total"], totals["exact"]), (1, 2, 40, 75))
         self.assertEqual(read_saga_pc(report, total=60)[1]["exact"], 50)
+
+    def test_lb1_comes_from_the_data_its_own_site_publishes(self):
+        report = {
+            "sha": "abc", "total": 40, "units": ["src/a.cpp"], "text": [[4096, 8192]],
+            "bytes": {"matched": 30}, "counts": {"matched": 1, "untouched": 1},
+            "functions": [[4096, 30, "m", "f()", 0], [4128, 10, "u"]],
+            "history": [[86400, "a", 0, 0, 0], [90000, "b", 1, 10, 0], [200000, "c", 1, 30, 0]],
+            "recent": [[200000, "c", 5, "someone", [], 1, 30, [4096]]],
+        }
+        with patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(report).encode())):
+            data = build_data({"id": "lb1", "repo": "wasdhjklxyz/lb1", "headline": "exact"}, None)
+        self.assertEqual(data["functions"], [[4096, 30, "m", "f()", 0], [4128, 10, "n", "FUN_00001020"]])
+        self.assertEqual((data["totals"]["exact"], data["totals"]["functions"], data["sha"]), (75, 2, "abc"))
+        self.assertEqual(data["history"], [[90000, None, 25, 1], [200000, None, 75, 1]])  # the last of each day
+        self.assertEqual(data["recent"], [[200000, "c", 1, 30, [4096]]])
 
     def test_undecorate(self):
         for symbol, name in (

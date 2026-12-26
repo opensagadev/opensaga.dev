@@ -5,17 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An open source effort to preserve and modernize Traveller's Tales LEGO&reg; games by decompiling them, function by function.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="opensaga | Completing The Saga">
+  <meta property="og:title" content="opensaga | LEGO&reg; game decompilations">
   <meta property="og:description" content="An open source effort to preserve and modernize Traveller's Tales LEGO&reg; games by decompiling them, function by function.">
-  <title>opensaga | Completing The Saga</title>
+  <title>opensaga | LEGO&reg; game decompilations</title>
   <!--__HEAD__-->
   <script>
-    if (new URLSearchParams(location.search).has("obb")) {
-      const player = new URL("./play/", location.href);
-      player.search = location.search;
-      player.hash = location.hash;
-      location.replace(player);
-    }
+    // Old links to the player carry the address of the game's data
+    if (new URLSearchParams(location.search).has("obb")) location.replace(`./play/${location.search}`);
   </script>
 </head>
 <body id="opensaga-home">
@@ -26,33 +22,17 @@
       <!--__SCENE__-->
       <div class="wrap hero-in">
         <p class="kicker">LEGO&reg; game decompilations</p>
-        <h1 id="opensaga-intro"><em>Completing<br>The Saga</em></h1>
-        <p class="lead"><b>opensaga</b> is an open source effort to preserve and modernize Traveller's Tales LEGO&reg; games. We rebuild their source code, function by function, until it compiles to the same machine code as the original.</p>
+        <h1 id="opensaga-intro"><em>Rebuilt<br>brick by brick</em></h1>
+        <p class="lead">Traveller's Tales' classic LEGO&reg; games, turned back into source code.</p>
         <div class="actions">
-          <a href="./play/" class="btn">Try the web build</a>
-          <a href="https://discord.gg/2HJuMtzA7q" target="_blank" rel="noopener noreferrer" class="btn ghost">Join the Discord</a>
+          <a href="#decomp" class="btn">See the projects</a>
+          <a href="./saga/?play#play" class="btn ghost">Play in the browser</a>
         </div>
       </div>
     </section>
 
     <main>
-      <section class="block wrap" id="games">
-        <h2>The <i>games</i></h2>
-        <p class="sub">Each one is its own project, with its own source and its own numbers.</p>
-        <div class="cards">
-<!--__GAMES__-->
-        </div>
-      </section>
-
-      <section class="block wrap" id="tools">
-        <h2>The <i>tools</i></h2>
-        <p class="sub">They run in your browser, and your files stay on your computer.</p>
-        <div class="tools">
-          <a class="tool" href="./play/"><b>Web build</b>Play the current state of saga. Experimental, and you need your own game files.</a>
-          <a class="tool" href="./nusave/"><b>nusave save editor</b>Inspect and edit PC and Android saves, or create a new one.</a>
-          <a class="tool" href="./nudat/"><b>nudat archive explorer</b>Browse DAT and OBB archives, preview files, and extract them.</a>
-        </div>
-      </section>
+<!--__PROJECTS__-->
 
       <section class="block wrap" id="faq">
         <h2>Common <i>questions</i></h2>
@@ -76,8 +56,16 @@
           <p><a href="./saga-pc/">saga-pc</a> rebuilds the Windows version, which most people know. Both share most of their game code.</p>
         </details>
         <details>
+          <summary>Why is the Windows version further along than Android?</summary>
+          <ul>
+            <li>Android mixes optimization levels: each file is built with anything from <code>-O0</code> to <code>-O3</code>, and we have to work out which.</li>
+            <li><code>-O3</code> inlines and unrolls a lot, which makes the original source harder to recognise.</li>
+            <li>For the Windows compiler, Visual C++ 2005, Microsoft publishes debug symbols. They helped us trace how it makes its decisions.</li>
+          </ul>
+        </details>
+        <details>
           <summary>Can I play it yet?</summary>
-          <p>It really depends on what you mean by "play," but yes, you can try out the current state of the decompilation in the <a href="./play/">experimental web build</a>.</p>
+          <p>It really depends on what you mean by "play," but yes, you can try out the current state of the decompilation in the <a href="./saga/#play">experimental player</a>.</p>
         </details>
         <details>
           <summary>Do I need my own copy of the game?</summary>

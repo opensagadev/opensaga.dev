@@ -1,18 +1,24 @@
-<div class="site-container">
 <header class="opensaga-header">
   <a class="opensaga-brand" href="__ROOT__" aria-label="opensaga home">
     <!--__LOGO__-->
   </a>
   <nav aria-label="Main navigation">
     <!--__NAVIGATION__-->
-    <div class="opensaga-socials">
-      <a href="https://discord.gg/2HJuMtzA7q" target="_blank" rel="noopener noreferrer" aria-label="Join opensaga on Discord">
-        <!--__DISCORD__-->
-      </a>
-      <a href="https://github.com/opensagadev" target="_blank" rel="noopener noreferrer" aria-label="opensaga on GitHub">
-        <!--__GITHUB__-->
-      </a>
-    </div>
   </nav>
+  <div class="opensaga-socials">
+    <a href="https://discord.gg/2HJuMtzA7q" target="_blank" rel="noopener noreferrer" aria-label="Join opensaga on Discord">
+      <!--__DISCORD__-->
+    </a>
+    <a href="https://github.com/opensagadev" target="_blank" rel="noopener noreferrer" aria-label="opensaga on GitHub">
+      <!--__GITHUB__-->
+    </a>
+  </div>
 </header>
-</div>
+<script>
+  // The menus close on a click elsewhere and on Escape
+  for (const type of ["click", "keydown"]) document.addEventListener(type, event => {
+    if (event.key && event.key !== "Escape") return;
+    for (const menu of document.querySelectorAll(".opensaga-header details[open]"))
+      if (event.key || !menu.contains(event.target)) menu.open = false;
+  });
+</script>

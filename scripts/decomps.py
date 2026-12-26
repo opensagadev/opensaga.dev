@@ -15,9 +15,13 @@ import json
 import re
 import subprocess
 import time
+import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
+
+
+LB1_DATA = "https://lb1.dev/data.json"
 
 
 def _state(percent):
@@ -142,6 +146,26 @@ def history(kind, source, total):
         return [point for point in points if point]
 
 
+def from_lb1(decomp):
+    """lb1 publishes its own progress data, which needs its tools to make."""
+    with urllib.request.urlopen(LB1_DATA, timeout=60) as response:
+        report = json.load(response)
+    rows = []
+    for address, size, state, *rest in report["functions"]:
+        name, unit = (rest + [None, None])[:2]
+        rows.append([address, size, {"u": "n"}.get(state, state), name or f"FUN_{address:08x}",
+                     report["units"][unit] if isinstance(unit, int) else unit])
+    exact, days = 100 * report["bytes"]["matched"] / report["total"], {}
+    for stamp, _, functions, matched_bytes, *_ in report["history"]:
+        share = 100 * matched_bytes / report["total"]
+        days[time.strftime("%F", time.gmtime(stamp))] = [stamp, None, round(share, 3), functions]
+    counts = report["counts"]
+    return _payload(decomp, report["sha"], rows, {
+        "similar": exact, "exact": exact, "matched": counts["matched"], "functions": sum(counts.values()),
+        "bytes": report["bytes"]["matched"], "total": report["total"],
+    }, report["text"], sorted(days.values()), [[r[0], r[1], r[5], r[6], r[7]] for r in report["recent"][:8]], [])
+
+
 def _regions(rows, gap=65536):
     """The runs of addresses that hold functions, so the map has no empty stretches."""
     regions = []
@@ -153,7 +177,35 @@ def _regions(rows, gap=65536):
     return regions
 
 
-def build_data(decomp, source: Path):
+def _payload(decomp, sha, rows, totals, text, points, recent, near):
+    units = sorted({row[4] for row in rows if row[4]})
+    index = {unit: number for number, unit in enumerate(units)}
+    functions = []
+    for address, size, state, name, unit, *percent in rows:
+        row = [address, size, state, name, index.get(unit)]
+        if state == "s":
+            row.append(int(percent[0] * 100) / 100)
+        while row[-1] is None:
+            row.pop()
+        functions.append(row)
+    return {
+        "generated": time.strftime("%F", time.gmtime()),
+        "sha": sha,
+        "repo": decomp["repo"],
+        "headline": decomp["headline"],
+        "totals": totals,
+        "text": text,
+        "units": units,
+        "functions": functions,
+        "history": points,
+        "recent": recent,
+        "near": near,
+    }
+
+
+def build_data(decomp, source: Path | None):
+    if decomp["id"] == "lb1":
+        return from_lb1(decomp)
     kind = decomp["id"]
     rows, totals = READERS[kind](json.loads((source / "matching.json").read_text(encoding="utf-8")))
     sha = _git(source, "rev-parse", "HEAD").strip()
@@ -170,26 +222,5 @@ def build_data(decomp, source: Path):
     # Written, nearly identical and big enough to be worth a look
     near = sorted((row for row in rows if row[2] == "s" and row[4] and row[1] >= 64), key=lambda row: -row[5])
 
-    units = sorted({row[4] for row in rows if row[4]})
-    index = {unit: number for number, unit in enumerate(units)}
-    functions = []
-    for address, size, state, name, unit, percent in rows:
-        row = [address, size, state, name, index.get(unit)]
-        if state == "s":
-            row.append(int(percent * 100) / 100)
-        while row[-1] is None:
-            row.pop()
-        functions.append(row)
-    return {
-        "generated": time.strftime("%F", time.gmtime()),
-        "sha": sha,
-        "repo": decomp["repo"],
-        "headline": decomp["headline"],
-        "totals": totals,
-        "text": _regions(rows),
-        "units": units,
-        "functions": functions,
-        "history": [[p[0], round(p[2], 3), round(p[3], 3), p[4]] for p in points],
-        "recent": recent[:-9:-1],
-        "near": [row[0] for row in near[:8]],
-    }
+    history_rows = [[p[0], round(p[2], 3), round(p[3], 3), p[4]] for p in points]
+    return _payload(decomp, sha, rows, totals, _regions(rows), history_rows, recent[:-9:-1], [row[0] for row in near[:8]])
