@@ -257,21 +257,29 @@ def ship():
     return build
 
 
-def taxi():
-    """A yellow cab; the nose points to -y."""
+def cruiser():
+    """A long, low, black car with two fins and a jet, of our own design; the nose points to -y."""
     build = Build(6)
     def bar(x, y, z, w, d, h, color):
         build.add(("brick", w, d, h, ()), color, (x, y, z / .4))
-    bar(-.8, -1.9, .2, 1.6, 3.8, 1.5, "yellow")
-    build.add(("slope", 1.4, .7, 1.4, 0), "canopy", (-.7, -1, 2))
-    bar(-.7, -.3, .8, 1.4, 1.4, 1.4, "canopy")
-    bar(-.72, -.4, 1.36, 1.44, 1.6, .5, "yellow")
-    bar(-.3, .1, 1.56, .6, .4, .6, "lamp")
+    bar(-.62, -2.5, .2, 1.24, 4.7, .8, "black")
+    build.add(("slope", 1.1, 2, 1, 0), "black", (-.55, -2.45, 1.3))
+    bar(-.55, -.45, .52, 1.1, 2.5, 1, "black")
+    build.add(("slope", .9, .8, 1.2, 0), "canopy", (-.45, -.45, 2.3))
+    bar(-.45, .35, .92, .9, .5, 1.2, "canopy")
+    build.add(("slope", .9, 1.1, 1.2, 0), "black", (.45, 1.95, 2.3), (0, 0, 180))
+    bar(-.12, -1.6, .72, .24, 1.1, .7, "steel")
     for side in (-1, 1):
-        for y in (-1.2, 1.2):
-            build.add(("round", .4, .4, .9, False), "dark", (side * .95 - .18, y, 1), (0, 90, 0))
-        build.add(("round", .16, .16, .3, False), "lamp", (side * .5, -1.88, 1.2), (90, 0, 0))
-        build.add(("round", .12, .12, .3, False), "red", (side * .55, 2, 1.3), (90, 0, 0))
+        for y, radius in ((-1.55, .4), (1.35, .48)):
+            build.add(("round", radius, radius, 1, False), "dark", (side * .78 - .2, y, radius / .4), (0, 90, 0))
+            build.add(("round", radius * .5, radius * .5, 1.1, False), "silver", (side * .78 - .22, y, radius / .4), (0, 90, 0))
+        bar(side * .78 - .22, -2.05, .78, .44, 1, .5, "black")
+        bar(side * .78 - .22, .7, .9, .44, 1.5, .5, "black")
+        build.add(("slope", .16, 1.7, 2.3, 0), "black", (side * .78 - .08, .75, 2.7))
+        build.add(("round", .13, .13, .4, False), "lamp", (side * .42, -2.42, 1.15), (90, 0, 0))
+        build.add(("round", .1, .1, .4, False), "red", (side * .78, 2.24, 2.5), (90, 0, 0))
+    build.add(("round", .36, .42, 1, False), "silver", (0, 2.15, 1.7), (-90, 0, 0))
+    build.add(("round", .29, .29, .4, False), "engine", (0, 2.44, 1.7), (-90, 0, 0))
     return build
 
 
@@ -348,7 +356,7 @@ FPS = 20
 # name: the world, what moves in it, how, for how many seconds, the rest before it starts again
 WORLDS = {
     "outpost": (desert, ship, fly, 9, 0),
-    "city": (metropolis, taxi, drive, 8, 0),
+    "city": (metropolis, cruiser, drive, 8, 0),
     "temple": (temple, boulder, tumble, TUMBLE, 1.5),
 }
 LIGHT = {"city": {"key": 1.5}, "outpost": {"key": .85}}
