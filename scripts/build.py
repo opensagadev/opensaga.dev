@@ -6,7 +6,8 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
-from pages import generate_site
+from decomps import READERS, build_data
+from pages import generate_site, load_decomps
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +18,9 @@ def run(*args, cwd=ROOT):
 
 def assemble(saga: Path, output: Path, *, skip_wasm=False):
     output.mkdir(parents=True, exist_ok=True)
-    generate_site(saga / 'matching.json', output / 'index.html', 128 * 512, 512)
+    sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc'}
+    data = {decomp['id']: build_data(decomp, sources[decomp['id']]) for decomp in load_decomps() if decomp['id'] in READERS}
+    generate_site(output, data)
     assets = output / 'assets'
     assets.mkdir(exist_ok=True)
     shutil.copyfile(ROOT / 'node_modules/d3/dist/d3.min.js', assets / 'd3.min.js')
@@ -38,7 +41,7 @@ def assemble(saga: Path, output: Path, *, skip_wasm=False):
         for name in ['nudat', 'nusave']:
             shutil.copytree(ROOT / 'build' / name, output / name / 'pkg', dirs_exist_ok=True)
     versions = {}
-    for name in ['saga', 'nudat', 'nusave']:
+    for name in ['saga', 'saga-pc', 'nudat', 'nusave']:
         path = ROOT / 'vendor' / name
         versions[name] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=path, text=True).strip()
     (output / 'build-info.json').write_text(json.dumps({'sources': versions, 'wasm': not skip_wasm}, indent=2) + '\n')
@@ -51,7 +54,7 @@ def main():
     parser.add_argument('--saga', type=Path, default=ROOT / 'vendor/saga', help='override Saga checkout for local development')
     args = parser.parse_args()
     saga = args.saga.resolve()
-    for path in [saga / 'matching.json', ROOT / 'vendor/nudat/Cargo.toml', ROOT / 'vendor/nusave/Cargo.toml']:
+    for path in [saga / 'matching.json', ROOT / 'vendor/saga-pc/matching.json', ROOT / 'vendor/nudat/Cargo.toml', ROOT / 'vendor/nusave/Cargo.toml']:
         if not path.is_file():
             parser.error(f'{path} missing; run git submodule update --init --recursive')
     (ROOT / 'build').mkdir(exist_ok=True)

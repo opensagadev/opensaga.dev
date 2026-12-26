@@ -1,14 +1,16 @@
 # opensaga.dev
 
-Standalone GitHub Pages site for opensaga. This repository owns the landing
-page, shared design, progress explorer, Saga player, nudat archive explorer, and nusave save editor.
+Standalone GitHub Pages site for opensaga. This repository owns the front page,
+the decompilations' progress pages, the shared design, the Saga player, the nudat
+archive explorer, and the nusave save editor.
 CI and deployment builds always use the latest `main` of each source repository
 and record the exact revisions in `build-info.json`.
 
 | Route | Application | Input |
 | --- | --- | --- |
-| `/` | Landing page and project FAQ | Saga's committed matching metrics |
-| `/progress/` | Interactive Saga decompilation statistics | `vendor/saga/matching.json` |
+| `/` | Front page: the games, the tools, and the project FAQ | `site/decomps.json` and the data below |
+| `/saga/`, `/saga-pc/` | Progress page of each decompilation | Its committed `matching.json` and that file's git history |
+| `/progress/` | Redirect to `/saga/` | |
 | `/play/` | Experimental Saga WebAssembly player | Bazel build and your own Android OBB |
 | `/nudat/` | nudat archive explorer | Rust library built to WASM and your local DAT/OBB |
 | `/nusave/` | nusave save editor | Rust library built to WASM and your local PC/Android save |
@@ -79,32 +81,29 @@ checkout locally: `python3 scripts/build.py --saga ../saga`.
 ## Shared design and new applications
 
 `site/shared/` owns the shell, navigation, theme, typography, forms, buttons,
-tables, dialogs, and responsive layouts. Tailwind scans all templates and JS
-under `site/`; the build emits one stylesheet used by every application.
-The theme uses neutral surfaces, thin rules, and simple document layouts. Violet
-links and selection, gold folders, and the unchanged logo supply the color.
-Matching graphs retain the red-to-green score scale. It follows
-the system light/dark preference. Navigation, panels, buttons, inputs, tables,
+tables, dialogs, and responsive layouts. The site is dark, whatever the system
+prefers; `tokens.css` holds the colors of every page. There are two stylesheets,
+and a page loads exactly one: `site.css` (Tailwind, `theme.css`) for the tools, and
+`decomp.css` for the front page and the progress pages.
+Navigation, panels, buttons, inputs, tables,
 and focus states all use these shared tokens. There are no page-local stylesheets. `site/apps.json` supplies navigation and
 application titles; `"wide": true` gives an application the shared wide workspace.
 For mixed widths, `"sectioned": true` lets the content use separate `site-container`
 and `site-container site-container-wide` sections, as nudat does for its introduction
 and explorer. Workspaces use up to 1440px with outer gutters. Save fields and
 desktop archive lists flow with the page; section navigation and the archive
-preview stay alongside them while scrolling. The progress map has a near-screen-height
-viewport with a separate source filter sidebar. Shared tinted navigation areas,
-white content surfaces, and purple primary actions distinguish the tools without
+preview stay alongside them while scrolling. Shared tinted navigation areas
+and purple primary actions distinguish the tools without
 row-by-row borders. nusave groups labelled controls into a responsive form and
-keeps technical descriptions in expandable details. Existing `/play/` and `/progress/` links, including `?obb=`,
-retain their behavior.
+keeps technical descriptions in expandable details. Existing `/play/` links, including `?obb=`,
+retain their behavior, and `/progress/` links lead to `/saga/`.
 
 Add a manifest entry and a `site/apps/<id>/index.html` content fragment. The
 builder wraps it in `site/shared/layout.html` and copies its JavaScript files.
 Use ordinary semantic HTML and the shared `site-section`, `site-title`,
 `site-subtitle`, `site-intro`, `site-actions`, and `field-label` classes. Add
-reusable UI components to `site/shared/theme.css`. The migrated player and
-progress explorer retain their complete HTML templates and receive the same
-shared header, head, and footer.
+reusable UI components to `site/shared/theme.css`. The migrated player retains
+its complete HTML template and receives the same shared header, head, and footer.
 
 `crates/nudat-web` and `crates/nusave-web` are thin WASM adapters. Save parsing,
 checksums, schema, summaries, and validated edits live in the nusave library;
@@ -114,11 +113,23 @@ operations and terminal dependencies belong to the separate CLI crate.
 The library handles `Read`, `Seek`, and `Write` sources, while the native CLI
 owns files, directories, temporary staging, and thread scheduling.
 
-The progress explorer keeps its summary at the reading width and its map in
-a wider workspace around 90% of the desktop viewport height. Scroll over the map or use its zoom buttons to zoom; drag to pan. Labels are
-on by default, including source-unit headings in the function-size view, and
-can be toggled off. Source files can be searched in the sidebar. Matching
-graphs retain the red-to-green score scale.
+## Decompilations
+
+`site/decomps.json` lists the games in the front page's order. An entry with only
+an `about` text is announced without a link; one with a `url` links to a page
+elsewhere. To give a decompilation a page here:
+
+1. Add its repository as a submodule in `vendor/`, and to `pages.yml` and `scripts/build.py`.
+2. Add a reader for its report to `READERS` in `scripts/decomps.py`. It returns
+   the functions and the totals; the map, history and lists follow from them.
+3. Add `repo`, `platform`, `accent` (the page's color) and `headline` (`similar`
+   or `exact`, the big number) to its entry, and a navigation entry to `site/apps.json`.
+4. Write `site/decomp/<id>/start.html` and `faq.html`.
+
+`site/decomp/index.html` and `app.js` are shared by all of them. The page shows
+every function by address or by size, its source once pinned, the share of similar
+and identical code over time, and what was matched recently. The history has the
+last report of each day, so the submodules need their full git history.
 
 Regenerate the synthetic nudat example with
 `python3 scripts/create_example.py --nudat /path/to/nudat`. The checked-in
@@ -202,6 +213,11 @@ applications use normal browser isolation. Remote OBB sources must permit
 CORS. For local assets, use the player's file selector.
 
 ## Asset credits
+
+The progress pages are adapted from the [LB1 progress site](https://lb1.dev/) by
+[wasdhjklxyz](https://github.com/wasdhjklxyz/lb1) (GPL-3.0). The headings are set in
+[Anton](https://github.com/googlefonts/AntonFont) (SIL OFL 1.1); its license and D3's
+are in `site/decomp/vendor/`.
 
 The existing opensaga branding was migrated from Saga. Stud proportions refer
 to James Jessiman's [LDraw 6141](https://library.ldraw.org/parts/10969),

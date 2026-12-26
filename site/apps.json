@@ -6,16 +6,20 @@
     "title": "Completing The Saga"
   },
   {
+    "id": "saga",
+    "route": "saga/",
+    "label": "saga"
+  },
+  {
+    "id": "saga-pc",
+    "route": "saga-pc/",
+    "label": "saga-pc"
+  },
+  {
     "id": "play",
     "route": "play/",
     "label": "Play",
     "title": "Saga web build"
-  },
-  {
-    "id": "progress",
-    "route": "progress/",
-    "label": "Progress",
-    "title": "Saga progress"
   },
   {
     "id": "nudat",

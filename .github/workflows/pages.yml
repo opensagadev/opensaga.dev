@@ -22,7 +22,9 @@ jobs:
           submodules: recursive
       - name: Refresh application sources
         run: |
-          git submodule update --init --remote vendor/saga vendor/nudat vendor/nusave
+          git submodule update --init --remote vendor/saga vendor/saga-pc vendor/nudat vendor/nusave
+          # The progress pages draw their history from every matching.json
+          for name in saga saga-pc; do git -C vendor/$name fetch --unshallow origin main; done
           git submodule foreach 'git submodule update --init --recursive'
           cargo update -p nudat -p nusave
           git submodule status >> "$GITHUB_STEP_SUMMARY"

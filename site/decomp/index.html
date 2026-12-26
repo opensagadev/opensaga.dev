@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- The progress page of one decompilation. scripts/pages.py fills it from
+     site/decomps.json and the fragments next to it; app.js draws the rest from
+     data.json. Adapted from the LB1 progress site by wasdhjklxyz (GPL-3.0):
+     https://github.com/wasdhjklxyz/lb1/tree/main/site -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__NAME__ | __GAME__ decompilation | opensaga</title>
+  <meta name="description" content="Progress of __NAME__, a matching decompilation of __SERIES__ __GAME__ (__PLATFORM__): every function on a map, how far it has come, and how to help.">
+  <meta property="og:title" content="__NAME__ | __GAME__ decompilation">
+  <meta property="og:description" content="Source code that compiles to the exact machine code of the original game. See every function on the map.">
+  <!--__HEAD__-->
+  <script>window.dataReq = fetch("data.json", { cache: "no-cache" });</script>
+  <script defer src="../assets/d3.min.js"></script>
+  <script defer src="../assets/decomp/app.js"></script>
+  <script defer src="../assets/decomp/how.js"></script>
+</head>
+<body style="--accent: __ACCENT__">
+<div id="site-shell">
+<!--__HEADER__-->
+
+<div class="top">
+  <a class="mark" href="#top" aria-label="__NAME__, top of page">__NAME__</a>
+  <nav aria-label="Sections">
+    <a href="#map">Map</a>
+    <a href="#progress">Progress</a>
+    <a href="#how">How it works</a>
+    <a href="#start">Start here</a>
+    <a href="#faq">FAQ</a>
+    <a href="#credits">Credits</a>
+  </nav>
+  <a class="gh" href="https://github.com/__REPO__">GitHub ↗</a>
+</div>
+
+<section class="hero" id="top">
+  <!--__SCENE__-->
+  <div class="wrap hero-in">
+    <p class="kicker">__PLATFORM__ version</p>
+    <h1><em><i>__SERIES__</i>__GAME__</em><small>matching decompilation</small></h1>
+    <div class="meter">
+      <div class="pct"><span class="num"><span id="pct">__HEADLINE__</span><i aria-hidden="true">__HEADLINE__</i></span><small>%</small></div>
+      <div class="meter-r">
+        <p class="pct-what" id="what"></p>
+        <div class="bar reveal" id="bar" role="img" aria-label="Progress"></div>
+        <div class="key" id="key"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+<div class="wrap"><dl class="stats" id="stats"></dl></div>
+
+<section class="block wrap" id="map">
+  <h2 class="reveal">The <i>map</i></h2>
+  <p class="sub reveal">Every function of the game. <span class="by-mouse">Scroll to zoom, drag to pan, click one to pin it and read its source.</span><span class="by-touch">Pinch to zoom, then drag to pan. Tap one to pin it and read its source.</span></p>
+  <div class="mapbar reveal">
+    <div class="seg" id="view" role="group" aria-label="Map view">
+      <span class="pill"></span>
+      <button type="button" data-v="addr" class="on" aria-pressed="true">Address map</button>
+      <button type="button" data-v="tree" aria-pressed="false">Function sizes</button>
+    </div>
+    <label class="find"><span class="sr">Find</span><input id="q" type="search" placeholder="Name, file or address" autocomplete="off" spellcheck="false"><output id="qn"></output></label>
+    <label class="chk"><input type="checkbox" id="labels" checked> Labels</label>
+    <div class="zoom"><button type="button" id="zo" aria-label="Zoom out">−</button><button type="button" id="zi" aria-label="Zoom in">+</button><button type="button" id="zr">Reset</button></div>
+  </div>
+  <div class="mapwrap reveal">
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="hint" id="hint"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="tree" aria-label="Source files">
+      <header>
+        <div><h3>Source files</h3><button type="button" class="mini" id="all">All</button><button type="button" class="mini" id="none">None</button></div>
+        <input id="fq" type="search" placeholder="Filter files" aria-label="Filter files" autocomplete="off" spellcheck="false">
+      </header>
+      <div id="files"></div>
+    </aside>
+  </div>
+  <div id="detail" aria-live="polite"></div>
+</section>
+
+<section class="block wrap" id="progress">
+  <h2 class="reveal">The <i>climb</i></h2>
+  <p class="sub reveal">Share of the game's code over time, and where it lives. Click a folder to see it on the map.</p>
+  <div class="panel reveal"><h3>Over time, % of the code</h3><svg id="chart" role="img" aria-label="Progress over time"></svg><div class="key" id="chartkey"></div></div>
+  <div class="two">
+    <div class="panel reveal"><h3>By folder</h3><div id="libs"></div></div>
+    <div class="panel reveal"><h3>Recently matched</h3><div id="recent"></div></div>
+  </div>
+</section>
+
+<section class="block wrap" id="how">
+  <h2 class="reveal">How it <i>works</i></h2>
+  <p class="sub reveal">A game ships as machine code. A matching decompilation is new source code that the original compiler turns back into exactly the same machine code. Try it on three small functions.</p>
+  <div class="panel reveal" id="demo">
+    <div id="levels" role="group" aria-label="Puzzles"></div>
+    <p class="task"><b>Change the coloured words in the code</b> until your output is the same as the target.</p>
+    <div class="bench">
+      <pre id="src" aria-label="Your code"></pre>
+      <div id="verdict" aria-live="polite"></div>
+    </div>
+    <div class="sides">
+      <div><h3>Target</h3><ol id="target"></ol></div>
+      <div><h3>Your output</h3><ol id="yours"></ol></div>
+    </div>
+    <p class="note">Lines with no colour are the same whatever you pick. This is real output of Visual C++ 2005 SP1, the compiler of the Windows version, for small functions made up for this puzzle. None of them is from the game.</p>
+  </div>
+</section>
+
+<section class="block wrap" id="start">
+  <h2 class="reveal">Start <i>here</i></h2>
+<!--__START__-->
+</section>
+
+<section class="block wrap" id="faq">
+  <h2 class="reveal">Common <i>questions</i></h2>
+  <div class="panel faq reveal">
+<!--__FAQ__-->
+  </div>
+</section>
+
+<section class="block wrap" id="credits">
+  <h2 class="reveal">Thank <i>you</i></h2>
+  <div class="saga reveal">
+    <div class="tk">Credits</div>
+    <p>Thanks to <b><a href="https://github.com/__REPO__/graphs/contributors">everyone who contributed to __NAME__</a></b>. This page is adapted from the <a href="https://lb1.dev/">LB1 progress site</a> by <a href="https://github.com/wasdhjklxyz">wasdhjklxyz</a>, the decompilation of <em>LEGO® Batman: The Videogame</em>, and used under the <a href="https://github.com/wasdhjklxyz/lb1/blob/main/LICENSE">GPL-3.0</a>.</p>
+  </div>
+  <div class="fine reveal">
+    <div><b>Not affiliated</b>Not affiliated with, endorsed by, or sponsored by TT Games, Warner Bros., Disney, Lucasfilm, or the LEGO Group. LEGO® and Star Wars™ are trademarks of their owners, named here only to say which game this is.</div>
+    <div><b>No game files</b>No game assets or binaries are distributed here or in the repository. To build or check anything you need your own copy.</div>
+    <div><b>What is on this page</b>Function names, addresses, sizes and our own source code. The sky is drawn for this site. Charts by <a href="https://d3js.org">D3</a> (<a href="../assets/decomp/LICENSE-d3.txt">ISC</a>), lettering in Anton (<a href="../assets/decomp/LICENSE-anton.txt">OFL</a>).</div>
+  </div>
+</section>
+</main>
+
+<!--__FOOTER__-->
+</div>
+<div id="tip"></div>
+<noscript><p class="err">The map and the charts need JavaScript.</p></noscript>
+</body>
+</html>

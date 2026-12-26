@@ -10,3 +10,7 @@
 	path = vendor/nusave
 	url = https://github.com/opensagadev/nusave.git
 	branch = main
+[submodule "vendor/saga-pc"]
+	path = vendor/saga-pc
+	url = https://github.com/opensagadev/saga-pc.git
+	branch = main

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="1; url=../saga/">
+  <link rel="canonical" href="https://opensaga.dev/saga/">
+  <title>opensaga | Saga progress</title>
+  <!--__HEAD__-->
+  <script>
+    const next = new URL(new URLSearchParams(location.search).has("obb") ? "../play/" : "../saga/", location.href);
+    next.search = location.search;
+    next.hash = location.hash;
+    location.replace(next);
+  </script>
+</head>
+<body>
+  <div id="site-shell">
+    <!--__HEADER__-->
+    <main class="site-container site-content"><p>The progress explorer is now <a href="../saga/">saga's page</a>.</p></main>
+    <!--__FOOTER__-->
+  </div>
+</body>
+</html>

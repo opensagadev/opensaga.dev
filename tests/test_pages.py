@@ -24,41 +24,21 @@ class PagesTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name)
-        self.report_path = self.root / "matching.json"
-        self.output = self.root / "site" / "index.html"
-        self.report = {
-            "schema_version": 1,
-            "text": {"address": 4096, "size": 512},
-            "sections": [],
-            "units": [{
-                "name": "example.cpp",
-                "functions": [{
-                    "name": "report_only_function",
-                    "demangled_name": "report_only_function()",
-                    "address": 4096,
-                    "size": 512,
-                    "match_percent": 44.536,
-                }],
-            }],
-            "measures": {
-                "fuzzy_match_percent": 44.536,
-                "matched_functions": 0,
-                "total_functions": 1,
-                "matched_code_percent": 7.25,
-            },
-            "summary": {"bazel_units": 1},
-        }
+        self.output = Path(directory.name) / "site"
+        self.totals = {"similar": 44.536, "exact": 7.25, "matched": 1, "functions": 2, "bytes": 5, "total": 69}
 
     def generate(self):
-        self.report_path.write_text(json.dumps(self.report), encoding="utf-8")
-        generate_site(self.report_path, self.output, 512, 512)
-        assets = self.output.parent / "assets"
-        assets.mkdir(exist_ok=True)
+        data = {
+            "saga": {"totals": self.totals, "functions": [[4096, 5, "m", "report_only_function"]]},
+            "saga-pc": {"totals": {**self.totals, "exact": 100}, "functions": []},
+        }
+        generate_site(self.output, data)
+        assets = self.output / "assets"
         (assets / "d3.min.js").write_text("// test fixture")
         return {
-            name: (self.output.parent / name).read_text(encoding="utf-8")
-            for name in ("index.html", "progress/index.html", "play/index.html", "nudat/index.html", "nusave/index.html")
+            name: (self.output / name).read_text(encoding="utf-8")
+            for name in ("index.html", "saga/index.html", "saga-pc/index.html", "progress/index.html",
+                         "play/index.html", "nudat/index.html", "nusave/index.html")
         }
 
     def test_nudat_uses_shared_shell_and_owns_its_worker(self):
@@ -66,64 +46,55 @@ class PagesTest(unittest.TestCase):
         self.assertIn('src="./app.js"', page)
         self.assertIn('id="archive-file"', page)
         self.assertNotIn("<style", page)
-        self.assertTrue((self.output.parent / "nudat/worker.js").is_file())
-        self.assertFalse((self.output.parent / "nudat/coi-serviceworker.js").exists())
+        self.assertTrue((self.output / "nudat/worker.js").is_file())
+        self.assertFalse((self.output / "nudat/coi-serviceworker.js").exists())
 
     def test_nusave_uses_the_shared_shell_and_its_own_worker(self):
         page = self.generate()["nusave/index.html"]
         self.assertIn('id="save-file"', page)
         self.assertIn('id="values-form"', page)
         self.assertNotIn("<style", page)
-        self.assertTrue((self.output.parent / "nusave/worker.js").is_file())
+        self.assertTrue((self.output / "nusave/worker.js").is_file())
 
-    def test_report_cannot_close_inline_script(self):
-        self.report["units"][0]["functions"][0]["demangled_name"] = "</script><script>alert(1)</script>"
-        page = self.generate()["progress/index.html"]
-        self.assertNotIn("</script><script>alert(1)</script>", page)
-        self.assertIn(r"<\/script>", page)
-
-    def test_homepage_uses_report_progress(self):
-        for percent, expected in ((0, "0.00"), (44.536, "44.54"), (100, "100.00")):
+    def test_homepage_lists_the_games_with_their_progress(self):
+        for percent, expected in ((0, "0.00"), (44.536, "44.54"), (99.999, "99.99"), (100, "100.00")):
             with self.subTest(percent=percent):
-                self.report["measures"]["fuzzy_match_percent"] = percent
+                self.totals["similar"] = percent
                 home = self.generate()["index.html"]
                 bars = [attrs for tag, attrs in PageElements(home).elements if tag == "progress"]
-                self.assertEqual(len(bars), 1)
-                self.assertEqual(bars[0]["value"], expected)
-                self.assertEqual(bars[0]["max"], "100")
+                self.assertEqual([bar["value"] for bar in bars], [expected, "100.00", "100.00"])
                 self.assertIn(f"{expected}%", home)
+        order = [home.index(text) for text in ('href="./saga/"', 'href="./saga-pc/"', 'href="https://lb1.dev/"', "Indiana Jones</h3>")]
+        self.assertEqual(order, sorted(order))
 
-    def test_separates_home_progress_and_player(self):
+    def test_each_decompilation_has_its_own_page_and_data(self):
         pages = self.generate()
-        home = pages["index.html"]
-        progress = pages["progress/index.html"]
-        player = pages["play/index.html"]
+        for name, repository in (("saga", "opensagadev/saga"), ("saga-pc", "opensagadev/saga-pc")):
+            page = pages[f"{name}/index.html"]
+            self.assertIn(f'href="https://github.com/{repository}"', page)
+            self.assertIn("wasdhjklxyz/lb1", page)
+            self.assertNotIn("report_only_function", page)
+            self.assertNotRegex(page, r"__[A-Z]+__")
+        data = json.loads((self.output / "saga/data.json").read_text())
+        self.assertEqual(data["functions"][0][3], "report_only_function")
 
-        self.assertIn('id="progress"', progress)
-        self.assertIn("report_only_function", progress)
-        self.assertNotIn("/*__DATA__*/", progress)
-        self.assertIn('href="../play/"', progress)
+    def test_old_links_reach_the_player_and_the_progress_page(self):
+        pages = self.generate()
+        home, moved, player = (pages[name] for name in ("index.html", "progress/index.html", "play/index.html"))
+        self.assertIn('new URL("./play/", location.href)', home)
+        self.assertIn("player.search = location.search", home)
+        self.assertIn('has("obb") ? "../play/" : "../saga/"', moved)
+        self.assertIn("next.search = location.search", moved)
         self.assertIn('id="obb-file"', player)
         self.assertIn('id="loading-screen"', player)
         self.assertIn('src="./coi-serviceworker.js"', player)
         self.assertIn('runtimeScript.src = "./saga.js"', player)
-        self.assertTrue((self.output.parent / "play/coi-serviceworker.js").is_file())
-        self.assertTrue((self.output.parent / ".nojekyll").is_file())
-        self.assertFalse((self.output.parent / "coi-serviceworker.js").exists())
-
-        for page in (home, player):
-            self.assertNotIn("report_only_function", page)
-            self.assertNotIn("d3.min.js", page)
-            self.assertNotIn('id="progress"', page)
-        for page in (home, progress):
-            self.assertNotIn('id="obb-file"', page)
-            self.assertNotIn("Module.callMain", page)
-            self.assertNotIn("coi-serviceworker.js", page)
-            self.assertIn("player.search = location.search", page)
-            self.assertIn("player.hash = location.hash", page)
-        self.assertIn('new URL("./play/", location.href)', home)
-        self.assertIn('new URL("../play/", location.href)', progress)
-        self.assertNotIn("cdn.jsdelivr.net", home)
+        self.assertTrue((self.output / "play/coi-serviceworker.js").is_file())
+        self.assertTrue((self.output / ".nojekyll").is_file())
+        self.assertFalse((self.output / "coi-serviceworker.js").exists())
+        for name, page in pages.items():
+            if name != "play/index.html":
+                self.assertNotIn("coi-serviceworker.js", page)
 
     def test_internal_links_work_under_a_project_subdirectory(self):
         pages = self.generate()
@@ -138,8 +109,8 @@ class PagesTest(unittest.TestCase):
                                      for tag, attrs in elements), 1)
                 stylesheets = [attrs["href"] for tag, attrs in elements
                                if tag == "link" and attrs.get("rel") == "stylesheet"]
-                expected_css = "./site.css" if name == "index.html" else "../site.css"
-                self.assertEqual(stylesheets, [expected_css])
+                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html") else "site.css"
+                self.assertEqual(stylesheets, [("./" if name == "index.html" else "../") + styles])
                 icons = [attrs["href"] for tag, attrs in elements
                          if tag == "link" and attrs.get("rel") == "icon"]
                 root = "./" if name == "index.html" else "../"
@@ -147,7 +118,7 @@ class PagesTest(unittest.TestCase):
                 self.assertNotIn("@tailwindcss/browser", html)
                 active = [attrs["href"] for tag, attrs in elements
                           if tag == "a" and attrs.get("aria-current") == "page"]
-                expected_active = ["./"] if name == "index.html" else ["../" + name.split("/")[0] + "/"]
+                expected_active = ["./"] if name == "index.html" else ["../" + name.split("/")[0].replace("progress", "saga") + "/"]
                 self.assertEqual(active, expected_active)
                 for tag, attrs in elements:
                     for attr in ("href", "src"):
@@ -157,7 +128,7 @@ class PagesTest(unittest.TestCase):
                         if url.scheme or url.netloc:
                             continue
                         self.assertFalse(url.path.startswith("/"), attrs[attr])
-                        target = self.output.parent / name
+                        target = self.output / name
                         if url.path:
                             target = target.parent / url.path
                         if target.is_dir():

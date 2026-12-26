@@ -1,0 +1,20 @@
+/* Colors shared by every page: a dark site, whatever the system prefers. */
+:root {
+  color-scheme: dark;
+  --page: #05070d;
+  --surface: #0d1322;
+  --surface-alt: #151d33;
+  --surface-raised: #151d33;
+  --text: #eef1f8;
+  --muted: #98a4be;
+  --ui-border: #1f2943;
+  --ui-border-strong: #44517a;
+  --accent: #b9a1ff;
+  --accent-soft: #221d3b;
+  --accent-text: #120a26;
+  --blue: #88b0de;
+  --gold: #e8b42b;
+  --success: #78c7a9;
+  --danger: #f493a4;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
