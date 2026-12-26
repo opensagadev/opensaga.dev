@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import random
 import shutil
 from html import escape
 from pathlib import Path
@@ -81,47 +82,35 @@ def render_page(html, root, current_page, styles="site", sections=()):
     return html.replace("__ROOT__", root).replace("__STYLES__", styles)
 
 
-def _split(blocks, x, y, width, height):
-    """Divide a rectangle among (size, value) blocks, largest first, keeping the pieces close to square."""
-    if len(blocks) == 1:
-        yield blocks[0][1], x, y, width, height
-        return
-    total, first, cut = sum(size for size, _ in blocks), 0, 0
-    while cut < len(blocks) - 1 and (not cut or first + blocks[cut][0] / 2 < total / 2):
-        first += blocks[cut][0]
-        cut += 1
-    share = first / total
-    if width >= height:
-        yield from _split(blocks[:cut], x, y, width * share, height)
-        yield from _split(blocks[cut:], x + width * share, y, width * (1 - share), height)
-    else:
-        yield from _split(blocks[:cut], x, y, width, height * share)
-        yield from _split(blocks[cut:], x, y + height * share, width, height * (1 - share))
+def render_bricks(totals, columns=40, rows=8, stud=16):
+    """A baseplate filled from the left: identical code in bright bricks, similar code in dim ones, the rest bare."""
+    rng = random.Random(7)
+    identical, similar = (round(columns * rows * totals[key] / 100) for key in ("exact", "similar"))
 
+    def part(x, y):
+        place = x * rows + y
+        return "abc" if place < identical else "xyz" if place < similar else None
 
-def render_map(payload, width=640, height=130):
-    """A block for every source file, by size, filled from below: identical code bright, similar code dim, the rest empty."""
-    folders = {}
-    for _, size, state, _, *rest in payload["functions"]:
-        if state == "l":
-            continue
-        unit = payload["units"][rest[0]].removeprefix("src/") if rest and rest[0] is not None else "other/none"
-        file = folders.setdefault(unit.split("/")[0] if "/" in unit else "src", {}).setdefault(unit, [0, 0, 0])
-        file[0] += size
-        file[1] += size if state == "m" else 0
-        file[2] += size * (1 if state == "m" else rest[1] / 100 if len(rest) > 1 else 0)
-    ranked = sorted(((sum(file[0] for file in files.values()), name) for name, files in folders.items()), reverse=True)
-    paths = {"empty": [], "similar": [], "a": [], "b": [], "c": []}
-    for name, *place in _split(ranked, 0, 0, width, height):
-        files = sorted(((size, (unit, exact / size, similar / size)) for unit, (size, exact, similar) in folders[name].items()), reverse=True)
-        for (unit, exact, similar), x, y, wide, high in _split(files, *place):
-            wide, high = max(wide - 1.4, .4), max(high - 1.4, .4)
-            # three close tones keep neighbouring files apart
-            for part, share in (("empty", 1), ("similar", similar), ("abc"[sum(unit.encode()) % 3], exact)):
-                if share and (share < 1 or part != "empty" or exact < 1) and (part != "similar" or similar > exact):
-                    paths[part].append(f"M{x:.1f} {y + high:.1f}h{wide:.1f}v{-high * share:.1f}h{-wide:.1f}z")
-    layers = "".join(f'<path class="{part}" d="{"".join(path)}"/>' for part, path in paths.items() if path)
-    return f'<svg class="map" viewBox="0 0 {width} {height}" aria-hidden="true">{layers}</svg>'
+    shapes, covered = [], set()
+    for x in range(columns):
+        for y in range(rows):
+            if (x, y) in covered:
+                continue
+            tones = part(x, y)
+            if not tones:
+                shapes.append(f'<circle class="bare" cx="{(x + .5) * stud:g}" cy="{(y + .5) * stud:g}" r="{stud * .3:g}"/>')
+                continue
+            sizes = [(2, 2), (4, 2), (2, 4), (1, 2), (2, 1), (3, 2), (1, 4)]
+            rng.shuffle(sizes)
+            for wide, deep in (*sizes, (1, 1)):  # the first brick that fits
+                cells = [(x + right, y + down) for right in range(wide) for down in range(deep)]
+                if all(cx < columns and cy < rows and (cx, cy) not in covered and part(cx, cy) == tones for cx, cy in cells):
+                    break
+            covered.update(cells)
+            shapes.append(f'<rect class="{rng.choice(tones)}" x="{x * stud + .7:g}" y="{y * stud + .7:g}"'
+                          f' width="{wide * stud - 1.4:g}" height="{deep * stud - 1.4:g}" rx="2"/>')
+            shapes += [f'<circle cx="{(cx + .5) * stud:g}" cy="{(cy + .5) * stud:g}" r="{stud * .3:g}"/>' for cx, cy in cells]
+    return f'<svg class="bricks" viewBox="0 0 {columns * stud} {rows * stud}" aria-hidden="true">{"".join(shapes)}</svg>'
 
 
 def _title(project):
@@ -140,7 +129,7 @@ def render_card(project, payload):
         totals = payload["totals"]
         value = percent(totals[project["headline"]])
         label = "similar" if project["headline"] == "similar" else "identical"
-        body = (f'{render_map(payload)}<div class="big"><b>{value}%</b><span>{label}</span>'
+        body = (f'{render_bricks(totals)}<div class="big"><b>{value}%</b><span>{label}</span>'
                 f'<span class="count">{totals["matched"]:,} of {totals["functions"]:,} functions</span></div>')
     else:
         body = f'<p>{text["about"]}</p>'
