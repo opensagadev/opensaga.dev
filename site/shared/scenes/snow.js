@@ -1,5 +1,5 @@
-// A night in the snow: machines as tall as towers stalk through the mist with their lamps, and small ships fly at them.
-import { TAU, bolt, craft, dice, during, flight, glowing, mix, play, stars } from "./stage.js";
+// A night in the snow: a small base, vehicles on tracks that come and go, and raiders in the sky. Shapes of our own.
+import { TAU, bolt, burst, craft, dice, flight, glowing, mix, play, stars } from "./stage.js";
 
 const WIDTH = 1600, HEIGHT = 800, LOOP = 30;
 
@@ -34,12 +34,13 @@ function paintLand(c) {
   const plain = c.createLinearGradient(0, 640, 0, HEIGHT);
   plain.addColorStop(0, "#2c6872"), plain.addColorStop(.35, "#143d48"), plain.addColorStop(1, "#0a1c28");
   c.fillStyle = plain, c.beginPath(), c.moveTo(0, 668), c.bezierCurveTo(420, 640, 800, 684, 1100, 664), c.bezierCurveTo(1300, 652, 1480, 662, WIDTH, 654), c.lineTo(WIDTH, HEIGHT), c.lineTo(0, HEIGHT), c.fill();
+  base(c);
 }
 
 function paintFront(c) {
-  const random = dice(9), drift = c.createLinearGradient(0, 730, 0, HEIGHT);
+  const random = dice(9), drift = c.createLinearGradient(0, 706, 0, 780);
   drift.addColorStop(0, "#08181f"), drift.addColorStop(1, "#05070d");
-  c.fillStyle = drift, c.beginPath(), c.moveTo(0, 752), c.bezierCurveTo(300, 716, 560, 770, 860, 746), c.bezierCurveTo(1120, 728, 1300, 764, WIDTH, 738), c.lineTo(WIDTH, HEIGHT), c.lineTo(0, HEIGHT), c.fill();
+  c.fillStyle = drift, c.beginPath(), c.moveTo(0, 728), c.bezierCurveTo(300, 700, 620, 742, 860, 722), c.bezierCurveTo(1100, 704, 1300, 738, WIDTH, 712), c.lineTo(WIDTH, HEIGHT), c.lineTo(0, HEIGHT), c.fill();
   c.strokeStyle = "rgba(205, 240, 245, .16)", c.lineWidth = 1.4;
   for (let n = 0; n < 26; n++) { const x = random() * WIDTH, y = 762 + random() * 26; c.beginPath(), c.moveTo(x, y), c.quadraticCurveTo(x + 30, y - 5, x + 50 + random() * 60, y), c.stroke(); }
 }
@@ -59,59 +60,97 @@ function aurora(c, time) {
   c.restore();
 }
 
-/** A machine as tall as a tower on four thin legs, with a lamp under its belly. `side` is where it goes. */
-function strider(c, x, foot, size, step, side, color, rim) {
-  c.save(), c.translate(x, foot), c.scale(size * side, size), c.lineCap = "round", c.lineJoin = "round";
-  const sway = 3 * Math.sin(step * 2), leg = (at, phase) => {
-    const u = ((step + phase) / TAU % 1 + 1) % 1, down = u < .7, way = down ? 46 - 92 * u / .7 : -46 + 92 * during(u, .7, 1), up = down ? 0 : 30 * Math.sin(Math.PI * (u - .7) / .3);
-    const footX = at + way, kneeX = at * 1.35 + way * .42 + 16 * Math.sign(at), kneeY = -126 - up * .6;
-    c.strokeStyle = color, c.lineWidth = 7, c.beginPath(), c.moveTo(at * .7, -196 + sway), c.lineTo(kneeX, kneeY), c.stroke();
-    c.lineWidth = 4.6, c.beginPath(), c.moveTo(kneeX, kneeY), c.lineTo(footX, -up - 3), c.stroke();
-    c.fillStyle = color, c.beginPath(), c.arc(kneeX, kneeY, 6, 0, TAU), c.fill(), c.beginPath(), c.ellipse(footX, -up - 1, 11, 4, 0, 0, TAU), c.fill();
-  };
-  leg(-38, Math.PI), leg(38, 0);
-  c.fillStyle = color, c.beginPath(), c.moveTo(-74, -204 + sway), c.quadraticCurveTo(-52, -250 + sway, 6, -250 + sway), c.quadraticCurveTo(66, -248 + sway, 88, -206 + sway), c.quadraticCurveTo(40, -184 + sway, -20, -186 + sway), c.closePath(), c.fill();
-  c.strokeStyle = rim, c.lineWidth = 1.6, c.beginPath(), c.moveTo(-74, -204 + sway), c.quadraticCurveTo(-52, -250 + sway, 6, -250 + sway), c.quadraticCurveTo(66, -248 + sway, 88, -206 + sway), c.stroke();
-  c.fillRect(-30, -276 + sway, 2.4, 30), c.fillRect(-18, -264 + sway, 2.4, 18);
-  leg(-26, Math.PI * 1.5), leg(46, Math.PI * .5);
-  c.restore();
-  return [x + 46 * size * side, foot + (-190 + sway) * size];
+/** A long vehicle on tracks that heads right, with lit windows and a lamp in front. */
+function crawler(c, x, foot, size, time, color, rim, light) {
+  c.save(), c.translate(x, foot + .8 * Math.sin(time * 6 + x) * size), c.scale(size, size);
+  for (let n = 0; n < 6; n++) { // snow behind it
+    const age = (n / 6 + time * .7) % 1;
+    c.fillStyle = `rgba(170, 215, 222, ${.16 * light * (1 - age)})`, c.beginPath(), c.arc(-70 - 60 * age, -6 - 9 * age, 5 + 13 * age, 0, TAU), c.fill();
+  }
+  const beam = c.createLinearGradient(74, 0, 250, 0);
+  beam.addColorStop(0, `rgba(255, 236, 190, ${.34 * light})`), beam.addColorStop(1, "rgba(255, 236, 190, 0)");
+  c.fillStyle = beam, c.beginPath(), c.moveTo(74, -27), c.lineTo(250, -34), c.lineTo(250, 4), c.lineTo(74, -23), c.fill();
+  c.fillStyle = color, c.strokeStyle = rim, c.lineWidth = 1.2;
+  for (const at of [-66, 6]) c.beginPath(), c.roundRect(at, -17, 60, 17, 8), c.fill();
+  c.beginPath(), c.moveTo(-68, -15), c.lineTo(-68, -44), c.lineTo(-4, -44), c.lineTo(0, -52), c.lineTo(46, -52), c.lineTo(62, -33), c.lineTo(76, -30), c.lineTo(76, -15), c.fill();
+  c.beginPath(), c.moveTo(-68, -44), c.lineTo(-4, -44), c.lineTo(0, -52), c.lineTo(46, -52), c.lineTo(62, -33), c.lineTo(76, -30), c.stroke();
+  c.fillRect(-54, -66, 1.8, 24), c.fillRect(-28, -50, 14, 8);
+  c.fillStyle = `rgba(255, 214, 130, ${light})`;
+  for (let n = 0; n < 4; n++) c.fillRect(-60 + n * 13, -36, 7, 5);
+  c.beginPath(), c.moveTo(30, -47), c.lineTo(44, -47), c.lineTo(55, -34), c.lineTo(30, -34), c.fill();
+  c.restore(), glowing(c, x + 75 * size, foot - 25 * size, 22 * size, "255, 236, 190", light);
 }
 
-function beam(c, x, y, toX, toY, wide, strength) {
-  const turn = Math.atan2(toY - y, toX - x), far = Math.hypot(toX - x, toY - y), light = c.createLinearGradient(0, 0, far, 0);
-  light.addColorStop(0, `rgba(205, 255, 235, ${strength})`), light.addColorStop(1, "rgba(205, 255, 235, 0)");
-  c.save(), c.globalCompositeOperation = "lighter", c.translate(x, y), c.rotate(turn), c.fillStyle = light;
-  for (const part of [1, .62, .3]) c.beginPath(), c.moveTo(0, -2), c.lineTo(far, -wide * part), c.lineTo(far, wide * part), c.lineTo(0, 2), c.fill();
-  c.restore(), glowing(c, x, y, 16, "225, 255, 240", strength * 2);
-  c.save(), c.translate(toX, toY), c.scale(1, .16), glowing(c, 0, 0, wide * 1.7, "190, 250, 225", strength * .9), c.restore();
+/** The base: half round halls, a mast, a dish. */
+function base(c) {
+  const lamp = "rgba(255, 214, 130, .9)";
+  for (const [x, y, w, h, color] of [[1015, 668, 70, 40, "#174450"], [1330, 666, 90, 46, "#174450"], [1110, 674, 120, 62, "#0e303b"], [1250, 676, 78, 38, "#0e303b"], [1420, 674, 60, 30, "#0e303b"]]) {
+    c.fillStyle = color, c.beginPath(), c.ellipse(x + w / 2, y, w / 2, h, 0, Math.PI, 0), c.fill(), c.fillRect(x, y - 1, w, 14);
+    c.strokeStyle = "rgba(170, 230, 235, .28)", c.lineWidth = 1.2, c.beginPath(), c.ellipse(x + w / 2, y, w / 2, h, 0, Math.PI, 0), c.stroke();
+    c.fillStyle = lamp;
+    for (let n = 1; n < w / 17 - 1; n++) c.fillRect(x + n * 17, y - 13, 5, 6);
+  }
+  const door = c.createLinearGradient(0, 640, 0, 690);
+  door.addColorStop(0, "#ffe7ae"), door.addColorStop(1, "#e79a4a"), c.fillStyle = door, c.beginPath(), c.ellipse(1170, 674, 25, 33, 0, Math.PI, 0), c.fill(), c.fillRect(1145, 673, 50, 14);
+  glowing(c, 1170, 664, 100, "255, 190, 110", .5);
+  c.fillStyle = c.strokeStyle = "#0e303b", c.lineWidth = 2.4;
+  c.fillRect(1240, 540, 3, 140), c.beginPath(), c.moveTo(1241, 580), c.lineTo(1222, 680), c.moveTo(1242, 580), c.lineTo(1261, 680), c.moveTo(1230, 636), c.lineTo(1253, 636), c.stroke();
+  c.fillRect(1382, 610, 4, 66), c.save(), c.translate(1384, 608), c.rotate(-.7), c.beginPath(), c.ellipse(0, 0, 25, 25, 0, 0, Math.PI), c.fill(), c.fillRect(-1, -17, 2, 18), c.restore();
 }
 
-// each goes over the picture and comes back on the other side; whole crossings per loop, so nothing jumps
-const HERD = [[560, 668, .42, -1, "#1c4f5a", "rgba(150, 215, 220, .25)"], [1420, 676, .6, -1, "#133d48", "rgba(150, 215, 220, .35)"], [830, 726, .98, 1, "#061319", "rgba(160, 230, 230, .55)"]];
-const RAID = [[2, 1700, 380, .25], [4, 1380, 420, .42], [6, 1060, 560, .55], [7.6, 760, 420, .5], [9.4, 420, 250, .34], [11.4, 40, 120, .2], [12, -60, 90, .2]];
-const AGAIN = [[19, -60, 300, .25], [21, 360, 420, .4], [23, 760, 520, .55], [24.6, 1080, 380, .5], [26.4, 1400, 250, .36], [28.4, 1700, 170, .25]];
+/** A gun on the ridge that follows (toX, toY). */
+function turret(c, x, y, toX, toY) {
+  const turn = Math.atan2(toY - y + 16, toX - x);
+  c.fillStyle = "#04090d", c.strokeStyle = "rgba(150, 220, 225, .5)", c.lineWidth = 1;
+  c.save(), c.translate(x, y - 16), c.rotate(turn), c.fillRect(6, -4.5, 30, 2.6), c.fillRect(6, 1.5, 30, 2.6), c.restore();
+  c.beginPath(), c.moveTo(x - 17, y + 8), c.lineTo(x - 11, y - 12), c.quadraticCurveTo(x, y - 30, x + 11, y - 12), c.lineTo(x + 17, y + 8), c.closePath(), c.fill(), c.stroke();
+  return turn;
+}
+
+function puff(c, x, y, since, size) { // snow, thrown up
+  if (since < 0 || since > 2.2) return;
+  glowing(c, x, y, size * 60, "255, 190, 120", .8 * Math.exp(-since * 7));
+  const wide = Math.sqrt(since);
+  for (let n = 0; n < 9; n++) {
+    const side = (n - 4) / 4;
+    c.fillStyle = `rgba(170, 215, 222, ${.15 * (1 - since / 2.2) ** 1.5})`, c.beginPath();
+    c.arc(x + side * size * (8 + 30 * wide), y - size * 44 * wide * (1.15 - Math.abs(side)) * (.75 + .25 * Math.sin(n * 5)), size * (6 + 15 * wide), 0, TAU), c.fill();
+  }
+}
+
+const CONVOY = [[260, 672, .42, "#1a4753", "rgba(170, 230, 235, .2)", .5], [90, 672, .42, "#1a4753", "rgba(170, 230, 235, .2)", .5], [820, 706, .8, "#0b252e", "rgba(170, 230, 235, .45)", .95], [560, 706, .8, "#0b252e", "rgba(170, 230, 235, .45)", .95]];
+const GUNS = [[905, 716], [1330, 714]];
+const RAID = [[1, 1690, 300, .22], [3, 1400, 400, .4], [4.8, 1090, 500, .52], [6.4, 820, 420, .46], [8, 900, 300, .36], [10, 1240, 290, .34], [12.4, 1690, 220, .28]];
+const AGAIN = [[16, 640, 120, .16], [18, 860, 270, .34], [19.8, 1120, 470, .5], [21.6, 1400, 430, .46], [23, 1450, 300, .36], [25, 1180, 200, .28], [27.4, 820, 90, .16]];
 const later = (points, delay, dy) => points.map(([t, x, y, size]) => [t + delay, x, y + dy, size]);
+const SHIPS = [[RAID, 1], [later(RAID, .5, -34), 1], [later(RAID, 1.7, 8), 0], [later(AGAIN, 0, 0), 1], [later(AGAIN, 1.2, -12), 0], [later(AGAIN, 1.7, 26), 0]];
+const LOST = 23.4; // one of them does not get away
 
 function draw(c, time, layers) {
-  const t = time % LOOP, wide = 2100;
+  const t = time % LOOP, wide = 2000;
   c.drawImage(layers.sky, 0, 0, WIDTH, HEIGHT), aurora(c, time), c.drawImage(layers.land, 0, 0, WIDTH, HEIGHT);
-  HERD.forEach(([at, foot, size, side, color, rim], n) => {
-    const pace = 26 * size, x = ((at + side * pace * time + 250) % wide + wide) % wide - 250;
-    if (n === 2) for (const [points, shift] of [[RAID, 0], [AGAIN, 0]]) for (const [delay, dy] of [[0, 0], [.7, -34], [1.3, 22]]) {
-      const ship = flight(later(points, delay, dy), t + shift);
-      if (ship) craft(c, ship.x, ship.y, ship.size, ship.turn, Math.sin(t * 1.4 + delay) * .8, 0);
+  for (const [n, y] of [[0, 540], [1.6, 608]]) glowing(c, n ? 1384 : 1241.5, y, 15, "255, 90, 80", .9 * Math.max(0, Math.sin(time * 1.8 + n)) ** 8);
+  const convoy = ([at, foot, size, color, rim, light]) => crawler(c, (at + 24 * size * time + 200) % wide - 200, foot, size, time, color, rim, light);
+  CONVOY.slice(0, 2).forEach(convoy);
+  for (const [when, x, y, size] of [[4.7, 990, 694, .8], [5.4, 880, 700, 1], [6, 770, 696, .8], [19.7, 1090, 698, .9], [20.6, 1290, 700, 1]]) puff(c, x, y, t - when, size);
+  SHIPS.forEach(([points, kind], n) => {
+    const over = n === 3 && t >= LOST, ship = flight(points, over ? LOST : t);
+    if (!ship) return;
+    if (over) return burst(c, ship.x, ship.y, .5, t - LOST);
+    const { x, y, size, turn } = ship;
+    if (!kind && !(n > 3 && t > LOST)) for (let shot = 0; shot < 2; shot++) {
+      const beat = t * 1.6 + shot / 2 + n * .3, far = (50 + 360 * (beat % 1)) * size;
+      if (Math.floor(beat) % 3) bolt(c, x + Math.cos(turn) * far, y + Math.sin(turn) * far, turn, 32 * size, "#7ee8ff");
     }
-    const [lampX, lampY] = strider(c, x, foot, size, pace * time / (size * 131) * TAU, side, color, rim), swing = Math.sin(time * .5 + n * 2);
-    beam(c, lampX, lampY, lampX + side * size * (90 + 120 * swing), foot + 6, 46 * size, .2 + .1 * size);
-    const prey = flight(RAID, t) || flight(AGAIN, t);
-    if (n && prey && prey.size > .3) for (let shot = 0; shot < 2; shot++) { // and it fires now and then
-      const beat = t * 1.1 + shot / 2 + n * .3, since = beat % 1, turn = Math.atan2(prey.y - 40 - lampY, prey.x - lampX);
-      if (Math.floor(beat) % 2) bolt(c, lampX + Math.cos(turn) * 700 * since, lampY + Math.sin(turn) * 700 * since, turn, 26 * size, "#ff7a5c");
-    }
-    if (n < 2) { const mist = c.createLinearGradient(0, foot - 90, 0, foot + 20); mist.addColorStop(0, "rgba(74, 146, 156, 0)"), mist.addColorStop(1, "rgba(74, 146, 156, .22)"), c.fillStyle = mist, c.fillRect(0, foot - 90, WIDTH, 110); }
+    craft(c, x, y, size, turn, Math.sin(t * 1.4 + n) * .8, kind);
   });
+  CONVOY.slice(2).forEach(convoy);
   c.drawImage(layers.front, 0, 0, WIDTH, HEIGHT);
+  const goal = (t < LOST && flight(AGAIN, t)) || flight(RAID, t);
+  GUNS.forEach(([x, y], n) => { // they turn to the raiders, and rest when there are none
+    const near = goal || { x: x - 200, y: y - 150 + 20 * Math.sin(time * .4 + n) }, turn = turret(c, x, y, near.x, near.y), beat = time * 1.5 + n * .5, since = beat % 1;
+    if (goal && goal.size > .3 && Math.floor(beat) % 4 < 2) bolt(c, x + Math.cos(turn) * (40 + 620 * since), y - 16 + Math.sin(turn) * (40 + 620 * since), turn, 22, "#7ee8ff");
+  });
   c.fillStyle = "#e8fbff"; // it snows a little
   for (let n = 0; n < 130; n++) {
     const deep = .4 + (n * 7 % 10) / 14, fallen = (n * 97.3 + time * 34 * deep) % 820, side = ((n * 211.7 - time * 46 * deep + 14 * Math.sin(time * .8 + n)) % 1640 + 1640) % 1640;
@@ -120,4 +159,4 @@ function draw(c, time, layers) {
   c.globalAlpha = 1;
 }
 
-play({ width: WIDTH, height: HEIGHT, focus: 1100, calm: 6, layers: { sky: paintSky, land: paintLand, front: paintFront }, draw });
+play({ width: WIDTH, height: HEIGHT, focus: 1130, calm: 4.4, layers: { sky: paintSky, land: paintLand, front: paintFront }, draw });

@@ -1,4 +1,4 @@
-// A fighter among the stars, then the jump: the stars turn into lines, and a tunnel of light opens.
+// A small ship among the stars, then the jump: the stars turn into lines, and a tunnel of light opens.
 import { TAU, dice, during, glowing, mix, play } from "./stage.js";
 
 const WIDTH = 1600, HEIGHT = 800, LOOP = 22, MIDDLE = { x: 1130, y: 380 };
@@ -24,23 +24,24 @@ const WAY = (() => { const way = [0]; for (let n = 1; n <= LOOP * 60; n++) way.p
 const TOTAL = Math.ceil(WAY.at(-1)); // whole depths, so that the end meets the start
 const gone = t => { const at = Math.min(t, LOOP - .001) * 60, n = Math.floor(at); return mix(WAY[n], WAY[n + 1], at - n) * TOTAL / WAY.at(-1); };
 
-/** The fighter from behind: four wings that open, four engines. */
-function fighter(c, x, y, size, roll, open, thrust, time) {
-  c.save(), c.translate(x, y), c.rotate(roll), c.scale(size, size);
-  const spread = mix(.05, .32, open);
-  for (const [side, up] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-    c.save(), c.scale(side, 1), c.rotate(up * spread);
-    c.fillStyle = up < 0 ? "#a9a5bd" : "#77738f", c.beginPath(), c.moveTo(14, -4), c.lineTo(112, -2), c.lineTo(112, 2), c.lineTo(14, 5), c.fill();
-    c.fillStyle = "#e2607f", c.fillRect(72, -2.7, 22, 5.4);
-    c.fillStyle = "#c9c5d8", c.beginPath(), c.arc(113, 0, 4, 0, TAU), c.fill();
-    c.fillStyle = "#4d4967", c.beginPath(), c.arc(32, up * 8, 13, 0, TAU), c.fill();
-    c.fillStyle = "#ffd3dc", c.beginPath(), c.arc(32, up * 8, 8.4, 0, TAU), c.fill();
-    glowing(c, 32, up * 8, 30 + 26 * thrust + 2 * Math.sin(time * 31 + up), "255, 110, 150", .9);
+/** The ship from behind, a design of our own: a round hull, wings that hang like a gull's, a fin on each, three engines. */
+function ship(c, x, y, size, roll, thrust, time) {
+  c.save(), c.translate(x, y), c.rotate(roll), c.scale(size, size), c.lineJoin = "round";
+  for (const side of [-1, 1]) {
+    c.save(), c.scale(side, 1);
+    c.fillStyle = "#8d88a6", c.beginPath(), c.moveTo(12, -8), c.quadraticCurveTo(48, -20, 74, 4), c.lineTo(92, 22), c.lineTo(88, 25), c.quadraticCurveTo(52, 2, 14, 9), c.fill();
+    c.fillStyle = "#b9b4cc", c.beginPath(), c.moveTo(12, -8), c.quadraticCurveTo(48, -20, 74, 4), c.lineTo(92, 22), c.quadraticCurveTo(50, -11, 13, -3), c.fill();
+    c.fillStyle = "#e2607f", c.beginPath(), c.moveTo(66, 0), c.lineTo(78, -30), c.lineTo(83, -31), c.lineTo(80, 10), c.fill();
     c.restore();
   }
-  c.fillStyle = "#d8d5e4", c.beginPath(), c.moveTo(-15, -9), c.lineTo(-9, -18), c.lineTo(9, -18), c.lineTo(15, -9), c.lineTo(14, 11), c.lineTo(8, 16), c.lineTo(-8, 16), c.lineTo(-14, 11), c.fill();
-  c.fillStyle = "#3b3754", c.fillRect(-9, -6, 18, 15), c.fillStyle = "#5e597b", c.fillRect(-9, 0, 18, 2);
-  c.fillStyle = "#6f9fe6", c.beginPath(), c.arc(0, -18, 6, Math.PI, 0), c.fill(), c.fillStyle = "#eef0f4", c.fillRect(-6, -18, 12, 2.4);
+  c.fillStyle = "#d8d5e4", c.beginPath(), c.ellipse(0, -1, 25, 19, 0, 0, TAU), c.fill();
+  c.fillStyle = "#6f9fe6", c.beginPath(), c.ellipse(0, -15, 11, 8, 0, Math.PI, 0), c.fill();
+  c.fillStyle = "#e2607f", c.fillRect(-24, -6, 48, 2.6), c.fillStyle = "#3b3754", c.beginPath(), c.ellipse(0, 4, 21, 11, 0, 0, TAU), c.fill();
+  for (const [at, r] of [[-31, 6.5], [31, 6.5], [0, 8.5]]) {
+    c.fillStyle = "#4d4967", c.beginPath(), c.arc(at, 4, r + 3.4, 0, TAU), c.fill();
+    c.fillStyle = "#ffd3dc", c.beginPath(), c.arc(at, 4, r, 0, TAU), c.fill();
+    glowing(c, at, 4, 3.4 * r + 22 * thrust + 2 * Math.sin(time * 31 + at), "255, 110, 150", .9);
+  }
   c.restore();
 }
 
@@ -71,7 +72,7 @@ function draw(c, time, layers) {
   if (flash > .01) glowing(c, x, y, 1000, "225, 215, 255", .85 * flash);
   const steady = 1 - pull * .75, push = during(t, JUMP - .3, JUMP + .2) * (1 - during(t, JUMP + .4, JUMP + 2.2));
   const drift = Math.sin(t / LOOP * TAU * 2), shake = 2.5 * inside * Math.sin(time * 47);
-  fighter(c, x + 70 * drift * steady + shake, y + 96 + 26 * Math.sin(t / LOOP * TAU * 3) * steady - 40 * push, 1.5 * (1 - .4 * push), -.24 * Math.cos(t / LOOP * TAU * 2) * steady, 1 - during(t, JUMP - 2.6, JUMP - 1.4) * (1 - during(t, ARRIVE + .6, ARRIVE + 1.8)), pull, time);
+  ship(c, x + 70 * drift * steady + shake, y + 96 + 26 * Math.sin(t / LOOP * TAU * 3) * steady - 40 * push, 1.5 * (1 - .4 * push), -.24 * Math.cos(t / LOOP * TAU * 2) * steady, pull, time);
 }
 
 play({ width: WIDTH, height: HEIGHT, focus: MIDDLE.x, calm: 11, layers: { sky: paintSky }, draw });
