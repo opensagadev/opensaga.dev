@@ -10,6 +10,7 @@ from pathlib import Path
 WORLDS = Path(__file__).parents[1] / "site/shared/worlds"
 # Each scene lists its worlds with the seconds that one drift up or down takes; decomp.css places them.
 SCENES = {
+    "land": {"city": 9, "temple": 9, "outpost": 9},
     "outpost": {"outpost": 9},
     "city": {"city": 10},
     "ship": {"ship": 6},
@@ -30,9 +31,6 @@ def _world(name, seconds, root):
 
 def render_scene(name, root):
     """`root` is the way from the page to the root of the site."""
-    if name == "skyline":  # drawn by its script, with the story in it
-        return ('<div class="scene skyline" aria-hidden="true"><canvas></canvas></div>'
-                f'<script type="module" src="{root}skyline.js"></script>')
     rng = random.Random(1977)
     stars = "".join(
         f'<circle cx="{rng.random() * 1600:.0f}" cy="{rng.random() * 800:.0f}"'
