@@ -194,6 +194,7 @@ def generate_site(output, data):
         (output / old / "index.html").write_text(render_page(moved.replace("__TARGET__", new), "../", "saga"), encoding="utf-8")
     for name in ("site.css", "decomp.css"):
         shutil.copyfile(SITE_DIRECTORY.parent / "build" / name, output / name)
+    shutil.copyfile(SHARED_DIRECTORY / "licenses.txt", output / "licenses.txt")
     for name in ("favicon.svg", "favicon.png"):
         shutil.copyfile(SHARED_DIRECTORY / "assets" / name, output / name)
     shutil.copytree(SHARED_DIRECTORY / "worlds", output / "worlds", ignore=shutil.ignore_patterns("*.json"), dirs_exist_ok=True)

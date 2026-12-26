@@ -1,4 +1,5 @@
-/* Gotham at night, taken from the LB1 progress site by wasdhjklxyz (GPL-3.0): https://github.com/wasdhjklxyz/lb1 */
+/* Gotham at night, taken from the LB1 progress site by wasdhjklxyz (GPL-3.0): https://github.com/wasdhjklxyz/lb1
+   Changed in December 2026: its colors are set here. */
 .scene.gotham {
   --star: #fff; --far: #151d47; --mid: #0a102b; --near: #030509; --mist: #2b3a8c; --win: #ffd45a; --win-off: #0c1224; --beam: 196, 214, 255;
   background: radial-gradient(120% 55% at 50% 100%, rgba(108, 96, 220, .38), transparent 62%), linear-gradient(180deg, #02040a 0%, #050a1c 36%, #0c1740 72%, #1c2460 100%);

@@ -1,6 +1,6 @@
 // What the drawn scenes of the project pages share: a canvas that fills the head of the page, a clock, and light.
 export const TAU = Math.PI * 2;
-export const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 export const mix = (a, b, t) => a + (b - a) * t;
 const ease = t => (t = clamp(t), t * t * (3 - 2 * t));
 /** 0 before `from`, 1 after `to`, smooth in between */
@@ -13,13 +13,6 @@ export function dice(seed) {
     n = n + Math.imul(n ^ n >>> 7, 61 | n) ^ n;
     return ((n ^ n >>> 14) >>> 0) / 4294967296;
   };
-}
-
-export function limb(c, x, y, angle, bend, a, b) { // two bones from (x, y); an angle of 0 hangs down
-  const kneeX = x + a * Math.sin(angle), kneeY = y + a * Math.cos(angle);
-  const endX = kneeX + b * Math.sin(angle + bend), endY = kneeY + b * Math.cos(angle + bend);
-  c.beginPath(), c.moveTo(x, y), c.lineTo(kneeX, kneeY), c.lineTo(endX, endY), c.stroke();
-  return [endX, endY];
 }
 
 export function glowing(c, x, y, r, rgb, strength) {
@@ -73,17 +66,16 @@ export function stars(c, seed, width, low, many = 420) {
   c.globalAlpha = 1;
 }
 
-const BRICKS = ["#e5322d", "#f2b40c", "#2f7de0", "#43c47a", "#eef0f4", "#e8883a", "#b9a1ff"];
-/** `many` loose bricks: a direction, a speed, a turn and a color for each. */
-export function loose(seed, many) {
-  const random = dice(seed);
-  return Array.from({ length: many }, () => ({ way: random() * TAU, speed: .15 + random() ** 1.6, turn: random() * TAU, spin: (random() - .5) * 7, long: 1 + Math.floor(random() * 4), color: BRICKS[Math.floor(random() * BRICKS.length)] }));
-}
-export function brick(c, x, y, turn, { long, color }, size = 1) {
-  c.save(), c.translate(x, y), c.rotate(turn), c.scale(size, size), c.fillStyle = color;
-  c.fillRect(-3.4 * long, -2.6, 6.8 * long, 5.6);
-  for (let n = 0; n < long; n++) c.fillRect(-3.4 * long + n * 6.8 + 1.5, -4.3, 3.8, 2);
-  c.restore();
+/** A small ship, dark with a little light on its edges: 0 is slender with swept wings, 1 is a broad crescent. */
+export function craft(c, x, y, size, turn, roll, kind) {
+  const open = .35 + .65 * Math.abs(Math.cos(roll));
+  c.save(), c.translate(x, y), c.rotate(turn), c.scale(size, size);
+  if (kind) glowing(c, -16, 0, 34, "255, 110, 80", .9);
+  else for (const side of [-1, 1]) glowing(c, -44, 9 * side * open, 26, "140, 205, 255", .9);
+  c.fillStyle = "#02040a", c.strokeStyle = "rgba(165, 205, 245, .6)", c.lineWidth = 1.4, c.lineJoin = "round", c.beginPath();
+  if (kind) c.moveTo(24, 0), c.quadraticCurveTo(14, 30 * open, -30, 44 * open), c.quadraticCurveTo(-8, 20 * open, -14, 0), c.quadraticCurveTo(-8, -20 * open, -30, -44 * open), c.quadraticCurveTo(14, -30 * open, 24, 0);
+  else c.moveTo(62, 0), c.quadraticCurveTo(20, 8, 4, 8), c.lineTo(-34, 36 * open), c.lineTo(-46, 36 * open), c.lineTo(-34, 8), c.lineTo(-46, 6), c.lineTo(-46, -6), c.lineTo(-34, -8), c.lineTo(-46, -36 * open), c.lineTo(-34, -36 * open), c.lineTo(4, -8), c.quadraticCurveTo(20, -8, 62, 0);
+  c.closePath(), c.fill(), c.stroke(), c.restore();
 }
 
 /** Runs a scene. It is `width` x `height` units, stands on the foot of the picture, and `focus` is the x that stays in

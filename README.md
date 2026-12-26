@@ -230,4 +230,5 @@ The existing opensaga branding was migrated from Saga. Stud proportions refer
 to James Jessiman's [LDraw 6141](https://library.ldraw.org/parts/10969),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Discord, GitHub, Android, Linux and Apple
 icons come from Simple Icons 16.31.0 (CC0). D3 (ISC) and fflate (MIT) are bundled
-locally from their pinned npm packages. Copyrighted game assets are not included.
+locally from their pinned npm packages. `site/shared/licenses.txt` holds the notices of everything the site ships,
+the libraries inside the WebAssembly builds included; keep it up to date with them. Copyrighted game assets are not included.
