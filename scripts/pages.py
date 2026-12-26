@@ -10,13 +10,16 @@ from html import escape
 from pathlib import Path
 
 try:
+    from people import TOOLS
     from scenes import render_front, render_scene
 except ImportError:  # the tests import this as scripts.pages
+    from scripts.people import TOOLS
     from scripts.scenes import render_front, render_scene
 
 SITE_DIRECTORY = Path(__file__).resolve().parents[1] / "site"
 SHARED_DIRECTORY = SITE_DIRECTORY / "shared"
 DECOMP_DIRECTORY = SITE_DIRECTORY / "decomp"
+AIS = {name for name, _ in TOOLS}
 # Addresses from before every project had its own page
 MOVED = {"progress": "../saga/", "play": "../saga/?play#play"}
 
@@ -109,19 +112,20 @@ def render_card(project, payload):
 
 
 def render_people(projects):
-    """Who changed how many lines, as scripts/people.py counted them; whoever has none of their own is named without."""
+    """The AIs with the lines they changed, then the people in the same order but without a number (scripts/people.py counts)."""
     counted = json.loads((SITE_DIRECTORY / "people.json").read_text(encoding="utf-8"))
     lines = Counter()
     for project in projects:
         lines.update(counted.get(project["id"], {}))
     accounts = {"GLM": "zai-org", "Mistral Vibe": "mistralai", "Qwen": "QwenLM", "Copilot": None, "pasdalover": None}  # None: no page on GitHub
-    people = []
+    tools, people = [], []
     for name, count in sorted(lines.items(), key=lambda entry: (-entry[1], entry[0].lower())):
-        account = accounts.get(name, name)
-        text = f'<span><b>{escape(name)}</b>{f"<small>{count:,} lines</small>" if count else ""}</span>'
-        people.append(f'<a href="https://github.com/{escape(account)}"><img src="https://github.com/{escape(account)}.png?size=88" width="44" height="44" alt="" loading="lazy">{text}</a>'
-                      if account else f"<div>{text}</div>")
-    return '<div class="people">' + "\n".join(people) + "</div>"
+        account, tool = accounts.get(name, name), name in AIS
+        text = f'<span><b>{escape(name)}</b>{f"<small>{count:,} lines</small>" if tool else ""}</span>'
+        (tools if tool else people).append(
+            f'<a href="https://github.com/{escape(account)}"><img src="https://github.com/{escape(account)}.png?size=88" width="44" height="44" alt="" loading="lazy">{text}</a>'
+            if account else f"<div>{text}</div>")
+    return "\n".join(f'<div class="people">{"".join(group)}</div>' for group in (tools, people) if group)
 
 
 def render_home(data):
