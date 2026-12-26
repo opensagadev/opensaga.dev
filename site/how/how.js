@@ -197,9 +197,8 @@
   // --- one function, several compilers -------------------------------------------------
   const names = Object.keys(COMPILERS), size = name => rows(name).reduce((sum, [bytes]) => sum + bytes.split(" ").length, 0);
   const largest = Math.max(...names.map(size));
-  const windowsIcon = document.querySelector('.menu a[href$="saga-pc/"] .icons').innerHTML, androidIcon = document.querySelector('.menu a[href$="/saga/"] .icons').innerHTML;
   $("#shared").textContent = SOURCE;
-  $("#choices").innerHTML = names.map(name => `<button type="button" data-name="${name}">${name.startsWith("GCC") ? androidIcon : windowsIcon}<b>${name}</b>` +
+  $("#choices").innerHTML = names.map(name => `<button type="button" data-name="${name}">${$(name.startsWith("GCC") ? "#android" : "#windows").innerHTML}<b>${name}</b>` +
     `<span class="size"><u style="width: ${100 * size(name) / largest}%"></u></span><small>${size(name)} bytes</small></button>`).join("");
   const choose = name => {
     $("#choices").querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", button.dataset.name === name));

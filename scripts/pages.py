@@ -58,7 +58,7 @@ def render_header(root, current_page, sections=()):
     for group in load_groups():
         entries = []
         for project in group["projects"]:
-            text = f'<b>{project["id"]}</b><small>{escape(project["game"])}</small>{_icons(project)}'
+            text = f'<b>{project["id"]}</b><small>{escape(project["game"])}</small>'
             style = f'style="--c: {project["accent"]}"'
             if project["id"] == current_page:
                 github = project["repo"]
@@ -223,6 +223,8 @@ def generate_site(output, data):
     how = output / "how"
     how.mkdir(exist_ok=True)
     page = (SITE_DIRECTORY / "how/index.html").read_text(encoding="utf-8")
+    for name in ("windows", "android"):
+        page = page.replace(f"<!--__{name.upper()}__-->", icon(name))
     (how / "index.html").write_text(render_page(page, "../", "how", "decomp"), encoding="utf-8")
     for script in (SITE_DIRECTORY / "how").glob("*.js"):
         shutil.copyfile(script, how / script.name)
