@@ -1,4 +1,4 @@
-// The front page's sky line: a temple, a city at night and a battle station in one picture, and a short story that
+// The front page's sky line: a temple in the jungle, a city at night and a strange planet in one picture, and a short story that
 // repeats. Everything is drawn here. The scene is 2400 x 800 units with its middle in the middle of the page and its
 // foot at the foot of the picture; what does not move is painted once into layers.
 const WIDTH = 2400, HEIGHT = 800, LOOP = 27, TAU = Math.PI * 2;
@@ -61,7 +61,7 @@ function layer(paint) {
   return made;
 }
 
-function across(c, ...colors) { // from the jungle over the city to the station
+function across(c, ...colors) { // from the jungle over the city to the planet
   const fill = c.createLinearGradient(500, 0, 1900, 0);
   colors.forEach((color, n) => fill.addColorStop(n / (colors.length - 1), color));
   return fill;
@@ -138,7 +138,18 @@ function vines(c, random, x, y, w) {
   c.fill();
 }
 
-const STATION = { x: 1650, y: 392, r: 306 }, DISH = { x: 1650 - 106, y: 392 - 122 };
+const PLANET = { x: 1650, y: 372, r: 268, lean: -.3 };
+
+/** The ring: its far half lies behind the ball, its near half before it. */
+function ring(c, near) {
+  const { x, y, r, lean } = PLANET;
+  c.save(), c.translate(x, y), c.rotate(lean);
+  for (const [size, width, color] of [[1.34, 15, "rgba(170, 176, 224, .38)"], [1.46, 20, "rgba(206, 190, 224, .5)"], [1.57, 9, "rgba(150, 170, 226, .34)"], [1.66, 4, "rgba(190, 200, 240, .24)"]]) {
+    c.strokeStyle = color, c.lineWidth = width * (near ? .34 : .26);
+    c.beginPath(), c.ellipse(0, 0, r * size, r * size * .2, 0, near ? 0 : Math.PI, near ? Math.PI : TAU), c.stroke();
+  }
+  c.restore();
+}
 
 function paintSky(c) {
   const random = dice(1977);
@@ -155,51 +166,35 @@ function paintSky(c) {
   }
   c.globalAlpha = 1;
 
-  const { x, y, r } = STATION;
+  const { x, y, r, lean } = PLANET;
+  const halo = c.createRadialGradient(x, y, r * .95, x, y, r * 1.4);
+  halo.addColorStop(0, "rgba(130, 175, 230, .22)"), halo.addColorStop(1, "rgba(130, 175, 230, 0)");
+  c.fillStyle = halo, c.fillRect(x - r * 1.5, y - r * 1.5, r * 3, r * 3);
+  ring(c, false);
   c.save();
-  const halo = c.createRadialGradient(x, y, r * .95, x, y, r * 1.35);
-  halo.addColorStop(0, "rgba(130, 175, 230, .2)"), halo.addColorStop(1, "rgba(130, 175, 230, 0)");
-  c.fillStyle = halo, c.fillRect(x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8);
   c.beginPath(), c.arc(x, y, r, 0, TAU), c.clip();
-  const body = c.createRadialGradient(x - r * .45, y - r * .55, r * .05, x - r * .1, y - r * .1, r * 1.15);
-  body.addColorStop(0, "#8c9bbb"), body.addColorStop(.42, "#5a6890"), body.addColorStop(.75, "#2a3560"), body.addColorStop(1, "#121939");
-  c.fillStyle = body, c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  for (let n = 0; n < 900; n++) { // plates, bent with the ball
-    const up = random() * 2 - 1, side = random() * 2 - 1, half = Math.sqrt(1 - up * up);
-    const w = (6 + random() * 44) * Math.cos(side * 1.4), h = (2 + random() * 9) * Math.sqrt(1 - up * up * .85);
-    c.fillStyle = random() < .55 ? `rgba(8, 12, 36, ${.05 + random() * .16})` : `rgba(210, 225, 255, ${.02 + random() * .06})`;
-    c.fillRect(x + Math.sin(side * Math.PI / 2) * half * r, y + up * r, w, h);
+  c.translate(x, y), c.rotate(lean);
+  c.fillStyle = "#6f7cab", c.fillRect(-r, -r, 2 * r, 2 * r);
+  for (let up = -r; up < r;) { // bands of cloud, torn at their edges
+    const tall = 9 + random() * 34, tone = ["#7f8bb8", "#5e6a9c", "#8f93bf", "#66709f", "#9a9ac6", "#59659a"][Math.floor(random() * 6)], phase = random() * 9;
+    c.fillStyle = tone, c.beginPath(), c.moveTo(-r, up + tall);
+    for (let at = -r; at <= r; at += 8) c.lineTo(at, up + 5 * Math.sin(at * .021 + phase) + 2.4 * Math.sin(at * .06 + phase * 2) + 14 * (1 - (at / r) ** 2) * (up / r + .25));
+    c.lineTo(r, r), c.lineTo(-r, r), c.fill();
+    up += tall;
   }
-  c.lineWidth = 1;
-  for (const up of [-.86, -.68, -.44, -.2, .24, .46, .7, .88]) { // rings
-    const half = Math.sqrt(1 - up * up) * r;
-    c.strokeStyle = "rgba(6, 10, 30, .32)";
-    c.beginPath(), c.ellipse(x, y + up * r, half, half * .06, 0, 0, Math.PI), c.stroke();
-  }
-  c.strokeStyle = "#0a0f26", c.lineWidth = 9; // the trench
-  c.beginPath(), c.ellipse(x, y + 4, r, r * .06, 0, 0, Math.PI), c.stroke();
-  c.strokeStyle = "rgba(190, 210, 255, .28)", c.lineWidth = 1.2;
-  c.beginPath(), c.ellipse(x, y + 9.5, r, r * .06, 0, 0, Math.PI), c.stroke();
-  c.save(); // the dish
-  c.translate(DISH.x, DISH.y), c.rotate(-.7);
-  const bowl = c.createLinearGradient(0, -80, 0, 80);
-  bowl.addColorStop(0, "#111834"), bowl.addColorStop(.6, "#3c4970"), bowl.addColorStop(1, "#8492b4");
-  c.fillStyle = bowl, c.beginPath(), c.ellipse(0, 0, 76, 68, 0, 0, TAU), c.fill();
-  c.strokeStyle = "rgba(200, 215, 250, .3)", c.lineWidth = 2.5, c.stroke();
-  c.strokeStyle = "rgba(8, 12, 34, .5)", c.lineWidth = 1.2;
-  for (const size of [.72, .44]) c.beginPath(), c.ellipse(0, 0, 76 * size, 68 * size, 0, 0, TAU), c.stroke();
-  for (let n = 0; n < 8; n++) c.beginPath(), c.moveTo(12 * Math.cos(n * TAU / 8), 11 * Math.sin(n * TAU / 8)), c.lineTo(75 * Math.cos(n * TAU / 8), 67 * Math.sin(n * TAU / 8)), c.stroke();
-  c.restore();
-  for (let n = 0; n < 240; n++) { // lights, more of them in the shade
-    const a = random() * TAU, d = Math.sqrt(random()) * r * .97, px = x + d * Math.cos(a), py = y + d * Math.sin(a);
-    if (px + py < x + y - 40 && random() < .8 || Math.hypot(px - DISH.x, py - DISH.y) < 84) continue;
-    c.fillStyle = random() < .7 ? "rgba(255, 226, 160, .8)" : "rgba(170, 220, 255, .8)";
-    c.fillRect(px, py, random() < .2 ? 3 : 1.5, 1.3);
-  }
+  c.fillStyle = "rgba(226, 176, 190, .5)", c.beginPath(), c.ellipse(-70, 66, 44, 17, .06, 0, TAU), c.fill(); // an old storm
+  c.strokeStyle = "rgba(250, 226, 226, .35)", c.lineWidth = 2, c.beginPath(), c.ellipse(-70, 66, 53, 23, .06, 0, TAU), c.stroke();
+  c.strokeStyle = "rgba(10, 14, 44, .3)", c.lineWidth = 17; // the ring's shadow
+  c.beginPath(), c.ellipse(0, -26, r * 1.2, r * .16, 0, 0, Math.PI), c.stroke();
+  c.rotate(-lean), c.translate(-x, -y);
+  const shade = c.createRadialGradient(x - r * .5, y - r * .55, r * .1, x - r * .12, y - r * .12, r * 1.2);
+  shade.addColorStop(0, "rgba(255, 255, 255, .16)"), shade.addColorStop(.4, "rgba(40, 50, 110, .12)"), shade.addColorStop(.75, "rgba(18, 24, 72, .66)"), shade.addColorStop(1, "rgba(9, 12, 44, .94)");
+  c.fillStyle = shade, c.fillRect(x - r, y - r, 2 * r, 2 * r);
   const haze = c.createLinearGradient(0, y, 0, y + r);
   haze.addColorStop(0, "rgba(36, 62, 120, 0)"), haze.addColorStop(1, "rgba(38, 72, 130, .85)");
   c.fillStyle = haze, c.fillRect(x - r, y, 2 * r, r);
   c.restore();
+  ring(c, true);
 }
 
 function paintFar(c) {
@@ -288,11 +283,9 @@ function paintNear(c, lit) {
     dark.addColorStop(0, "rgba(0, 0, 0, 0)"), dark.addColorStop(1, "#000");
     c.fillStyle = dark, c.fillRect(0, 715, WIDTH, 85), c.globalCompositeOperation = "source-over";
   }
-  // the tower on the right, with a beast of stone looking out
+  // the tower on the right
   c.fillStyle = roof;
   c.beginPath(), c.moveTo(1776, HEIGHT), c.lineTo(1776, 636), c.lineTo(1766, 628), c.lineTo(1766, 618), c.lineTo(1986, 618), c.lineTo(1986, 628), c.lineTo(1976, 636), c.lineTo(1976, HEIGHT), c.fill();
-  c.beginPath(), c.moveTo(1770, 634), c.bezierCurveTo(1748, 640, 1736, 628, 1722, 630), c.lineTo(1712, 636), c.lineTo(1714, 627), c.bezierCurveTo(1716, 616, 1724, 611, 1733, 612);
-  c.lineTo(1731, 601), c.lineTo(1739, 610), c.lineTo(1745, 599), c.lineTo(1748, 613), c.bezierCurveTo(1760, 608, 1772, 612, 1790, 618), c.fill();
   c.beginPath(), c.moveTo(1890, 619), c.lineTo(1896, 540), c.lineTo(1931, 430), c.lineTo(1966, 540), c.lineTo(1972, 619), c.fill();
   c.fillRect(1930, 396, 2, 40);
   c.fillStyle = edge, c.fillRect(1766, 618, 122, 1.5);
@@ -312,7 +305,7 @@ function limb(c, x, y, angle, bend, a, b) { // two bones from (x, y); an angle o
   return [endX, endY];
 }
 
-/** The man with the hat. `stride` is the phase of his run; `hang` lets him dangle from one arm. */
+/** The explorer, with a lamp on the helmet. `stride` is the phase of the run; `hang` lets them dangle from one arm. */
 function explorer(c, x, y, stride, { lean = .32, run = 1, hang = false, color = "#020308", rim = null } = {}) {
   c.save(), c.translate(x, y), c.scale(1.28, 1.28);
   c.lineCap = c.lineJoin = "round";
@@ -326,17 +319,17 @@ function explorer(c, x, y, stride, { lean = .32, run = 1, hang = false, color = 
       const [footX, footY] = limb(c, 0, hipY, hang ? .25 + side * .1 : .12 * run + swing * .95, hang ? -.6 : -.18 - 1.45 * back, 10, 10.5);
       c.beginPath(), c.moveTo(footX, footY), c.lineTo(footX + 3.4, footY + (back > .5 ? 1.8 : 0)), c.stroke();
     }
-    c.lineWidth = 7.5; // the jacket and its tail
+    c.lineWidth = 7.5; 
     c.beginPath(), c.moveTo(0, hipY - 1), c.lineTo(neckX, neckY + 3), c.stroke();
-    c.beginPath(), c.moveTo(-3.5, hipY - 7), c.lineTo(-8 - 3 * run, hipY + 2 + Math.sin(stride * 2) * run), c.lineTo(3, hipY + 1), c.fill();
-    c.beginPath(), c.ellipse(-2.5, hipY + 1.5, 3.6, 3, 0, 0, TAU), c.fill(); // the bag
+    c.save(), c.translate(neckX * .5, (hipY + neckY) / 2), c.rotate(lean); // the backpack and the rolled blanket on it
+    c.beginPath(), c.roundRect(-11, -6.5, 8, 13, 2.6), c.fill(), c.beginPath(), c.arc(-7.5, -8.5, 2.9, 0, TAU), c.fill(), c.restore();
     c.lineWidth = 3.4;
     if (hang) limb(c, neckX, neckY + 2, Math.PI - .1, 0, 8, 9), limb(c, neckX, neckY + 2, .3, .5, 8, 7);
     else for (const side of [0, Math.PI]) limb(c, neckX, neckY + 2.5, -Math.sin(stride + side) * 1.05 * run, .25 + 1.25 * run, 8, 7.5);
     c.beginPath(), c.arc(neckX + 1.5, neckY - 5, 4.2, 0, TAU), c.fill();
-    c.save(), c.translate(neckX + 1.5, neckY - 8), c.rotate(lean * .35);
-    c.beginPath(), c.ellipse(0, 0, 8.8, 1.7, 0, 0, TAU), c.fill();
-    c.beginPath(), c.moveTo(-5, 0), c.lineTo(-4.4, -5.6), c.quadraticCurveTo(-1, -7.4, 0, -5.6), c.quadraticCurveTo(2, -7.2, 4.4, -5), c.lineTo(5, 0), c.fill();
+    c.save(), c.translate(neckX + 1.5, neckY - 6), c.rotate(lean * .35);
+    c.beginPath(), c.arc(0, 0, 5.4, Math.PI, 0), c.lineTo(6.6, .8), c.lineTo(-5.4, .8), c.fill(); // the helmet
+    if (tint === color) c.fillStyle = "#ffe9a8", c.fillRect(4, -3.6, 2.6, 2.6), glowing(c, 7, -2.4, 11, "255, 226, 150", .9);
     c.restore(), c.restore();
   }
   c.restore();
@@ -355,39 +348,47 @@ function rock(c, x, y, r, turn, rim) {
   c.restore();
 }
 
-/** On his ledge, the wind in his cape. */
-function knight(c, x, y, size, time, wind) {
+/** A gargoyle, crouched on its ledge with folded wings. `awake` from 0 to 1 lifts the wings and lights the eyes. */
+function gargoyle(c, x, y, size, time, awake) {
   c.save(), c.translate(x, y), c.scale(size, size);
-  const wave = n => (3 + 7 * wind) * Math.sin(time * (2.1 + wind) - n * .9) * (n / 5);
-  const hem = [0, 1, 2, 3, 4, 5].map(n => [-23 + n * 11.5 + wind * 7 * n + wave(n) * .7, -3 - wind * 3.2 * n + wave(n)]);
-  const shape = () => {
-    c.beginPath(), c.moveTo(-6.4, -92), c.lineTo(-5.8, -107), c.lineTo(-3, -98.5), c.lineTo(3, -98.5), c.lineTo(5.8, -107), c.lineTo(6.4, -92);
-    c.quadraticCurveTo(6.4, -86, 4.5, -83.5), c.bezierCurveTo(12, -83, 19, -80, 21, -71);
-    c.bezierCurveTo(25 + 5 * wind, -50, 27 + 20 * wind + wave(3), -28, ...hem[5]);
-    for (let n = 4; n >= 0; n--) c.quadraticCurveTo((hem[n][0] + hem[n + 1][0]) / 2, (hem[n][1] + hem[n + 1][1]) / 2 - 7, ...hem[n]);
-    c.bezierCurveTo(-24, -30, -24, -52, -20, -71), c.bezierCurveTo(-18, -80, -12, -83, -4.5, -83.5), c.quadraticCurveTo(-6.4, -86, -6.4, -92), c.closePath();
+  const breath = awake * Math.sin(time * 2.4), lift = 26 * awake;
+  const wing = (at, tone) => {
+    c.beginPath(), c.moveTo(at + 2, -38), c.quadraticCurveTo(at + 10, -72 - lift, at + 30 + lift * .8, -88 - lift - 3 * breath);
+    c.quadraticCurveTo(at + 31 + lift, -62 - lift * .5, at + 47 + lift, -34 - lift * .4), c.quadraticCurveTo(at + 35 + lift * .6, -40, at + 33 + lift * .4, -18);
+    c.quadraticCurveTo(at + 24, -28, at + 17, -10), c.quadraticCurveTo(at + 12, -24, at, -20), c.closePath();
+    c.stroke(), c.fillStyle = tone, c.fill();
   };
-  shape(), c.strokeStyle = "rgba(150, 180, 235, .75)", c.lineWidth = 2, c.stroke();
-  c.fillStyle = "#04050b", c.fill();
-  c.fillRect(-11, -12, 8, 12.5), c.fillRect(3, -12, 8, 12.5);
-  c.fillStyle = "#e8f1ff";
-  c.beginPath(), c.moveTo(-4.4, -92), c.lineTo(-1.2, -90.6), c.lineTo(-4, -90.2), c.moveTo(2.4, -92), c.lineTo(-.2, -90.6), c.lineTo(2.2, -90.2), c.fill();
+  c.strokeStyle = "rgba(150, 180, 235, .6)", c.lineWidth = 1.8, c.lineJoin = "round";
+  wing(12, "#0b0f22");
+  c.beginPath(); // the tail hangs over the edge, then back, neck, head with horns and snout, arm, foot
+  c.moveTo(24, -4), c.bezierCurveTo(46, 2, 42, 24, 30, 38), c.lineTo(38, 46), c.lineTo(24, 47), c.lineTo(23, 33), c.bezierCurveTo(33, 18, 32, 8, 14, 1);
+  c.lineTo(-30, 1), c.lineTo(-33, -4), c.lineTo(-22, -7), c.lineTo(-21, -25), c.lineTo(-13, -40);
+  c.lineTo(-23, -40), c.lineTo(-39, -39 + breath), c.lineTo(-41, -45), c.lineTo(-29, -54), c.lineTo(-24, -61), c.lineTo(-33, -74), c.lineTo(-15, -64), c.lineTo(-8, -78), c.lineTo(-5, -59);
+  c.bezierCurveTo(8, -56, 24, -40, 27, -18), c.closePath();
+  c.stroke(), c.fillStyle = "#05060d", c.fill();
+  wing(0, "#080b18");
+  c.fillStyle = "#ffb347", c.globalAlpha = .35 + .65 * awake, c.beginPath(), c.ellipse(-26, -51, 2.6, 1.5, -.5, 0, TAU), c.fill(), c.globalAlpha = 1;
+  glowing(c, -26, -51, 13, "255, 170, 70", .8 * awake);
   c.restore();
 }
 
-/** The same man in the air, the cape spread out. */
-function glider(c, x, y, size, turn, flap) {
+/** The same beast in the air, seen from the side, flying to the left. */
+function flying(c, x, y, size, turn, flap) {
   c.save(), c.translate(x, y), c.rotate(turn), c.scale(size, size);
-  c.beginPath(), c.moveTo(-6, -9), c.lineTo(-5, -20), c.lineTo(-2, -12), c.lineTo(2, -12), c.lineTo(5, -20), c.lineTo(6, -9);
-  for (const side of [1, -1]) {
-    const tip = [side * 62, -10 - flap * 14], hem = [[side * 45, 12], [side * 27, 17], [side * 10, 25], [0, 40]];
-    if (side > 0) {
-      c.quadraticCurveTo(30, -14 - flap * 10, ...tip), c.quadraticCurveTo(48, -1, ...hem[0]), c.quadraticCurveTo(34, 5, ...hem[1]), c.quadraticCurveTo(16, 9, ...hem[2]), c.lineTo(...hem[3]);
-    } else {
-      c.lineTo(...hem[2]), c.quadraticCurveTo(-16, 9, ...hem[1]), c.quadraticCurveTo(-34, 5, ...hem[0]), c.quadraticCurveTo(-48, -1, ...tip), c.quadraticCurveTo(-30, -14 - flap * 10, -6, -9);
-    }
-  }
-  c.closePath(), c.strokeStyle = "rgba(150, 180, 235, .7)", c.lineWidth = 1.6, c.stroke(), c.fillStyle = "#04050b", c.fill();
+  c.strokeStyle = "rgba(150, 180, 235, .6)", c.lineWidth = 1.6, c.lineJoin = "round";
+  const wing = (at, tone, beat) => {
+    const up = -92 * beat;
+    c.beginPath(), c.moveTo(at - 12, -6), c.quadraticCurveTo(at - 14, up * .8 - 6, at + 14, up - 10);
+    c.quadraticCurveTo(at + 38, up * .8, at + 74, up * .66 + 4), c.quadraticCurveTo(at + 50, up * .5 + 2, at + 50, up * .2 + 10);
+    c.quadraticCurveTo(at + 27, up * .2, at + 22, 8), c.closePath(), c.stroke(), c.fillStyle = tone, c.fill();
+  };
+  wing(8, "#0d1228", flap * .8 + .1);
+  c.beginPath(), c.moveTo(-34, -8), c.lineTo(-55, -5), c.lineTo(-56, -11), c.lineTo(-44, -18), c.lineTo(-40, -30), c.lineTo(-31, -20), c.lineTo(-22, -30), c.lineTo(-20, -15);
+  c.bezierCurveTo(0, -14, 20, -10, 34, -2), c.bezierCurveTo(56, 6, 70, -4, 84, -12), c.lineTo(84, -21), c.lineTo(97, -13), c.lineTo(87, -5), c.bezierCurveTo(66, 12, 50, 14, 34, 9);
+  c.lineTo(38, 20), c.lineTo(28, 19), c.lineTo(20, 9), c.lineTo(-10, 8), c.lineTo(-16, 18), c.lineTo(-25, 16), c.lineTo(-22, 4), c.closePath();
+  c.stroke(), c.fillStyle = "#05060d", c.fill();
+  wing(-4, "#080b18", flap);
+  glowing(c, -43, -14, 9, "255, 170, 70", 1);
   c.restore();
 }
 
@@ -405,48 +406,36 @@ function helicopter(c, x, y, size, side, tilt, time) {
   c.restore();
 }
 
+/** Our own starship: a wedge with a bubble, a big fin and one engine on each side. */
 function fighter(c, x, y, size, turn, roll) {
-  c.save(), c.translate(x, y), c.rotate(turn), c.scale(size, size);
-  const open = .62 + .38 * Math.cos(roll); // never quite edge on
-  const wing = (side, tone) => {
-    const tip = side * 27 * open;
-    c.fillStyle = tone, c.beginPath(), c.moveTo(-32, side * 4), c.lineTo(-25, tip), c.lineTo(-10, tip), c.lineTo(-3, side * 4), c.fill();
-    c.fillStyle = "#c9493f", c.beginPath(), c.moveTo(-28, tip * .62), c.lineTo(-26, tip * .84), c.lineTo(-8.6, tip * .84), c.lineTo(-7, tip * .62), c.fill();
-    c.fillStyle = "#77839f", c.fillRect(-27, tip - 1.3, 54, 2.4);
-    c.fillStyle = "#8793b0", c.fillRect(-40, side * 11 * open - 3, 26, 6);
-    glowing(c, -42, side * 11 * open, 11, "255, 120, 130", 1);
-  };
-  wing(-1, "#5d6887"), wing(1, "#8d99b8");
-  c.fillStyle = "#a9b4cf", c.beginPath(), c.moveTo(66, 3), c.lineTo(22, -5), c.lineTo(4, -10), c.lineTo(-10, -8), c.lineTo(-34, -6), c.lineTo(-34, 7), c.lineTo(20, 7.5), c.fill();
-  c.fillStyle = "#1b2546", c.beginPath(), c.moveTo(19, -5), c.lineTo(5, -9.4), c.lineTo(-3, -8.8), c.lineTo(-2, -4), c.fill();
+  c.save(), c.translate(x, y), c.rotate(turn), c.scale(size, size * (Math.abs(turn) > Math.PI / 2 ? -1 : 1));
+  const lean = Math.sin(roll);
+  for (const side of [-1, 1]) {
+    const tip = side * 23 + 5 * lean;
+    if (side > 0) { // the hull lies between its wings
+      c.fillStyle = "#c3cbe0", c.beginPath(), c.moveTo(62, 4), c.quadraticCurveTo(34, -9, 8, -11), c.lineTo(-34, -8), c.lineTo(-38, 8), c.lineTo(14, 10), c.closePath(), c.fill();
+      c.fillStyle = "#e8883a", c.beginPath(), c.moveTo(-14, -10), c.lineTo(-30, -31), c.lineTo(-41, -31), c.lineTo(-36, -8), c.fill();
+      c.fillStyle = "#2f9fe0", c.beginPath(), c.moveTo(32, -5), c.quadraticCurveTo(16, -20, 2, -11), c.closePath(), c.fill();
+      c.fillStyle = "#e8883a", c.fillRect(-26, 0, 34, 3.4);
+    }
+    c.fillStyle = side < 0 ? "#69749a" : "#8f9aba", c.beginPath(), c.moveTo(12, side * 4), c.lineTo(-20, tip), c.lineTo(-38, tip), c.lineTo(-30, side * 4), c.closePath(), c.fill();
+    c.fillStyle = side < 0 ? "#58628a" : "#a5afca", c.beginPath(), c.roundRect(-44, tip - 5, 34, 10, 4), c.fill();
+    c.fillStyle = "#e8883a", c.fillRect(-18, tip - 5, 4, 10);
+    glowing(c, -46, tip, 15, "110, 205, 255", 1);
+  }
   c.restore();
 }
 
+/** What it is chased by: a flying hoop with one red eye. */
 function hunter(c, x, y, size, turn, roll) {
   c.save(), c.translate(x, y), c.rotate(turn), c.scale(size, size);
-  const apart = 20 + 9 * Math.abs(Math.sin(roll));
-  for (const side of [-1, 1]) {
-    c.fillStyle = side < 0 ? "#39435f" : "#56617f", c.strokeStyle = "#9aa7c6", c.lineWidth = 1.6;
-    c.beginPath(), c.moveTo(side * apart - 6, -30), c.lineTo(side * apart + 6, -30), c.lineTo(side * apart + 11, 0), c.lineTo(side * apart + 6, 30), c.lineTo(side * apart - 6, 30), c.lineTo(side * apart - 11, 0), c.closePath(), c.fill(), c.stroke();
-  }
-  c.fillStyle = "#7683a3", c.fillRect(-apart, -3.5, 2 * apart, 7);
-  c.beginPath(), c.arc(0, 0, 12, 0, TAU), c.fill();
-  c.fillStyle = "#141b33", c.beginPath(), c.arc(3, 0, 7, 0, TAU), c.fill();
-  c.restore();
-}
-
-function walker(c, x, y, size, stride) { // far off, between the towers, in no hurry
-  c.save(), c.translate(x, y), c.scale(-size, size);
-  c.fillStyle = c.strokeStyle = "#25366e", c.lineWidth = 7, c.lineJoin = "round";
-  for (const [at, phase] of [[-30, 0], [-22, Math.PI], [26, Math.PI * 1.5], [34, Math.PI / 2]]) {
-    const [footX, footY] = limb(c, at, -58, Math.sin(stride + phase) * .26, -.16 * Math.max(0, Math.cos(stride + phase)), 29, 29);
-    c.fillRect(footX - 7, footY - 3, 14, 6);
-  }
-  c.beginPath(), c.moveTo(-46, -62), c.lineTo(-42, -96), c.lineTo(-30, -104), c.lineTo(32, -104), c.lineTo(44, -94), c.lineTo(46, -62), c.lineTo(30, -54), c.lineTo(-34, -54), c.fill();
-  c.fillRect(44, -90, 18, 12);
-  c.beginPath(), c.moveTo(58, -98), c.lineTo(78, -96), c.lineTo(92, -84), c.lineTo(90, -72), c.lineTo(62, -72), c.fill();
-  c.fillRect(82, -72, 20, 2.6);
-  c.fillStyle = "#ffb0a0", c.fillRect(82, -88, 6, 2);
+  const wide = 30 - 9 * Math.abs(Math.sin(roll));
+  c.strokeStyle = "#8b3350", c.lineWidth = 9, c.beginPath(), c.ellipse(0, 0, wide, 28, 0, 0, TAU), c.stroke();
+  c.strokeStyle = "#d0667f", c.lineWidth = 2, c.beginPath(), c.ellipse(0, -2, wide + 1, 29, 0, Math.PI * 1.05, Math.PI * 1.85), c.stroke();
+  c.fillStyle = "#5d2440", c.fillRect(-wide, -2.5, 2 * wide, 5);
+  for (const at of [-1, 1]) c.beginPath(), c.moveTo(at * 7, at * 24), c.lineTo(at * -7, at * 24), c.lineTo(0, at * 41), c.fill();
+  c.fillStyle = "#3a1730", c.beginPath(), c.arc(0, 0, 11, 0, TAU), c.fill();
+  c.fillStyle = "#ff5f57", c.beginPath(), c.arc(3, 0, 4.4, 0, TAU), c.fill(), glowing(c, 3, 0, 16, "255, 80, 70", .8);
   c.restore();
 }
 
@@ -572,7 +561,7 @@ function dogfight(c, t) {
     hunter(c, ship.x, ship.y, ship.size, ship.turn * .25, t * 1.5 + n);
     for (let shot = 0; shot < 4; shot++) {
       const since = (t * 1.6 + shot * .25 + n * .4) % 1;
-      if (ship.size > .28 && Math.floor(t * 1.6 + shot * .25 + n * .4) % 3 !== 1) bolt(c, ship.x + Math.cos(ship.turn) * (40 + 420 * since) * ship.size, ship.y + Math.sin(ship.turn) * (40 + 420 * since) * ship.size, ship.turn, 38 * ship.size, "#5dff7a");
+      if (ship.size > .28 && Math.floor(t * 1.6 + shot * .25 + n * .4) % 3 !== 1) bolt(c, ship.x + Math.cos(ship.turn) * (40 + 420 * since) * ship.size, ship.y + Math.sin(ship.turn) * (40 + 420 * since) * ship.size, ship.turn, 38 * ship.size, "#ff4f8a");
     }
   });
   if (prey) fighter(c, prey.x, prey.y, prey.size, prey.turn, Math.sin(t * 1.7) * .9);
@@ -582,13 +571,13 @@ function dogfight(c, t) {
     fighter(c, second.x, second.y, second.size, second.turn, Math.sin(t * 1.3) * .8);
     if (t > 20 && t < SHOT) for (let shot = 0; shot < 3; shot++) {
       const since = (t * 1.9 + shot / 3) % 1;
-      bolt(c, second.x + Math.cos(second.turn) * (60 + 330 * since) * second.size, second.y + Math.sin(second.turn) * (60 + 330 * since) * second.size + (shot % 2 ? 12 : -12) * second.size, second.turn, 36 * second.size, "#ff5a4a");
+      bolt(c, second.x + Math.cos(second.turn) * (60 + 330 * since) * second.size, second.y + Math.sin(second.turn) * (60 + 330 * since) * second.size + (shot % 2 ? 12 : -12) * second.size, second.turn, 36 * second.size, "#4fb8ff");
     }
   }
   if (t >= SHOT && hunted) burst(c, hunted.x, hunted.y, 1, t - SHOT);
 }
 
-/** Everything about the man with the hat that others need: where he is, and how. */
+/** Everything about the explorer that others need: where they are, and how. */
 function heroAt(t) {
   if (t < OUT) return null;
   if (t < DOWN) {
@@ -596,7 +585,7 @@ function heroAt(t) {
     return { x, y, air, state: "runs" };
   }
   const from = 612 + (DOWN - OUT) * RUN;
-  if (t < DOWN + .7) { // the blast throws him a little further
+  if (t < DOWN + .7) { // the blast throws them a little further
     const u = (t - DOWN) / .7;
     return { x: from + 44 * u, y: mix(along(from, 0).y, 712, u) - 46 * 4 * u * (1 - u) * .8, state: "flies", u };
   }
@@ -617,7 +606,7 @@ function copterAt(t) {
 }
 
 function story(c, t, time) {
-  const flash = t > FIRE ? Math.exp(-(t - FIRE) * 2.6) : 0, charge = during(t, FIRE - 1.7, FIRE) * (t < FIRE + .55 ? 1 : Math.exp(-(t - FIRE - .55) * 3));
+  const flash = t > FIRE ? Math.exp(-(t - FIRE) * 2.6) : 0;
   const hero = heroAt(t), copter = copterAt(t), before = copterAt(Math.max(0, t - .12));
   copter.tilt = clamp((copter.x - before.x) / 100, -.3, .3);
   const hunting = during(t, 5, 6.2) * (1 - during(t, UP + .2, UP + 1));
@@ -642,9 +631,9 @@ function story(c, t, time) {
   c.fillStyle = "#04050b", c.fillRect(881, FOOT - 27, 4, 30), c.fillRect(1013, 674, 4, 28);
 
   if (hero && hunting > 0) shine(c, hero.x, hero.y + 8, 120, "205, 222, 255", hunting * .75);
-  shine(c, HIT, 690, 330, "120, 255, 160", flash);
+  shine(c, HIT, 690, 330, "150, 220, 255", flash);
 
-  // the boulder, then the man before it
+  // the boulder, then the one before it
   const rolled = 612 + (t - AFTER) * ROLL;
   if (t > AFTER && t < FIRE + .03) {
     const { y } = along(rolled, 9), lit = Math.abs(rolled - (hero ? hero.x : 0)) < 110 ? hunting : 0;
@@ -652,20 +641,20 @@ function story(c, t, time) {
     for (let n = 0; n < 5; n++) glowing(c, rolled - 20 - n * 9, y - 3 - n * 2 * (1 + Math.sin(time * 9 + n)), 9 + n * 2, "120, 104, 140", .12);
   }
   if (hero) {
-    const rim = hunting > .4 ? "#c9d8ff" : hero.x < 760 ? "#e08a4a" : flash > .2 ? "#8dffb0" : "#6474b0";
+    const rim = hunting > .4 ? "#c9d8ff" : hero.x < 760 ? "#e08a4a" : flash > .2 ? "#a9dcff" : "#6474b0";
     if (hero.state === "runs") explorer(c, hero.x, hero.y, hero.air ? 1.2 : hero.x / 8.5, { rim, lean: .36 });
     else if (hero.state === "flies") c.save(), c.translate(hero.x, hero.y - 16), c.rotate(-hero.u * TAU * .82), explorer(c, 0, 16, 1.4, { rim }), c.restore();
     else if (hero.state === "lies") c.save(), c.translate(hero.x + 18, hero.y - 5), c.rotate(-1.45), explorer(c, 0, 0, .3, { rim, run: .3, lean: .05 }), c.restore();
     else if (hero.state === "stands") c.save(), c.translate(hero.x + 18 * (1 - hero.u), hero.y - 5 * (1 - hero.u)), c.rotate(-1.45 * (1 - hero.u)), explorer(c, 0, 0, .35, { rim, run: .12, lean: .04 }), c.restore();
     else {
-      // the whip is around the skid: up and away
+      // the hook is on the skid: up and away
       const swing = .55 * Math.sin((t - LEAVE) * 1.9) * Math.exp(-(t - LEAVE) * .1) + clamp((t - LEAVE) * .1, 0, .4), start = during(t, LEAVE, LEAVE + .5);
       const topX = copter.x + 6, topY = copter.y + 20, long = 66, handX = mix(hero.x + 3, topX + long * Math.sin(swing), start), handY = mix(hero.y - 64, topY + long * Math.cos(swing), start);
       c.globalAlpha = copter.shown, c.strokeStyle = "#7f8cc0", c.lineWidth = 1.6;
       c.beginPath(), c.moveTo(topX, topY), c.quadraticCurveTo((topX + handX) / 2 + 6, (topY + handY) / 2, handX, handY), c.stroke();
       explorer(c, handX - 2, handY + 63, t * 5, { rim, hang: true, lean: .1 }), c.globalAlpha = 1;
     }
-    if (hero.state === "stands" && t > LEAVE - .5) { // out goes the whip
+    if (hero.state === "stands" && t > LEAVE - .5) { // out goes the rope
       const u = during(t, LEAVE - .5, LEAVE - .05);
       c.strokeStyle = "#7f8cc0", c.lineWidth = 1.6, c.beginPath(), c.moveTo(hero.x + 9, hero.y - 30);
       c.quadraticCurveTo(hero.x + 40 * (1 - u) + 10, hero.y - 80, mix(hero.x + 12, copter.x + 6, u), mix(hero.y - 34, copter.y + 20, u)), c.stroke();
@@ -681,41 +670,34 @@ function story(c, t, time) {
     helicopter(c, copter.x, copter.y, .95, side, copter.tilt, time), c.globalAlpha = 1;
   }
 
-  // the station has seen enough
-  if (charge > 0) {
-    glowing(c, DISH.x, DISH.y, 60 + 60 * charge, "110, 255, 150", charge);
-    c.save(), c.globalCompositeOperation = "lighter";
-    for (let n = 0; n < 8; n++) {
-      const a = n * TAU / 8 - .7, reach = charge * (.75 + .25 * Math.sin(time * 40 + n));
-      c.strokeStyle = `rgba(120, 255, 160, ${.8 * reach})`, c.lineWidth = 1.8;
-      c.beginPath(), c.moveTo(DISH.x + 66 * Math.cos(a), DISH.y + 60 * Math.sin(a)), c.lineTo(DISH.x - 10, DISH.y + 14), c.stroke();
-    }
+  // a star falls on the boulder, of all places
+  const falling = (t - FIRE) / 1.15 + 1;
+  if (falling > 0 && falling < 1.12) {
+    const head = Math.min(1, falling), tail = Math.max(0, falling - .34), at = u => [mix(2010, HIT, u), mix(-60, 692, u)];
+    const [x, y] = at(head), [fromX, fromY] = at(Math.min(tail, 1)), trail = c.createLinearGradient(fromX, fromY, x, y);
+    trail.addColorStop(0, "rgba(90, 170, 255, 0)"), trail.addColorStop(.7, "rgba(120, 210, 255, .5)"), trail.addColorStop(1, "#fff");
+    c.save(), c.globalCompositeOperation = "lighter", c.strokeStyle = trail, c.lineCap = "round";
+    for (const [width, alpha] of [[26, .16], [13, .32], [5, 1]]) c.globalAlpha = alpha, c.lineWidth = width, c.beginPath(), c.moveTo(fromX, fromY), c.lineTo(x, y), c.stroke();
     c.restore();
-  }
-  if (t > FIRE - .06 && t < FIRE + .5) {
-    const power = Math.sin(Math.PI * clamp((t - FIRE + .06) / .56)) ** .5, fromX = DISH.x - 10, fromY = DISH.y + 14;
-    c.save(), c.globalCompositeOperation = "lighter", c.lineCap = "round";
-    for (const [width, color, alpha] of [[34, "#22c55e", .16], [18, "#4ade80", .35], [8, "#a7ffc0", .8], [3, "#fff", 1]])
-      c.strokeStyle = color, c.globalAlpha = alpha * power, c.lineWidth = width * (.9 + .1 * Math.sin(time * 70)), c.beginPath(), c.moveTo(fromX, fromY), c.lineTo(HIT, 694), c.stroke();
-    c.restore();
+    if (falling < 1) glowing(c, x, y, 70 + 40 * falling, "190, 235, 255", 1), shine(c, x, 690, 260, "160, 220, 255", falling ** 6 * .7);
   }
   if (flash > .01) {
-    glowing(c, HIT, 690, 240, "190, 255, 205", flash);
+    glowing(c, HIT, 690, 240, "200, 236, 255", flash);
     const since = t - FIRE;
-    c.save(), c.globalCompositeOperation = "lighter", c.strokeStyle = `rgba(170, 255, 195, ${flash})`, c.lineWidth = 5 * flash;
+    c.save(), c.globalCompositeOperation = "lighter", c.strokeStyle = `rgba(190, 232, 255, ${flash})`, c.lineWidth = 5 * flash;
     c.beginPath(), c.ellipse(HIT, 700, 340 * Math.sqrt(since), 60 * Math.sqrt(since), 0, 0, TAU), c.stroke(), c.restore();
   }
 
-  // the man on the ledge has watched all of it
-  const wind = .25 + .15 * Math.sin(time * .7) + .9 * flash + .5 * during(t, LEAP - 1, LEAP);
-  if (t < LEAP || t > BACK + 1.1) knight(c, 1822, 619, 1.12, time, clamp(wind));
+  // the beast on the ledge wakes when the star has fallen, and goes after them
+  const awake = during(t, FIRE + .4, FIRE + 2.2);
+  if (t < LEAP) gargoyle(c, 1806, 619, 1.25, time, awake);
   else if (t < LEAP + 5) {
-    const u = (t - LEAP) / 5, x = 1822 - 1240 * u ** 1.25, y = 560 + 150 * Math.sin(Math.PI * Math.min(1, u * 1.7)) * (u < .6 ? 1 : 1) - 330 * u ** 2;
-    c.globalAlpha = 1 - during(u, .84, 1), glider(c, x, y, mix(1.15, .7, u), -.22 - .25 * Math.cos(u * 5), .5 * Math.sin(time * 6)), c.globalAlpha = 1;
-  } else if (t > BACK) { // and he is back before anyone asks
-    const u = during(t, BACK + .25, BACK + 1.1), y = mix(860, 619, u);
-    c.strokeStyle = "#7f8cc0", c.lineWidth = 1.5, c.beginPath(), c.moveTo(1836, y - 90), c.lineTo(1931, mix(700, 432, during(t, BACK, BACK + .25))), c.stroke();
-    knight(c, 1822, y, 1.12, time, .9);
+    const u = (t - LEAP) / 5, x = 1790 - 1210 * u ** 1.25, y = 570 + 90 * Math.sin(Math.PI * Math.min(1, u * 1.7)) - 330 * u ** 2;
+    c.globalAlpha = 1 - during(u, .84, 1), flying(c, x, y, mix(1.3, .8, u), .12 - .3 * during(u, .2, .7) * -1, .72 + .4 * Math.sin(time * 7)), c.globalAlpha = 1;
+  } else if (t > BACK) { // before the night is over it is back, and stone again
+    const u = during(t, BACK, BACK + 1.6);
+    if (u < 1) flying(c, mix(2060, 1812, u), mix(330, 586, u), 1.25, -.35 * (1 - u), .72 + .4 * Math.sin(time * 8));
+    else gargoyle(c, 1806, 619, 1.25, time, 1 - during(t, BACK + 1.6, BACK + 2.6));
   }
 }
 
@@ -738,7 +720,6 @@ function draw(time) {
   move(far), c.drawImage(layers.sky, 0, 0, WIDTH, HEIGHT);
   move(far), dogfight(c, t);
   move(mix(far, half, .4)), c.drawImage(layers.far, 0, 0, WIDTH, HEIGHT);
-  walker(c, 1700 - (time * 5) % 1000, 676, 1.35, time * 1.3);
   beam(c, 1180, 660, 1180 + 560 * Math.sin(.5 * Math.sin(time * .27) - .12), 660 - 640, 58, .34);
   beam(c, 1880, 650, 1880 + 560 * Math.sin(.45 * Math.sin(time * .22 + 2)), 650 - 640, 58, .26);
   move(half), c.drawImage(layers.middle, 0, 0, WIDTH, HEIGHT);
