@@ -53,7 +53,7 @@ button, input { font: inherit; color: inherit; }
 .worlds img { display: block; width: 100%; height: auto; }
 .worlds canvas { position: absolute; left: 0; top: 0; }
 @keyframes float { from { transform: translateY(5px); } to { transform: translateY(-7px); } }
-.scene .station, .scene .city, .scene .fighter { right: 0; bottom: 4%; }
+.scene .outpost, .scene .city, .scene .ship { right: 0; bottom: 4%; }
 .scene.city .worlds { --across: 1400; }
 /* the front page: site/shared/skyline.js draws it, its roofs end in the page's background */
 #opensaga-home .hero { min-height: min(800px, 94svh); }

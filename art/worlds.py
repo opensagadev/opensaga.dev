@@ -175,92 +175,105 @@ def metropolis():
     return build
 
 
-def station():
-    """The moon that is no moon: a hollow ball of plates with a trench and a dish."""
+def desert():
+    """A homestead on a desert planet."""
     build = Build(12)
-    radius, layers = 15, 38
-    dish, deep = Vector((-.36, -.74, .62)).normalized() * radius * 1.13, radius * .42
-    patches = [(build.rng.uniform(-1, 1), build.rng.uniform(-1, 1), build.rng.uniform(-1, 1), build.rng.uniform(.1, .22)) for _ in range(60)]
-    for n in range(-layers, layers):
-        cells, high = {}, (n + .5) * .4
-        outer = radius - 1.2 if n in (-1, 0) else radius
-        for x in range(-16, 16):
-            for y in range(-16, 16):
-                spot = Vector((x + .5, y + .5, high))
-                if not outer - 4 < spot.length <= outer and not (dish - spot).length < deep + 4 or spot.length > outer:
-                    continue
-                if (dish - spot).length < deep:
-                    continue
-                color = ("light", "light", "light", "pale")
-                if (dish - spot).length < deep + 1.1:
-                    color = "dark" if spot.length > radius - 1.3 else "silver"
-                elif n in (-1, 0):
-                    color = "dark"
-                elif any((spot / radius - Vector(patch[:3])).length < patch[3] for patch in patches):
-                    color = "silver"
-                elif build.rng.random() < .008:
-                    color = "window"
-                cells[x, y] = color
-        build.layer(cells, n, 1)
-    eye = dish.normalized() * (dish.length - deep)
-    build.add(("ball", 1), "laser", (eye.x, eye.y, eye.z / .4))
+    rng, size = build.rng, 22
+    base(build, size, "sand")
+    for z, spots in enumerate((((3, 18, 7), (18, 19, 6), (20, 3, 4.5), (1, 5, 3.4)), ((2, 19, 5), (19, 20, 4.2), (21, 2, 3)), ((1, 20, 3.4), (20, 21, 2.6)))):
+        cells = {(x, y): "sand" for x in range(size) for y in range(size) if any(hypot(x - a, (y - b) * 1.3) < r for a, b, r in spots)}
+        build.layer(cells, z, 1)
+    # the house: a square block with a big dome, and two smaller ones
+    def house(x, y, w, radius, courses, door):
+        for n in range(courses):
+            cells = {(x + i, y + j): ("sand", "sand", "white") for i in range(w) for j in range(w)}
+            if n < 2 and door:
+                for i in (w // 2 - 1, w // 2):
+                    cells[x + i, y] = "brown"
+            if n == courses - 2 and not door:
+                cells[x + 1, y] = cells[x, y + 1] = "window"
+            build.layer(cells, n * 3)
+        z = courses * 3
+        build.box(x, y, w, w, z, "darksand", 1, studs=False)
+        build.add(("round", radius + .15, radius + .15, 1, False), "sand", (x + w / 2, y + w / 2, z + 1))
+        build.add(("dome", radius), "sand", (x + w / 2, y + w / 2, z + 2))
+        return z
+    house(8, 9, 8, 3.7, 3, True)
+    house(3, 11, 5, 2.2, 2, False)
+    house(16, 11, 4, 1.8, 2, False)
+    for x, step in ((11, 0), (11, 1)):
+        build.brick(x, 7 + step, 0, 2, 1, "darksand", 1 + step, studs=False)
+    # masts that catch water
+    for x, y, high in ((4, 4, 5), (18, 7, 4)):
+        build.add(("round", .95, .8, 2, False), "grey", (x + .5, y + .5, 0))
+        for n in range(high):
+            build.add(("round", .3, .3, 3, False), "light", (x + .5, y + .5, 2 + n * 3))
+            if n in (1, high - 1):
+                for turn in (0, 90, 180, 270):
+                    build.add(("brick", .16, .8, 3.4, ()), "grey", (x + .5, y + .5, 2 + n * 3), (0, 0, turn + 45))
+        build.add(("round", .5, .2, 2, False), "darkred", (x + .5, y + .5, 2 + high * 3))
+        build.cover(x - 1, y - 1, 0, 3, 3)
+    for x, y, z, color in ((13, 5, 0, "steel"), (14, 5, 0, "orange"), (13, 5, 3, "orange"), (7, 6, 0, "steel"), (15, 3, 0, "steel")):
+        build.brick(x, y, z, 1, 1, color, 3, studs=False)
+        build.taken.add((x, y, z))
+    for x, y, r in ((6, 2, .8), (7.4, 1.6, .5), (19, 14, .7), (1.5, 8, .6), (20, 9.4, .5)):
+        build.add(("round", r, r * .7, 2 + rng.random() * 2, False), "clay", (x, y, 0))
+        build.cover(int(x), int(y), 0)
     build.finish()
     return build
 
 
-def fighter():
-    """A snub fighter with its wings open; the nose points to -y."""
+def ship():
+    """A small starship of our own design."""
     build = Build(5)
-    white = ("white", "white", "light")
-    def bar(x, y, z, w, d, h, color, studs=()):
-        build.add(("brick", w, d, h, studs), color, (x, y, z / .4))
-    bar(-.8, -.6, -.6, 1.6, 4.6, 3, white, ((.3, 2.2), (.3, 3.2)))
-    bar(-.6, -5, -.45, 1.2, 4.5, 2, white)
-    build.add(("slope", 1.1, 1.6, 1.8, 0), "white", (-.55, -6.5, -1.05))
-    build.add(("slope", 1.1, 1.7, 2, 0), "canopy", (-.55, -2.2, .85))
-    bar(-.55, -.5, .35, 1.1, 1.2, 2, "canopy")
-    build.add(("round", .42, .42, 1, False), "light", (0, 1.4, 1.5))
-    build.add(("dome", .4), "blue", (0, 1.4, 2.3))
-    bar(-.62, -3.6, -.42, 1.24, .7, 2, "red")
-    for side in (-1, 1):
-        for up in (-1, 1):
-            angle = radians(15 * up)
-            way = Vector((side * cos(angle), 0, sin(angle)))
-            root = Vector((side * .75, 1.2, up * .3))
-            turn = (0, -15 * up * side, 0)
-            def part(along, w, d, h, color, back=0, lift=0, studs=()):
-                spot = root + way * (along if side > 0 else along + w)
-                build.add(("brick", w, d, h, studs), color, (spot.x, spot.y + back, (spot.z + lift) / .4), turn)
-            part(0, 3, 2.6, 1, white, studs=((1.4, .3), (1.4, 1.3)))
-            part(3, 1, 2.4, 1, "red", studs=((0, .2), (0, 1.2)))
-            part(4, 1.2, 2.2, 1, white, studs=((.1, .6),))
-            for low, high, h, color, at, back in ((.5, .5, 5, "light", 0, 0), (.38, .3, 2, "dark", 5, 0), (.42, .42, .5, "engine", -.4, 0)):
-                spot = root + way * 1.1
-                build.add(("round", low, high, h, False), color, (spot.x, spot.y + 2.7 - at * .4, (spot.z + up * .52) / .4), (90, 0, 0))
-            tip = root + way * 5.2
-            build.add(("round", .2, .2, 6, False), "light", (tip.x, tip.y + 2, tip.z / .4), (90, 0, 0))
-            build.add(("round", .1, .1, 9, False), "dark", (tip.x, tip.y - .3, tip.z / .4), (90, 0, 0))
+    hull = ("white", "white", "white", "light")
+    def plates(z, inside, color, h=1, **options):
+        build.layer({(x, y): (color(x, y) if callable(color) else color) for x in range(-9, 10) for y in range(-9, 13) if inside(x, y)}, z, h, **options)
+    wing = lambda trim: lambda x, y: -1 + abs(x) * .75 <= y <= 7 + abs(x) * .25 - trim and abs(x) <= 8 - trim
+    plates(-1, lambda x, y: abs(x) <= 1 and -6 <= y <= 8, "grey")
+    plates(0, wing(0), lambda x, y: "orange" if abs(x) in (5, 6) else hull)
+    plates(1, wing(1), lambda x, y: "orange" if abs(x) in (5, 6) else hull)
+    plates(0, lambda x, y: abs(x) <= 1 and -8 <= y < -1, hull)
+    plates(1, lambda x, y: abs(x) <= 1 and -8 <= y < -1, hull)
+    plates(2, lambda x, y: abs(x) <= 1 and -4 <= y <= 8, lambda x, y: "orange" if y in (6, 7) else hull, 3)
+    build.slope(-1, -8, 2, 3, 4, 0, "white", 3)
+    plates(5, lambda x, y: abs(x) <= 1 and 2 <= y <= 8, hull, 2)
+    build.slope(-1, -3, 5, 3, 3, 0, "canopy", 5)
+    build.box(-1, 0, 3, 2, 5, "canopy", 5, studs=False)
+    build.slope(-1, 2, 7, 3, 4, 180, "white", 3)
+    for side in (-1, 1):  # engines on the wings, fins at their tips
+        x = side * 3.5 + .5
+        for z, radius in ((4.4, 1.25),):
+            build.add(("round", radius, radius, 14, False), "light", (x, 9.2, z), (90, 0, 0))
+            build.add(("round", radius * .55, radius, 4, False), "orange", (x, 2.05, z), (-90, 0, 0))
+            build.add(("round", radius * 1.12, radius * 1.12, 2, False), "dark", (x, 9.3, z), (90, 0, 0))
+            build.add(("round", radius * .8, radius * .8, 1, False), "engine", (x, 9.55, z), (90, 0, 0))
+            build.add(("round", radius * 1.06, radius * 1.06, 1, False), "dark", (x, 5.2, z), (90, 0, 0))
+        tip = 8 * side
+        build.brick(tip, 6, 1, 1, 3, "white", 3)
+        build.slope(tip, 6, 4, 1, 3, 0, "orange", 6, 1)
+        build.add(("round", .16, .16, 14, False), "dark", (tip + .5, 6.2, 1.6), (90, 0, 0))
+    for y in (3, 5, 7):
+        build.add(("round", .3, .3, 1, False), "dark", (.5, y + .5, 10 - max(0, y - 2) * .2))
+    build.finish()
     return build
 
 
-def car():
-    """A long black car with fins and a jet; the nose points to -y."""
+def taxi():
+    """A yellow cab; the nose points to -y."""
     build = Build(6)
     def bar(x, y, z, w, d, h, color):
         build.add(("brick", w, d, h, ()), color, (x, y, z / .4))
-    bar(-.8, -2.2, .2, 1.6, 4.4, 1, "black")
-    build.add(("slope", 1.4, 2, 1.1, 0), "black", (-.7, -2.3, 1.4))
-    bar(-.7, -.35, .56, 1.4, 2.3, 1.2, "black")
-    build.add(("slope", 1, .8, 1, 0), "canopy", (-.5, -.4, 2.5))
-    bar(-.5, .4, 1, 1, .8, 1, "black")
+    bar(-.8, -1.9, .2, 1.6, 3.8, 1.5, "yellow")
+    build.add(("slope", 1.4, .7, 1.4, 0), "canopy", (-.7, -1, 2))
+    bar(-.7, -.3, .8, 1.4, 1.4, 1.4, "canopy")
+    bar(-.72, -.4, 1.36, 1.44, 1.6, .5, "yellow")
+    bar(-.3, .1, 1.56, .6, .4, .6, "lamp")
     for side in (-1, 1):
-        build.add(("slope", .22, 1.7, 2.6, 0), "black", (side * .72 - .11, .8, 1.6))
-        for y in (-1.4, 1.4):
-            build.add(("round", .42, .42, .9, False), "dark", (side * .95 - .18, y, 1), (0, 90, 0))
-        build.add(("round", .16, .16, .3, False), "lamp", (side * .5, -2.2, 1.15), (90, 0, 0))
-        build.add(("round", .1, .1, .3, False), "red", (side * .6, 2.3, 1.5), (90, 0, 0))
-    build.add(("round", .4, .4, 1.5, False), "steel", (0, 2.3, 2), (90, 0, 0))
-    build.add(("round", .3, .05, 2.4, False), "window", (0, 2.2, 2), (-90, 0, 0))
+        for y in (-1.2, 1.2):
+            build.add(("round", .4, .4, .9, False), "dark", (side * .95 - .18, y, 1), (0, 90, 0))
+        build.add(("round", .16, .16, .3, False), "lamp", (side * .5, -1.88, 1.2), (90, 0, 0))
+        build.add(("round", .12, .12, .3, False), "red", (side * .55, 2, 1.3), (90, 0, 0))
     return build
 
 
@@ -276,15 +289,11 @@ def boulder():
 
 
 def fly(root, t):
-    """Once around the station on a leaning circle."""
+    """A wide circle over the outpost, leaning into the turn."""
     angle = 2 * pi * t
-    lean = Euler((radians(14), radians(-16), 0)).to_matrix()
-    out, ahead = lean @ Vector((cos(angle), sin(angle), 0)), lean @ Vector((-sin(angle), cos(angle), 0))
-    root.location = out * 22
-    root.scale = (.8,) * 3
-    up = (lean @ Vector((0, 0, 1)) - out * .55).normalized()  # banked into the turn
-    side = (-ahead).cross(up).normalized()
-    root.rotation_euler = Matrix((side, -ahead, side.cross(-ahead))).transposed().to_euler()
+    root.location = (13 * cos(angle), 13 * sin(angle), 11 + 1.5 * sin(angle * 2))
+    root.scale = (.45,) * 3
+    root.rotation_euler = (Matrix.Rotation(angle + pi, 3, "Z") @ Matrix.Rotation(radians(24), 3, "Y")).to_euler()
 
 
 def drive(root, t):
@@ -340,13 +349,13 @@ TUMBLE = 5
 FPS = 20
 # name: the world, what moves in it, how, for how many seconds, the rest before it starts again
 WORLDS = {
-    "station": (station, fighter, fly, 9, 0),
-    "city": (metropolis, car, drive, 8, 0),
+    "outpost": (desert, ship, fly, 9, 0),
+    "city": (metropolis, taxi, drive, 8, 0),
     "temple": (temple, boulder, tumble, TUMBLE, 1.5),
-    "fighter": (fighter, None, None, 0, 0),
+    "ship": (ship, None, None, 0, 0),
 }
-LIGHT = {"city": {"key": 1.5}, "station": {"key": 1.5, "fill": .7}}
-SCALE = {"fighter": 62, "station": 20}
+LIGHT = {"city": {"key": 1.5}, "outpost": {"key": .85}}
+SCALE = {"ship": 36}
 
 
 def difference(frame, still):
@@ -373,13 +382,13 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         make, mover, move, seconds, rest = WORLDS[name]
         world = make()
-        if name in ("city", "temple"):  # the middle of the base stands on the origin
+        if name in ("city", "temple", "outpost"):  # the middle of the base stands on the origin
             for thing in world.root.children:
                 thing.location.x -= 11
                 thing.location.y -= 11
             world.root.rotation_euler.z = radians(45)
-        elif name == "fighter":
-            world.root.rotation_euler = [radians(angle) for angle in (12, -14, 48)]
+        elif name == "ship":
+            world.root.rotation_euler = [radians(angle) for angle in (14, -10, 52)]
         stage(24 if options.draft else 96, **LIGHT.get(name, {}))
         boxes, times = [Camera.extent(world)], []
         if mover:
