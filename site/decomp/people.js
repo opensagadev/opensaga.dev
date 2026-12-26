@@ -26,8 +26,7 @@
         sum.set(login, person);
       }
     }
-    // people first, the AI they work with last
-    const people = [...sum.values()].sort((a, b) => (a.login === "claude") - (b.login === "claude") || b.commits - a.commits);
+    const people = [...sum.values()].sort((a, b) => b.commits - a.commits);
     for (const { login, picture, commits } of people) {
       const link = document.createElement("a"), image = new Image(56, 56), name = document.createElement("b"), count = document.createElement("small");
       link.href = "https://github.com/" + encodeURIComponent(login);
