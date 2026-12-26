@@ -1,126 +1,72 @@
-// A town of domes in the desert at night, under a big planet. Two gliders race over the dunes, and high above small
-// ships chase each other. Everything is a dark shape, none of it a design from a film.
-import { TAU, bolt, burst, craft, dice, flight, glowing, play, stars } from "./stage.js";
+// Two suns set behind a desert town. A freighter runs from its hunters, and a rolling fortress crosses the dunes.
+import { backdrop, dice, mist, range, stand } from "./backdrop.js";
+import { barrel, butler, crawler, fighter, freighter, hunter, pilgrim, skimmer, vaporator } from "./shapes.js";
 
-const WIDTH = 1600, HEIGHT = 800, LOOP = 32, NIGHT = "#030509";
-const dune = x => 742 + 13 * Math.sin(x * .0061 + 1) + 7 * Math.sin(x * .0143);
+const FAR = "#4a3157", MID = "#1f1838", NEAR = "#05060f", HAZE = "#d9774f";
 
-function paintSky(c) {
-  const night = c.createLinearGradient(0, 0, 0, HEIGHT), random = dice(3);
-  night.addColorStop(0, "#02040a"), night.addColorStop(.4, "#061226"), night.addColorStop(.75, "#10315a"), night.addColorStop(1, "#2c5a86");
-  c.fillStyle = night, c.fillRect(0, 0, WIDTH, HEIGHT);
-  stars(c, 77, WIDTH, 620);
-  const x = 1190, y = 430, r = 265; // the planet, half lost in the haze
-  c.save(), c.beginPath(), c.arc(x, y, r, 0, TAU), c.clip();
-  const ball = c.createRadialGradient(x - r * .5, y - r * .6, r * .05, x - r * .15, y - r * .15, r * 1.15);
-  ball.addColorStop(0, "#3f6591"), ball.addColorStop(.45, "#234470"), ball.addColorStop(1, "#0b1c3a");
-  c.fillStyle = ball, c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  c.translate(x, y), c.rotate(-.25);
-  for (let up = -r; up < r; up += 16 + random() * 34) c.fillStyle = `rgba(${random() < .5 ? "150, 195, 240" : "4, 12, 34"}, ${.05 + random() * .07})`, c.beginPath(), c.ellipse(0, up, r * 1.1, 5 + random() * 13, 0, 0, TAU), c.fill();
-  c.rotate(.25), c.translate(-x, -y);
-  const haze = c.createLinearGradient(0, y - 40, 0, y + r);
-  haze.addColorStop(0, "rgba(24, 66, 110, 0)"), haze.addColorStop(1, "rgba(28, 72, 116, 1)");
-  c.fillStyle = haze, c.fillRect(x - r, y - r, 2 * r, 2 * r), c.restore();
-}
-
-function mesas(c, seed, y, tall, color) {
+/** Table mountains: flat on top, steep at the sides, and low where the suns go down. */
+function mesas(seed, foot) {
   const random = dice(seed);
-  c.fillStyle = color, c.beginPath(), c.moveTo(-10, HEIGHT), c.lineTo(-10, y);
-  for (let x = -10; x < WIDTH;) {
-    const wide = 60 + random() * 170, high = random() < .35 ? 8 : tall * (.35 + .65 * random());
-    c.lineTo(x + 14, y - high * .7), c.lineTo(x + 24, y - high), c.lineTo(x + wide - 20, y - high * (.92 + .08 * random())), c.lineTo(x + wide - 8, y - high * .55), c.lineTo(x + wide + 14, y - 4);
-    x += wide + 14 + random() * 50;
+  let d = `M-20 800V${foot}`;
+  for (let x = -20; x < 1620;) {
+    const w = 60 + 170 * random(), h = (x > 900 && x < 1290 ? .3 : 1) * (26 + 104 * random() ** 1.6), lean = 8 + 16 * random(), step = h * (.35 + .3 * random());
+    d += `L${x.toFixed(0)} ${foot}l${lean.toFixed(0)} ${(-step).toFixed(0)}h${(w * .08).toFixed(0)}l${(lean * .7).toFixed(0)} ${(step - h).toFixed(0)}h${(w * .62).toFixed(0)}l${(lean * .6).toFixed(0)} ${(h * .4).toFixed(0)}h${(w * .1).toFixed(0)}l${(lean * 1.3).toFixed(0)} ${(h * .6).toFixed(0)}`;
+    x += w + lean * 2.6 + 90 * random() ** 2;
   }
-  c.lineTo(WIDTH + 10, HEIGHT), c.fill();
+  return `<path d="${d}V800Z"/>`;
 }
 
-/** A row of the town: domes, blocks, thin masts; `lit` windows here and there. */
-function town(c, seed, base, size, color, lit, from, to) {
+/** A town of domes and round towers between two x, standing on `foot`. */
+function town(seed, from, to, foot, tall) {
   const random = dice(seed);
+  let walls = "", lit = "";
+  const round = (x, y, r, flat = 1) => `M${x - r} ${y}A${r} ${r * flat} 0 0 1 ${x + r} ${y}Z`;
   for (let x = from; x < to;) {
-    const w = size * (44 + random() * 62), h = size * (24 + random() * 46), y = base - h, kind = random();
-    c.fillStyle = color, c.fillRect(x, y, w, h + 90);
-    if (kind < .45) c.beginPath(), c.ellipse(x + w / 2, y + 1, w * .46, w * (.3 + random() * .14), 0, Math.PI, 0), c.fill(), c.fillRect(x + w / 2 - 1, y - w * .4 - 14 * size, 2, 18 * size);
-    else if (kind < .62) { // a tall drum with a cap
-      const cx = x + w * .5, up = size * (50 + random() * 62);
-      c.beginPath(), c.moveTo(cx - 13 * size, y), c.lineTo(cx - 9 * size, y - up), c.lineTo(cx + 9 * size, y - up), c.lineTo(cx + 13 * size, y), c.fill();
-      c.beginPath(), c.ellipse(cx, y - up, 14 * size, 9 * size, 0, Math.PI, 0), c.fill(), c.fillRect(cx - 14 * size, y - up - 1, 28 * size, 4 * size), c.fillRect(cx - 1, y - up - 34 * size, 1.8, 30 * size);
-      c.fillStyle = lit, c.fillRect(cx - 5 * size, y - up + 12 * size, 3 * size, 5 * size), c.fillStyle = color;
-    } else if (kind < .8) for (let n = 0; n < 2; n++) c.fillRect(x + w * (.2 + n * .4), y - size * (14 + random() * 30), 2, 50 * size);
-    else c.fillRect(x + w * .15, y - 12 * size, w * .5, 14 * size);
-    for (let n = 1; n < w / (13 * size) - .6; n++) {
-      if (random() < .55) continue;
-      c.fillStyle = random() < .85 ? lit : "rgba(150, 205, 255, .8)";
-      c.beginPath(), c.roundRect(x + n * 13 * size - 2, y + size * (8 + 14 * Math.floor(random() * 2)), 4 * size, 7 * size, [2 * size, 2 * size, 0, 0]), c.fill();
-    }
-    x += w + (random() < .35 ? size * (16 + random() * 60) : -4);
+    const middle = 1 - Math.abs((x - from) / (to - from) * 2 - 1), h = 20 + tall * (.25 + .75 * middle) * random(), w = 26 + 44 * random(), y = foot - h, kind = random(), c = x + w / 2;
+    if (kind < .3) walls += `M${x} ${foot + 60}L${x + 3} ${y}H${x + w - 3}L${x + w} ${foot + 60}Z` + round(c, y + 1, w * .4, .9) + `M${c - .8} ${y - w * .34 - 18}h1.6v20h-1.6Z`; // a house with a dome
+    else if (kind < .5) walls += `M${c - 10} ${foot + 60}L${c - 7} ${y - 30}H${c + 7}L${c + 10} ${foot + 60}ZM${c - 11} ${y - 30}h22v-7h-22Z` + round(c, y - 36, 8, 1.1) + `M${c - .6} ${y - 66}h1.2v24h-1.2Z`; // a tower
+    else if (kind < .78) walls += `M${x} ${foot + 60}L${x + 3} ${y + 8}H${x + w - 3}L${x + w} ${foot + 60}ZM${x + 6} ${y + 8}v-9h${(w * .4).toFixed(0)}v9ZM${x + w - 9} ${y + 8}v-22h1.4v22Z`; // a flat roof
+    else walls += round(c, foot + 4, w * .8, .82) + `M${c - w * .16} ${foot - w * .6}h${(w * .32).toFixed(1)}v-6h${(-w * .32).toFixed(1)}Z`; // a dome on the ground
+    for (let n = 0; n < 5; n++) if (random() < .5) lit += `M${(x + 7 + random() * (w - 18)).toFixed(1)} ${(foot - 6 - random() * Math.max(4, h - 20)).toFixed(1)}h3.4v4.600h-3.4Z`;
+    x += w * (.8 + .5 * random());
   }
+  return `<path d="${walls}"/><path class="lit" d="${lit}"/>`;
 }
 
-function paintLand(c) {
-  mesas(c, 21, 640, 120, "#14375f"), mesas(c, 34, 672, 78, "#0d2646");
-  town(c, 5, 690, .75, "#0a1c36", "rgba(255, 205, 120, .55)", 520, 1500);
-  const mist = c.createLinearGradient(0, 600, 0, 740);
-  mist.addColorStop(0, "rgba(40, 92, 140, 0)"), mist.addColorStop(1, "rgba(34, 82, 128, .4)"), c.fillStyle = mist, c.fillRect(0, 600, WIDTH, 200);
-  town(c, 18, 726, 1.1, "#050c1a", "#ffd27a", 640, 1420), town(c, 27, 728, 1, "#050c1a", "#ffd27a", -20, 210);
-}
-
-function paintFront(c) {
-  c.fillStyle = NIGHT, c.beginPath(), c.moveTo(0, HEIGHT);
-  for (let x = 0; x <= WIDTH; x += 10) c.lineTo(x, dune(x));
-  c.lineTo(WIDTH, HEIGHT), c.fill();
-  c.strokeStyle = "rgba(130, 185, 235, .28)", c.lineWidth = 1.3, c.beginPath();
-  for (let x = 0; x <= WIDTH; x += 10) c.lineTo(x, dune(x) + .5);
-  c.stroke();
-}
-
-/** Someone on a long, low glider, bent over the front of it. */
-function glider(c, x, side, time, seed) {
-  const y = dune(x) - 15 + 2.5 * Math.sin(time * 5 + seed), tilt = (dune(x + 20) - dune(x - 20)) / 40;
-  c.save(), c.translate(x, y), c.rotate(tilt), c.scale(side, 1);
-  for (let n = 0; n < 9; n++) { // dust behind it
-    const age = (n / 9 + time * 1.4) % 1;
-    c.fillStyle = `rgba(120, 165, 205, ${.13 * (1 - age)})`, c.beginPath(), c.arc(-30 - 120 * age, 12 - 13 * age, 5 + 17 * age, 0, TAU), c.fill();
+function build({ row, put, walk, fly, shoot, stars, play, add, px }) {
+  row(`${stars(240, 430, 1977)}<defs><radialGradient id="dusk"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".85"/><stop offset=".3" stop-color="#f08a55" stop-opacity=".42"/><stop offset="1" stop-color="#c2527a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sun" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#ffc06a"/></linearGradient><linearGradient id="red" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffc98f"/><stop offset="1" stop-color="#f2703f"/></linearGradient></defs>
+    <ellipse cx="1130" cy="560" rx="620" ry="330" fill="url(#dusk)"/><circle cx="1104" cy="566" r="76" fill="url(#sun)"/><circle cx="1246" cy="592" r="44" fill="url(#red)"/>`, "#fff");
+  row(mesas(21, 640) + mist(HAZE, 540, .55), FAR, 500);
+  // the chase: a freighter, two hunters on its tail, and a friend who comes to help
+  const RUN = [[1, -120, 590, .4], [4, 420, 596, .54], [6.5, 840, 430, .78], [8.4, 1130, 250, .95], [10.6, 1500, 190, .8], [12.5, 1760, 120, .66]];
+  const after = (late, dy, share) => RUN.map(([t, x, y, size]) => [t + late, x, y + dy, size * share]);
+  const BACK = [[17, 1740, 210, .5], [20, 1330, 300, .72], [22.4, 960, 400, .9], [24.4, 690, 500, .8], [26.2, 420, 590, .6], [28.6, -140, 620, .4]];
+  fly(put(freighter(), 1, NEAR), RUN, 34, .8);
+  for (const [late, dy] of [[1.15, -46], [1.6, 38]]) {
+    const el = put(hunter(), .62, NEAR);
+    fly(el, after(late, dy, 1), 34, .5);
+    shoot(el, 60, 31, 420, dy < 0 ? 34 : -30, "#7dff8a", dy < 0 ? [5, 5.35, 9, 9.35] : [6.6, 6.95, 10.2], 34, .4, 30);
   }
-  glowing(c, -30, -1, 20, "120, 190, 255", .9);
-  c.fillStyle = "#010204", c.strokeStyle = "rgba(140, 190, 240, .55)", c.lineWidth = 1;
-  c.beginPath(), c.moveTo(-31, -4), c.lineTo(4, -4), c.quadraticCurveTo(26, -4, 41, 2), c.quadraticCurveTo(22, 5, -8, 5), c.lineTo(-29, 3), c.closePath(), c.fill(), c.stroke();
-  c.beginPath(), c.moveTo(-15, -3), c.lineTo(-9, -13), c.lineTo(3, -18), c.lineTo(9, -14), c.lineTo(3, -11), c.lineTo(14, -6), c.lineTo(12, -3), c.closePath(), c.fill(), c.stroke();
-  c.beginPath(), c.arc(8, -20, 4.4, 0, TAU), c.fill(), c.stroke();
-  c.restore();
+  const friend = put(fighter(), .8, NEAR);
+  fly(friend, BACK, 34, .8);
+  shoot(friend, 136, 34, 460, 0, "#ff6a4d", [21, 21.3, 23.4, 23.7], 34, .4, 30);
+  fly(put(hunter(), .62, NEAR), BACK.map(([t, x, y, size]) => [t - 1.3, x, y - 14, size]), 34, .5);
+  row(town(9, 600, 1010, 668, 92) + town(4, 1290, 1640, 672, 74) + town(15, -20, 330, 676, 46)
+    + [[1050, .5], [1262, .55], [560, .6], [430, .5], [1180, .42]].map(([x, size]) => stand(vaporator(), x, 680, size)).join("")
+    + `<path d="M-10 800V676C180 660 330 690 560 676S980 656 1180 676S1500 684 1610 668V800Z"/>` + mist(HAZE, 600, .2), MID, 480);
+  const fortress = put(crawler(), .74, "#130f26", true);
+  walk(fortress, 1800, -200, 716, 11, .13);
+  play(add(fortress, "dust"), [{ opacity: .5 }, { opacity: .9 }, { opacity: .5 }], 3);
+  const racer = put(skimmer(), .72, NEAR);
+  add(racer, "wake");
+  play(racer, [{ offset: 0, transform: `translate(${px(-160)}, ${px(716)})` }, { offset: .3, transform: `translate(${px(560)}, ${px(706)})` }, { offset: .62, transform: `translate(${px(1220)}, ${px(714)})` }, { offset: .82, transform: `translate(${px(1780)}, ${px(700)})` }, { offset: 1, transform: `translate(${px(1780)}, ${px(700)})` }], 19);
+  // the crest in front, where three stop to watch the suns go down
+  row(`<path d="M-10 800V742C150 716 300 752 520 748C760 742 930 690 1096 690C1240 690 1360 748 1610 738V800Z"/>`
+    + stand(pilgrim(), 1092, 692, 1.05) + stand(butler(), 1130, 693, 1.02) + stand(barrel(), 1062, 692, .95)
+    + stand(vaporator(), 1452, 746, 1.15) + stand(vaporator(), 1330, 730, .8) + stand(vaporator(), 214, 736, 1.1) + stand(vaporator(), 90, 734, .75)
+    + `<path d="M-10 742C150 716 300 752 520 748C760 742 930 690 1096 690C1240 690 1360 748 1610 738" fill="none" stroke="#ffb27a" stroke-opacity=".4" stroke-width="1.4"/>`, NEAR, 550);
+  for (const [n, [x, y]] of [[1452, 575], [214, 573]].entries()) play(add(document.querySelector(".backdrop"), "beacon", `left: ${px(x)}; top: ${px(y)}`), [{ opacity: .1 }, { opacity: 1, offset: .08 }, { opacity: .1, offset: .2 }, { opacity: .1 }], 2.6 + n * .7);
 }
 
-const FIRST = [[1, 1660, 150, .3], [3, 1330, 210, .42], [5, 980, 330, .52], [6.6, 830, 250, .5], [8.2, 1010, 150, .42], [10.4, 1390, 190, .36], [12.6, 1720, 90, .3]];
-const BACK = [[17, 700, 60, .22], [19, 940, 170, .36], [21, 1240, 300, .5], [22.6, 1430, 230, .46], [24.4, 1240, 110, .32], [26.6, 860, 60, .2], [28, 640, -30, .16]];
-const later = (points, delay, dy) => points.map(([t, x, y, size]) => [t + delay, x, y + dy, size]);
-const HUNTERS = [later(FIRST, .8, -10), later(FIRST, 1.35, 20)], LONE = later(BACK, 1, 8), HIT = 24.6;
-
-function fly(c, points, t, kind, fires) {
-  const ship = flight(points, t);
-  if (!ship) return;
-  const { x, y, size, turn } = ship;
-  if (fires) for (let shot = 0; shot < 3; shot++) {
-    const since = (t * 1.5 + shot / 3) % 1, far = (50 + 380 * since) * size;
-    if (Math.floor(t * 1.5 + shot / 3) % 3) bolt(c, x + Math.cos(turn) * far, y + Math.sin(turn) * far, turn, 34 * size, fires);
-  }
-  craft(c, x, y, size, turn, Math.sin(t * 1.6 + kind) * .8, kind);
-}
-
-function draw(c, time, layers) {
-  const t = time % LOOP;
-  c.drawImage(layers.sky, 0, 0, WIDTH, HEIGHT);
-  for (const points of HUNTERS) fly(c, points, t, 1, "#ff7a5c");
-  fly(c, FIRST, t, 0);
-  if (t < HIT) fly(c, LONE, t, 1);
-  else { const lost = flight(LONE, HIT); burst(c, lost.x, lost.y, .55, t - HIT); }
-  fly(c, BACK, t, 0);
-  c.drawImage(layers.land, 0, 0, WIDTH, HEIGHT);
-  for (let n = 0; n < 3; n++) { const blink = Math.max(0, Math.sin(time * 1.7 + n * 2.1)) ** 8; glowing(c, [744, 1022, 1306][n], [596, 604, 590][n], 16, "255, 90, 80", .9 * blink); }
-  c.drawImage(layers.front, 0, 0, WIDTH, HEIGHT);
-  for (const [start, side] of [[3, 1], [18, -1]]) for (const [behind, seed] of [[0, 0], [1.1, 2]]) { // out and back again
-    const u = (t - start - behind) / 9;
-    if (u > 0 && u < 1) { const way = -160 + 1920 * (u + .02 * Math.sin(u * 9 + seed)); glider(c, side > 0 ? way : WIDTH - way, side, time, seed); }
-  }
-}
-
-play({ width: WIDTH, height: HEIGHT, focus: 1090, calm: 5.6, layers: { sky: paintSky, land: paintLand, front: paintFront }, draw });
+backdrop({ focus: 1110, calm: 8.2, build });

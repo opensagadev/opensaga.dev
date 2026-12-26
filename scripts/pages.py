@@ -70,7 +70,6 @@ def render_header(root, current_page, sections=()):
                 entries.append(f'<span {style}>{text}</span>')
         menu.append(f'<div><h2>{group["name"]}</h2>{"".join(entries)}</div>')
     links = "".join(f'<a href="#{anchor}">{label}</a>' for anchor, label in sections)
-    links += f'<a href="{root}how/"{current_page == "how" and ' aria-current="page"' or ""}>How it works</a>'
     header = header.replace("<!--__NAVIGATION__-->", "".join(menu)).replace("<!--__SECTIONS__-->", links)
     return header.replace("<!--__CURRENT__-->", "Projects" if current_page in ("home", "how") else current_page).replace("__GITHUB__", github)
 
@@ -79,6 +78,8 @@ def render_page(html, root, current_page, styles="site", sections=()):
     html = html.replace("<!--__HEADER__-->", render_header(root, current_page, sections))
     for name in ("head", "footer"):
         html = html.replace(f"<!--__{name.upper()}__-->", (SHARED_DIRECTORY / f"{name}.html").read_text(encoding="utf-8"))
+    for name in ("logo", "discord", "github", "how", "questions"):
+        html = html.replace(f"<!--__{name.upper()}__-->", icon(name))
     return html.replace("__ROOT__", root).replace("__STYLES__", styles)
 
 

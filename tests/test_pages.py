@@ -142,7 +142,7 @@ class PagesTest(unittest.TestCase):
                 active = [attrs["href"] for tag, attrs in elements
                           if tag == "a" and attrs.get("aria-current") == "page"]
                 route = name.split("/")[0]
-                expected_active = [] if name == "index.html" else [f"../{'saga' if route in ('progress', 'play') else route}/"]
+                expected_active = [] if name in ("index.html", "how/index.html") else [f"../{'saga' if route in ('progress', 'play') else route}/"]
                 self.assertEqual(active, expected_active)
                 for tag, attrs in elements:
                     for attr in ("href", "src"):

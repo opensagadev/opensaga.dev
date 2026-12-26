@@ -6,6 +6,7 @@
 @import "./header.css";
 @import "./player.css";
 @import "./scenes/gotham.css";
+@import "./scenes/backdrop.css";
 
 :root {
   --bg2: #0a0e1a;
