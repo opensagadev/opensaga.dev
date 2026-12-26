@@ -9,6 +9,7 @@
   <meta property="og:description" content="An open source effort to preserve and modernize Traveller's Tales LEGO&reg; games by decompiling them, function by function.">
   <title>opensaga | LEGO&reg; game decompilations</title>
   <!--__HEAD__-->
+  <script defer src="./assets/decomp/people.js"></script>
   <script>
     // Old links to the player carry the address of the game's data
     if (new URLSearchParams(location.search).has("obb")) location.replace(`./play/${location.search}`);
@@ -42,7 +43,11 @@
         </details>
         <details>
           <summary>What does matching decompilation mean?</summary>
-          <p>A matching decompilation aims to recreate readable source code that compiles into exactly the same machine code as the original game. Doing this helps us verify that our reconstruction has exactly the same behavior as the original. <a href="./saga-pc/#how">Try it yourself in a small puzzle.</a></p>
+          <p>A matching decompilation aims to recreate readable source code that compiles into exactly the same machine code as the original game. Doing this helps us verify that our reconstruction has exactly the same behavior as the original. <a href="./how/">See how it works, and try it yourself.</a></p>
+        </details>
+        <details>
+          <summary>What do "similar" and "identical" mean?</summary>
+          <p>Every function is compared with the original, instruction by instruction. "Similar" gives it credit for the part that lines up. "Identical" only counts functions whose machine code is exactly the same, so it is always the lower number.</p>
         </details>
         <details>
           <summary>Why is <em>The Complete Saga</em> here twice?</summary>
@@ -73,7 +78,7 @@
         <details>
           <summary>Does this project use AI?</summary>
           <p>Yes, this project makes heavy use of AI agents for decompilation. But since it is a matching decompilation, the only slop that we are producing is slop that was originally produced by a human decades ago.</p>
-          <p>Like it or not, AI agents have revolutionized decompilation, and the <a href="./saga/#progress">progress we have achieved</a> using them has far outpaced anything that would have been possible previously.</p>
+          <p>Like it or not, AI agents have revolutionized decompilation, and the <a href="./saga-pc/#progress">progress we have achieved</a> using them has far outpaced anything that would have been possible previously.</p>
           <p>For many of the reverse engineers who had previously dedicated their free time to painstaking hand decompilation (myself included), this can feel like a gut punch, but it is how the world is now, and we are making the best of it by producing high-quality matching decompilations that have never before been feasible.</p>
         </details>
         <details>
@@ -81,6 +86,12 @@
           <p>Pick a game above: its page shows what is left to do. Join the <a href="https://discord.gg/2HJuMtzA7q" target="_blank" rel="noopener noreferrer">Discord</a> to find out what we need help with.</p>
         </details>
         </div>
+      </section>
+
+      <section class="block wrap" id="credits">
+        <h2>Thank <i>you</i></h2>
+        <p class="sub">Everyone who has worked on any of this.</p>
+        <div class="people" data-repos="__REPOS__"></div>
       </section>
     </main>
 

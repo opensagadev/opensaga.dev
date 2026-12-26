@@ -47,8 +47,6 @@ input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent);
 .site-progress::-webkit-progress-bar { background: var(--ui-border); }
 .site-progress::-webkit-progress-value { background: var(--accent); border-radius: 3px; }
 .site-progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
-.site-footer { border-top: 1px solid var(--ui-border); padding: 24px 0 32px; font-size: 12px; color: var(--muted); }
-.site-footer p { margin: 0; max-width: 760px; }
 .site-faq .site-subtitle { margin-bottom: 16px; }
 .site-faq details { padding: 17px 0; border-bottom: 1px solid var(--ui-border); }
 .site-faq summary { cursor: pointer; font-weight: 600; list-style: none; display: block; position: relative; padding-right: 28px; }

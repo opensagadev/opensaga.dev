@@ -45,9 +45,9 @@
     ]
   },
   {
-    "id": "recomp",
-    "name": "Recomp",
-    "title": "Recompilation",
+    "id": "port",
+    "name": "Modern port",
+    "title": "Modern port",
     "about": "The same game, built for today's computers.",
     "projects": [
       {

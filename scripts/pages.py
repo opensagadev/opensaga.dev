@@ -69,8 +69,9 @@ def render_header(root, current_page, sections=()):
                 entries.append(f'<span {style}>{text}</span>')
         menu.append(f'<div><h2>{group["name"]}</h2>{"".join(entries)}</div>')
     links = "".join(f'<a href="#{anchor}">{label}</a>' for anchor, label in sections)
+    links += f'<a href="{root}how/"{current_page == "how" and ' aria-current="page"' or ""}>How it works</a>'
     header = header.replace("<!--__NAVIGATION__-->", "".join(menu)).replace("<!--__SECTIONS__-->", links)
-    return header.replace("<!--__CURRENT__-->", "Projects" if current_page == "home" else current_page).replace("__GITHUB__", github)
+    return header.replace("<!--__CURRENT__-->", "Projects" if current_page in ("home", "how") else current_page).replace("__GITHUB__", github)
 
 
 def render_page(html, root, current_page, styles="site", sections=()):
@@ -154,16 +155,24 @@ def render_home(data):
                         f'<p class="sub">{escape(group["about"])}</p><div class="cards {group["id"]}">{cards}</div></section>')
     home = (SITE_DIRECTORY / "home.html").read_text(encoding="utf-8")
     home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_scene("worlds"))
-    sections = [(group["id"], group["name"]) for group in load_groups()] + [("faq", "FAQ")]
+    home = home.replace("__REPOS__", " ".join(project["repo"] for group in load_groups() for project in group["projects"] if "repo" in project))
+    sections = [(group["id"], group["name"]) for group in load_groups()] + [("faq", "Questions")]
     return render_page(home, "./", "home", "decomp", sections)
 
 
 def render_decomp(project, totals):
     page = (DECOMP_DIRECTORY / "index.html").read_text(encoding="utf-8")
-    for name in ("play", "faq", "credits"):
+    for name in ("play", "credits"):
         fragment = DECOMP_DIRECTORY / project["id"] / f"{name}.html"
         page = page.replace(f"<!--__{name.upper()}__-->", fragment.read_text(encoding="utf-8") if fragment.exists() else "")
-    sections = [("map", "Map"), ("progress", "Progress"), ("how", "How it works"), ("faq", "FAQ"), ("credits", "Credits")]
+    sections = [("map", "Map"), ("progress", "Progress"), ("credits", "Credits")]
+    faq = DECOMP_DIRECTORY / project["id"] / "faq.html"
+    questions = ""
+    if faq.exists():  # what only concerns this game; the rest is answered on the front page
+        sections.insert(2, ("faq", "Questions"))
+        questions = (f'<section class="block wrap" id="faq">\n  <h2 class="reveal">About <i>{project["id"]}</i></h2>\n'
+                     f'  <div class="panel faq reveal">\n{faq.read_text(encoding="utf-8")}  </div>\n</section>\n')
+    page = page.replace("<!--__FAQ__-->", questions)
     button = ""
     if 'id="play"' in page:
         sections.insert(0, ("play", "Play"))
@@ -210,6 +219,13 @@ def generate_site(output, data):
         for asset in source.iterdir():
             if asset.name != "index.html":
                 shutil.copyfile(asset, directory / asset.name)
+
+    how = output / "how"
+    how.mkdir(exist_ok=True)
+    page = (SITE_DIRECTORY / "how/index.html").read_text(encoding="utf-8")
+    (how / "index.html").write_text(render_page(page, "../", "how", "decomp"), encoding="utf-8")
+    for script in (SITE_DIRECTORY / "how").glob("*.js"):
+        shutil.copyfile(script, how / script.name)
 
     moved = (SITE_DIRECTORY / "moved.html").read_text(encoding="utf-8")
     for old, new in MOVED.items():

@@ -39,7 +39,7 @@ class PagesTest(unittest.TestCase):
         return {
             name: (self.output / name).read_text(encoding="utf-8")
             for name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "saga64/index.html",
-                         "progress/index.html", "play/index.html", "nudat/index.html", "nusave/index.html")
+                         "progress/index.html", "play/index.html", "nudat/index.html", "nusave/index.html", "how/index.html")
         }
 
     def test_nudat_uses_shared_shell_and_owns_its_worker(self):
@@ -91,6 +91,18 @@ class PagesTest(unittest.TestCase):
         self.assertIn('new URL("../saga/?play#play", location.href)', pages["play/index.html"])
         self.assertTrue((self.output / ".nojekyll").is_file())
 
+    def test_how_it_works_is_one_page_that_every_other_page_links_to(self):
+        for name, page in self.generate().items():
+            self.assertEqual('id="demo"' in page, name == "how/index.html", name)
+            self.assertIn("how/", page)
+        for name in ("how.js", "compilers.js"):
+            self.assertTrue((self.output / "how" / name).is_file())
+
+    def test_everyone_who_contributed_is_thanked(self):
+        pages = self.generate()
+        self.assertIn('data-repos="opensagadev/saga-pc wasdhjklxyz/lb1 opensagadev/saga ', pages["index.html"])
+        self.assertIn('data-repos="wasdhjklxyz/lb1"', pages["lb1/index.html"])
+
     def test_only_sagas_page_has_the_player(self):
         pages = self.generate()
         saga = pages.pop("saga/index.html")
@@ -117,7 +129,7 @@ class PagesTest(unittest.TestCase):
                                      for tag, attrs in elements), 1)
                 stylesheets = [attrs["href"] for tag, attrs in elements
                                if tag == "link" and attrs.get("rel") == "stylesheet"]
-                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "saga64/index.html") else "site.css"
+                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "saga64/index.html", "how/index.html") else "site.css"
                 self.assertEqual(stylesheets, [("./" if name == "index.html" else "../") + styles])
                 icons = [attrs["href"] for tag, attrs in elements
                          if tag == "link" and attrs.get("rel") == "icon"]

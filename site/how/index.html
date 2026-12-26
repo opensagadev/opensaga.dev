@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>opensaga | How it works</title>
+  <meta name="description" content="How a game's machine code becomes source code again, with puzzles to try and real compiler output.">
+  <meta property="og:title" content="opensaga | How it works">
+  <meta property="og:description" content="How a game's machine code becomes source code again, with puzzles to try and real compiler output.">
+  <!--__HEAD__-->
+  <script defer src="compilers.js"></script>
+  <script defer src="how.js"></script>
+</head>
+<body>
+<div id="site-shell">
+<!--__HEADER__-->
+<main id="how">
+  <section class="wrap how-top">
+    <h1>How it works</h1>
+    <p class="lead">A game ships as machine code. We write source code that the original compiler turns back into exactly the same bytes.</p>
+    <div class="pipeline" id="pipeline">
+      <div class="panel"><h2>The game</h2><ol id="bytes"></ol></div>
+      <div class="panel"><h2>Made readable</h2><ol id="readable"></ol></div>
+      <div class="panel"><h2>Our source</h2><pre id="written"></pre><p class="proof">✓ compiles to the same bytes</p></div>
+    </div>
+    <p class="note">Point at a piece of the source to see what became of it.</p>
+  </section>
+
+  <section class="block wrap" id="try">
+    <h2>Try <i>it</i></h2>
+    <p class="sub">Change the coloured words until your output is the same as the target.</p>
+    <div class="panel" id="demo">
+      <div id="levels" role="group" aria-label="Puzzles"></div>
+      <div class="bench">
+        <pre id="src" aria-label="Your code"></pre>
+        <div id="verdict" aria-live="polite"></div>
+      </div>
+      <div class="sides">
+        <div><h3>Target</h3><ol id="target"></ol></div>
+        <div><h3>Your output</h3><ol id="yours"></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="compilers">
+    <h2>One function, <i>five results</i></h2>
+    <p class="sub">The compiler and its settings decide what comes out. The Windows game code was built with one setting. On Android it changes from file to file, and we have to find out which.</p>
+    <div class="results">
+      <div class="panel"><pre id="shared"></pre><div id="choices" role="group" aria-label="Compilers"></div></div>
+      <div class="panel"><ol id="result"></ol></div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="counting">
+    <h2>What <i>counts</i></h2>
+    <div class="counts">
+      <div class="panel"><svg viewBox="0 0 60 60" aria-hidden="true"><path class="full" d="M0 0h60v60H0z"/></svg><h3>Identical</h3><p>The same machine code, instruction for instruction.</p></div>
+      <div class="panel"><svg viewBox="0 0 60 60" aria-hidden="true"><path class="none" d="M0 0h60v60H0z"/><path class="part" d="M0 12h60v48H0z"/></svg><h3>Similar</h3><p>Written, but some instructions still differ. It counts for the part that lines up.</p></div>
+      <div class="panel"><svg viewBox="0 0 60 60" aria-hidden="true"><path class="none" d="M0 0h60v60H0z"/></svg><h3>To do</h3><p>Not written yet, or nothing lines up.</p></div>
+    </div>
+    <div class="actions"><a class="btn" href="../saga/#map">See a game on the map</a></div>
+  </section>
+
+  <p class="wrap note">All listings on this page are real output of Visual C++ 2005 SP1 and GCC 4.7. The functions were made up for it, none is from a game.</p>
+</main>
+<!--__FOOTER__-->
+</div>
+<noscript><p class="err">The examples need JavaScript.</p></noscript>
+</body>
+</html>

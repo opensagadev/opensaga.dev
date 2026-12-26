@@ -15,7 +15,7 @@
   <script>window.dataReq = fetch("data.json", { cache: "no-cache" });</script>
   <script defer src="../assets/d3.min.js"></script>
   <script defer src="../assets/decomp/app.js"></script>
-  <script defer src="../assets/decomp/how.js"></script>
+  <script defer src="../assets/decomp/people.js"></script>
 </head>
 <body style="--accent: __ACCENT__">
 <div id="site-shell">
@@ -81,43 +81,11 @@
   </div>
 </section>
 
-<section class="block wrap" id="how">
-  <h2 class="reveal">How it <i>works</i></h2>
-  <p class="sub reveal">A game ships as machine code. A matching decompilation is new source code that the original compiler turns back into exactly the same machine code. Try it on three small functions.</p>
-  <div class="panel reveal" id="demo">
-    <div id="levels" role="group" aria-label="Puzzles"></div>
-    <p class="task"><b>Change the coloured words in the code</b> until your output is the same as the target.</p>
-    <div class="bench">
-      <pre id="src" aria-label="Your code"></pre>
-      <div id="verdict" aria-live="polite"></div>
-    </div>
-    <div class="sides">
-      <div><h3>Target</h3><ol id="target"></ol></div>
-      <div><h3>Your output</h3><ol id="yours"></ol></div>
-    </div>
-    <p class="note">Lines with no colour are the same whatever you pick. This is real output of Visual C++ 2005 SP1, the compiler of the Windows version, for small functions made up for this puzzle. None of them is from the game.</p>
-  </div>
-</section>
-
-<section class="block wrap" id="faq">
-  <h2 class="reveal">Common <i>questions</i></h2>
-  <div class="panel faq reveal">
 <!--__FAQ__-->
-  </div>
-</section>
-
 <section class="block wrap" id="credits">
   <h2 class="reveal">Thank <i>you</i></h2>
-  <div class="saga reveal">
-    <div class="tk">Credits</div>
-    <p>Thanks to <b><a href="https://github.com/__REPO__/graphs/contributors">everyone who contributed to __NAME__</a></b>. This page is adapted from the <a href="https://lb1.dev/">LB1 progress site</a> by <a href="https://github.com/wasdhjklxyz">wasdhjklxyz</a>, the decompilation of <em>LEGO® Batman: The Videogame</em>, and used under the <a href="https://github.com/wasdhjklxyz/lb1/blob/main/LICENSE">GPL-3.0</a>.</p>
-  </div>
-<!--__CREDITS__-->
-  <div class="fine reveal">
-    <div><b>Not affiliated</b>Not affiliated with, endorsed by, or sponsored by TT Games, Warner Bros., DC, Disney, Lucasfilm, or the LEGO Group. LEGO®, Star Wars™ and BATMAN™ are trademarks of their owners, named here only to say which game this is.</div>
-    <div><b>No game files</b>No game assets or binaries are distributed here or in the repository. To build or check anything you need your own copy.</div>
-    <div><b>What is on this page</b>Function names, addresses, sizes and our own source code. The artwork is drawn for this site. Charts by <a href="https://d3js.org">D3</a> (<a href="../assets/decomp/LICENSE-d3.txt">ISC</a>), lettering in Anton (<a href="../assets/decomp/LICENSE-anton.txt">OFL</a>).</div>
-  </div>
+  <p class="sub reveal">Everyone who has worked on __NAME__.<!--__CREDITS__--></p>
+  <div class="people" data-repos="__REPO__"></div>
 </section>
 </main>
 
