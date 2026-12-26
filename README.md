@@ -122,6 +122,8 @@ announced without a link. To give a decompilation a page here:
    the functions and the totals; the map, history and lists follow from them.
 3. Add `repo`, `icons` (from `site/shared/assets`), `accent` (the page's color) and `headline` (`similar`
    or `exact`, the big number) to its entry, and a `scene` from `scripts/scenes.py`.
+   `art/worlds.py` renders the brick-built worlds in them with Blender (`pip install bpy pillow`), only when they change.
+   They use plain bricks: no logo on the studs, no figures, no copies of sets or of ships from the films.
 4. `faq.html`, `play.html`, `credits.html` and scripts in `site/decomp/<id>/` are optional. Questions
    that concern more than one game belong on the front page.
 

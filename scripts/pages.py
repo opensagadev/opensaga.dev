@@ -113,7 +113,7 @@ def render_home(data):
         sections.append(f'<section class="block wrap" id="{group["id"]}"><h2>{group["title"]}</h2>'
                         f'<p class="sub">{escape(group["about"])}</p><div class="cards {group["id"]}">{cards}</div></section>')
     home = (SITE_DIRECTORY / "home.html").read_text(encoding="utf-8")
-    home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_scene("worlds"))
+    home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_scene("worlds", "./"))
     home = home.replace("__REPOS__", " ".join(project["repo"] for group in load_groups() for project in group["projects"] if "repo" in project))
     sections = [(group["id"], group["name"]) for group in load_groups()] + [("faq", "Questions")]
     return render_page(home, "./", "home", "decomp", sections)
@@ -137,7 +137,7 @@ def render_decomp(project, totals):
         sections.insert(0, ("play", "Play"))
         button = '<div class="actions"><a class="btn" href="#play">Play in the browser</a></div>'
     page = page.replace("<!--__PLAY_BUTTON__-->", button)
-    page = page.replace("<!--__SCENE__-->", render_scene(project["scene"])).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project))
+    page = page.replace("<!--__SCENE__-->", render_scene(project["scene"], "../")).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project))
     for name, value in (
         ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project["series"]), ("LABEL", "similar" if project["headline"] == "similar" else "identical"),
         ("PLATFORM", project["icons"][0].title()), ("REPO", project["repo"]), ("ACCENT", project["accent"]),
@@ -173,7 +173,7 @@ def generate_site(output, data):
         styles = "site"
         if "scene" in project:
             styles = "decomp"
-            page = page.replace("<!--__SCENE__-->", render_scene(project["scene"])).replace("<!--__PLATFORM__-->", _icons(project)).replace("<body", f'<body style="--accent: {project["accent"]}"', 1)
+            page = page.replace("<!--__SCENE__-->", render_scene(project["scene"], "../")).replace("<!--__PLATFORM__-->", _icons(project)).replace("<body", f'<body style="--accent: {project["accent"]}"', 1)
         (directory / "index.html").write_text(render_page(page, "../", project["id"], styles), encoding="utf-8")
         for asset in source.iterdir():
             if asset.name != "index.html":
@@ -196,4 +196,5 @@ def generate_site(output, data):
         shutil.copyfile(SITE_DIRECTORY.parent / "build" / name, output / name)
     for name in ("favicon.svg", "favicon.png"):
         shutil.copyfile(SHARED_DIRECTORY / "assets" / name, output / name)
+    shutil.copytree(SHARED_DIRECTORY / "worlds", output / "worlds", dirs_exist_ok=True)
     (output / ".nojekyll").touch()
