@@ -80,22 +80,6 @@ export function backdrop({ focus, calm, build }) {
       }
       play(el, frames, loop);
     },
-    /** Bolts of light from (x, y) by (dx, dy) in the units of `parent`, at each of the seconds in a round of `loop`. */
-    shoot(parent, x, y, dx, dy, color, seconds, loop, takes = .55, long = 34) {
-      const turn = Math.atan2(dy, dx), at = share => `translate(${(x + dx * share) * k}px, ${(y + dy * share) * k}px) rotate(${turn}rad)`;
-      for (const when of seconds) {
-        const el = add(parent, "bolt", `--c: ${color}; width: ${long * k}px; height: ${2.6 * k}px`), a = when / loop, b = (when + takes) / loop;
-        play(el, [{ offset: 0, opacity: 0, transform: at(0) }, { offset: a, opacity: 0, transform: at(0) }, { offset: a, opacity: 1, transform: at(0) },
-          { offset: b, opacity: 1, transform: at(1) }, { offset: b, opacity: 0, transform: at(1) }, { offset: 1, opacity: 0, transform: at(1) }], loop);
-      }
-    },
-    /** A flash that swells and dies, for what a bolt hits. */
-    flash(x, y, size, color, seconds, loop, parent = stage) {
-      const el = add(parent, "flash", `--c: ${color}; width: ${size * 2 * k}px; height: ${size * 2 * k}px; margin: ${-size * k}px 0 0 ${-size * k}px`);
-      const at = grown => `translate(${x * k}px, ${y * k}px) scale(${grown})`, frames = [{ offset: 0, opacity: 0, transform: at(.2) }];
-      for (const when of seconds) frames.push({ offset: when / loop, opacity: 0, transform: at(.2) }, { offset: (when + .07) / loop, opacity: 1, transform: at(.7) }, { offset: (when + .9) / loop, opacity: 0, transform: at(1.1) });
-      play(el, [...frames, { offset: 1, opacity: 0, transform: at(.2) }], loop);
-    },
     /** Stars, more of them high up, for a row. */
     stars(many, low, seed) {
       const random = dice(seed);

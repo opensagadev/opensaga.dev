@@ -1,6 +1,6 @@
-// Two suns set behind a desert town. A freighter runs from its hunters, and a rolling fortress crosses the dunes.
+// Two suns set behind a desert town. A freighter comes by, and a rolling fortress crosses the dunes.
 import { backdrop, dice, mist, range, stand } from "./backdrop.js";
-import { barrel, butler, crawler, fighter, freighter, hunter, pilgrim, skimmer, vaporator } from "./shapes.js";
+import { barrel, butler, crawler, freighter, pilgrim, vaporator } from "./shapes.js";
 
 const FAR = "#4a3157", MID = "#1f1838", NEAR = "#05060f", HAZE = "#d9774f";
 
@@ -33,34 +33,18 @@ function town(seed, from, to, foot, tall) {
   return `<path d="${walls}"/><path class="lit" d="${lit}"/>`;
 }
 
-function build({ row, put, walk, fly, shoot, stars, play, add, px }) {
+function build({ row, put, walk, fly, stars, play, add, px }) {
   row(`${stars(240, 430, 1977)}<defs><radialGradient id="dusk"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".85"/><stop offset=".3" stop-color="#f08a55" stop-opacity=".42"/><stop offset="1" stop-color="#c2527a" stop-opacity="0"/></radialGradient>
     <linearGradient id="sun" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#ffc06a"/></linearGradient><linearGradient id="red" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffc98f"/><stop offset="1" stop-color="#f2703f"/></linearGradient></defs>
     <ellipse cx="1130" cy="560" rx="620" ry="330" fill="url(#dusk)"/><circle cx="1104" cy="566" r="76" fill="url(#sun)"/><circle cx="1246" cy="592" r="44" fill="url(#red)"/>`, "#fff");
   row(mesas(21, 640) + mist(HAZE, 540, .55), FAR, 500);
-  // the chase: a freighter, two hunters on its tail, and a friend who comes to help
-  const RUN = [[1, -120, 590, .4], [4, 420, 596, .54], [6.5, 840, 430, .78], [8.4, 1130, 250, .95], [10.6, 1500, 190, .8], [12.5, 1760, 120, .66]];
-  const after = (late, dy, share) => RUN.map(([t, x, y, size]) => [t + late, x, y + dy, size * share]);
-  const BACK = [[17, 1740, 210, .5], [20, 1330, 300, .72], [22.4, 960, 400, .9], [24.4, 690, 500, .8], [26.2, 420, 590, .6], [28.6, -140, 620, .4]];
-  fly(put(freighter(), 1, NEAR), RUN, 34, .8);
-  for (const [late, dy] of [[1.15, -46], [1.6, 38]]) {
-    const el = put(hunter(), .62, NEAR);
-    fly(el, after(late, dy, 1), 34, .5);
-    shoot(el, 60, 31, 420, dy < 0 ? 34 : -30, "#7dff8a", dy < 0 ? [5, 5.35, 9, 9.35] : [6.6, 6.95, 10.2], 34, .4, 30);
-  }
-  const friend = put(fighter(), .8, NEAR);
-  fly(friend, BACK, 34, .8);
-  shoot(friend, 136, 34, 460, 0, "#ff6a4d", [21, 21.3, 23.4, 23.7], 34, .4, 30);
-  fly(put(hunter(), .62, NEAR), BACK.map(([t, x, y, size]) => [t - 1.3, x, y - 14, size]), 34, .5);
+  fly(put(freighter(), .8, "#0b0b1a"), [[6, -120, 470, .4], [13, 420, 430, .5], [20, 950, 330, .6], [26, 1400, 240, .5], [31, 1740, 180, .4]], 48, .8);
   row(town(9, 600, 1010, 668, 92) + town(4, 1290, 1640, 672, 74) + town(15, -20, 330, 676, 46)
     + [[1050, .5], [1262, .55], [560, .6], [430, .5], [1180, .42]].map(([x, size]) => stand(vaporator(), x, 680, size)).join("")
     + `<path d="M-10 800V676C180 660 330 690 560 676S980 656 1180 676S1500 684 1610 668V800Z"/>` + mist(HAZE, 600, .2), MID, 480);
   const fortress = put(crawler(), .74, "#130f26", true);
   walk(fortress, 1800, -200, 716, 11, .13);
   play(add(fortress, "dust"), [{ opacity: .5 }, { opacity: .9 }, { opacity: .5 }], 3);
-  const racer = put(skimmer(), .72, NEAR);
-  add(racer, "wake");
-  play(racer, [{ offset: 0, transform: `translate(${px(-160)}, ${px(716)})` }, { offset: .3, transform: `translate(${px(560)}, ${px(706)})` }, { offset: .62, transform: `translate(${px(1220)}, ${px(714)})` }, { offset: .82, transform: `translate(${px(1780)}, ${px(700)})` }, { offset: 1, transform: `translate(${px(1780)}, ${px(700)})` }], 19);
   // the crest in front, where three stop to watch the suns go down
   row(`<path d="M-10 800V742C150 716 300 752 520 748C760 742 930 690 1096 690C1240 690 1360 748 1610 738V800Z"/>`
     + stand(pilgrim(), 1092, 692, 1.05) + stand(butler(), 1130, 693, 1.02) + stand(barrel(), 1062, 692, .95)
@@ -69,4 +53,4 @@ function build({ row, put, walk, fly, shoot, stars, play, add, px }) {
   for (const [n, [x, y]] of [[1452, 575], [214, 573]].entries()) play(add(document.querySelector(".backdrop"), "beacon", `left: ${px(x)}; top: ${px(y)}`), [{ opacity: .1 }, { opacity: 1, offset: .08 }, { opacity: .1, offset: .2 }, { opacity: .1 }], 2.6 + n * .7);
 }
 
-backdrop({ focus: 1110, calm: 8.2, build });
+backdrop({ focus: 1110, calm: 21, build });
