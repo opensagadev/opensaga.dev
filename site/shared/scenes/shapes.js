@@ -61,3 +61,22 @@ export const trooper = (way = 1) => box(26, 30, `<g transform="${way < 0 ? "tran
 export const cannon = () => box(110, 100, path("M24 100L30 62H62L68 100Z") + path("M20 62Q20 36 46 36Q72 36 72 62Z") + rect(66, 46, 40, 4) + rect(66, 53, 34, 3) + rect(38, 28, 3, 10) + rect(32, 74, 6, 4, 'class="lit"') + rect(42, 74, 6, 4, 'class="lit"'));
 export const dish = () => box(70, 60, path("M22 60L28 38H40L46 60Z") + path("M12 10Q14 40 44 42L50 36Z") + line("M30 26L48 10", 2) + disc(48, 10, 2.6));
 export const globe = () => box(150, 130, path("M20 130L34 92H116L130 130Z") + disc(75, 62, 50) + path("M96 26L128 6L138 20L112 44Z") + `<path class="cut" d="M27 54H123M27 72H123M75 12V112" fill="none" stroke-width="1.8"/>` + [48, 62, 88, 102].map(x => rect(x, 108, 6, 5, 'class="lit"')).join(""));
+
+/** One arm or leg of the explorer: the lower half hangs in the upper one. */
+const limb = (name, x, y, upper, lower, wide, end) => `<g class="${name}" style="transform-origin: ${x}px ${y}px">${line(`M${x} ${y}V${y + upper}`, wide, 'stroke-linecap="round"')}`
+  + `<g class="low" style="transform-origin: ${x}px ${y + upper}px">${line(`M${x} ${y + upper}V${y + upper + lower}`, wide * .84, 'stroke-linecap="round"')}${end}</g></g>`;
+const boot = path("M20 60h5.500l4 2.600v1.900h-9.500Z");
+const coat = path("M17 17Q22 13.500 27 17L28.500 38Q29 43 31 46L14 47Q16.500 40 16 34Z") + path("M12 33h7v8h-7Z") + line("M26 18L15 34", 1.4) // a jacket and a bag
+  + path("M19.500 9Q19.500 4.500 23.500 4.500Q28 4.500 28 9L28.500 11.500L27.500 14.500H23V18H20Z") + path("M13 8.600Q18 6.400 19 6.200L20 1.400Q24 -.6 27.500 1.600L28.500 6Q32 6.800 34.500 9.400Q24 6.600 13 8.600Z"); // a face under a wide hat
+export const explorer = () => box(46, 64, limb("leg b", 22, 41, 11, 10, 5, boot) + limb("arm b", 22, 19, 9, 9, 3.6, "") + coat + limb("leg a", 22, 41, 11, 10, 5, boot) + limb("arm a", 22, 19, 9, 9, 3.6, ""));
+/** The same, hanging by one hand at the top of the box. */
+export const swinger = () => box(46, 78, `<g transform="translate(0 14)">${line("M22 19L25 6L23 -12", 3.6, 'stroke-linecap="round" stroke-linejoin="round"')}${coat}${line("M22 19L15 27L20 33", 3.4, 'stroke-linecap="round" stroke-linejoin="round"')}`
+  + `${line("M22 41L30 48L24 57", 5, 'stroke-linecap="round" stroke-linejoin="round"')}${line("M21 41L18 52L9 58", 4.8, 'stroke-linecap="round" stroke-linejoin="round"')}</g>`);
+export const boulder = () => box(80, 80, path("M40 1L55 4L68 13L77 28L79 42L74 58L63 71L48 78L33 79L18 72L7 60L1 44L3 27L12 13L25 4Z")
+  + `<path class="cut" d="M16 24L31 17L44 24M52 14L60 26L55 38M12 48L26 44L34 54L28 66M46 50L62 54L64 64M38 34L48 40" fill="none" stroke-width="2.4"/>`);
+export const seaplane = () => box(150, 58, path("M4 12L16 11L24 22L86 17Q104 17 118 24L124 27V33L116 36Q80 40 44 34L12 27Z") + rect(58, 9, 44, 4.600, 'rx="2"') + path("M10 12L2 2H12L22 14Z") // high wings and two floats
+  + line("M66 13L74 30M94 13L88 30M70 36L62 50M98 35L104 50", 1.8) + path("M34 49H118Q128 49 134 45Q130 56 118 56H46Q38 55 34 49Z") + path("M92 19h12l8 6h-20Z", 'class="eye"') + rect(124, 28, 4, 4) + `<g class="prop">${rect(127, 12, 1.8, 36, 'rx=".9"')}</g>`);
+export const cart = () => box(58, 40, path("M3 8H55L50 31H9Z") + rect(1, 5, 56, 4) + disc(17, 34, 6) + disc(41, 34, 6) + path("M10 6Q14 -1 20 3Q26 -3 32 2Q40 -2 46 6Z") + rect(54, 13, 4, 6, 'class="lit"'));
+export const bird = () => box(24, 12, path("M0 3Q7 0 12 7Q17 0 24 3Q17 4 12 10Q7 4 0 3Z"));
+export const palm = (lean = 1) => box(120, 170, `<g transform="${lean < 0 ? "translate(120 0) scale(-1 1)" : ""}">${path("M54 170Q52 100 68 50L73 52Q60 104 63 170Z")}`
+  + [[-58, 22, -30], [-50, -6, -34], [-22, -34, -30], [20, -36, -30], [46, -8, -32], [50, 26, -26], [14, 40, 4], [-24, 42, 2]].map(([x, y, up]) => path(`M70 52Q${70 + x * .5} ${52 + y * .3 + up} ${70 + x} ${52 + y}Q${70 + x * .46} ${52 + y * .55 + up * .3} 70 57Z`)).join("") + disc(67, 57, 3.400) + disc(73, 58, 3.200) + "</g>");

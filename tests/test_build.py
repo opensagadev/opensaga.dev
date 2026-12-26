@@ -41,7 +41,7 @@ class DeploymentTest(unittest.TestCase):
 
     def test_wasm_payloads_and_worker_scope(self):
         metadata = json.loads((DIST / 'build-info.json').read_text())
-        self.assertEqual(set(metadata['sources']), {'saga', 'saga-pc', 'nudat', 'nusave'})
+        self.assertEqual(set(metadata['sources']), {'saga', 'saga-pc', 'lij1', 'nudat', 'nusave'})
         for sha in metadata['sources'].values():
             self.assertRegex(sha, r'^[0-9a-f]{40}$')
         if not metadata['wasm']:

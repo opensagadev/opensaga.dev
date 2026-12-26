@@ -1,6 +1,6 @@
 {
   "saga-pc": {
-    "Claude": 1821030,
+    "Claude": 1831296,
     "Codex": 404590,
     "Fabus1184": 18229,
     "GLM": 2404,
@@ -17,8 +17,12 @@
     "harrisonfishco": 0,
     "Dayvoknix": 0
   },
+  "lij1": {
+    "Claude": 77228,
+    "Dayvoknix": 0
+  },
   "saga": {
-    "Claude": 646261,
+    "Claude": 646821,
     "Fabus1184": 497827,
     "Codex": 191544,
     "codeshaunted": 152064,

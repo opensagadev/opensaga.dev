@@ -16,9 +16,17 @@ def run(*args, cwd=ROOT):
     subprocess.run(args, cwd=cwd, check=True)
 
 
+def fetch_lij1():
+    """No submodule: it has saga and saga-pc as its own, and every recursive checkout would clone them again."""
+    path = ROOT / 'build/lij1'
+    shutil.rmtree(path, ignore_errors=True)
+    run('git', 'clone', '--quiet', '--single-branch', 'https://github.com/opensagadev/lij1', str(path))
+    return path
+
+
 def assemble(saga: Path, output: Path, *, skip_wasm=False):
     output.mkdir(parents=True, exist_ok=True)
-    sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc'}
+    sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc', 'lij1': fetch_lij1()}
     data = {decomp['id']: build_data(decomp, sources.get(decomp['id'])) for decomp in load_decomps()}
     generate_site(output, data)
     assets = output / 'assets'
@@ -38,7 +46,7 @@ def assemble(saga: Path, output: Path, *, skip_wasm=False):
             shutil.copyfile(wasm / name, output / 'saga' / name)
         for name in ['nudat', 'nusave']:
             shutil.copytree(ROOT / 'build' / name, output / name / 'pkg', dirs_exist_ok=True)
-    versions = {}
+    versions = {'lij1': data['lij1']['sha']}
     for name in ['saga', 'saga-pc', 'nudat', 'nusave']:
         path = ROOT / 'vendor' / name
         versions[name] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=path, text=True).strip()

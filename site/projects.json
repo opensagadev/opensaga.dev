@@ -26,11 +26,14 @@
         "headline": "exact"
       },
       {
-        "id": "lij",
-        "game": "Indiana Jones",
-        "series": "LEGO®",
-        "about": "In the works",
-        "accent": "#e08a4a"
+        "id": "lij1",
+        "game": "The Original Adventures",
+        "series": "LEGO® Indiana Jones™",
+        "icons": ["windows"],
+        "repo": "opensagadev/lij1",
+        "accent": "#e08a4a",
+        "scene": "jungle",
+        "headline": "exact"
       },
       {
         "id": "saga",

@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from scripts.decomps import build_data, read_saga, read_saga_pc, undecorate
+from scripts.decomps import build_data, read_lij1, read_saga, read_saga_pc, undecorate
 
 
 class DecompsTest(unittest.TestCase):
@@ -38,6 +38,15 @@ class DecompsTest(unittest.TestCase):
         self.assertEqual([row[2] for row in rows], ["m", "s", "l"])
         self.assertEqual((totals["matched"], totals["functions"], totals["total"], totals["exact"]), (1, 2, 40, 75))
         self.assertEqual(read_saga_pc(report, total=60)[1]["exact"], 50)
+
+    def test_lij1_counts_what_its_own_tool_found(self):
+        rows, totals = read_lij1({
+            "functions": [[4128, 10, "library", None, None], [4096, 30, "matched", "f()", "src/a.cpp"], [4160, 50, "stub", "g()", "src/a.cpp"],
+                          [4224, 20, "named", "h()", None], [4256, 20, "unknown", None, None]],
+            "scores": {"4160": 40.0},
+        })
+        self.assertEqual([row[2:4] for row in rows], [["m", "f()"], ["l", "FUN_00001020"], ["s", "g()"], ["n", "h()"], ["n", "FUN_000010a0"]])
+        self.assertEqual((totals["matched"], totals["functions"], totals["total"], totals["exact"]), (1, 4, 120, 25))
 
     def test_lb1_comes_from_the_data_its_own_site_publishes(self):
         report = {

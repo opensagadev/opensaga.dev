@@ -117,13 +117,16 @@ def render_people(projects):
     lines = Counter()
     for project in projects:
         lines.update(counted.get(project["id"], {}))
-    accounts = {"GLM": "zai-org", "Mistral Vibe": "mistralai", "Qwen": "QwenLM", "Copilot": None, "pasdalover": None}  # None: no page on GitHub
+    accounts = {"GLM": "zai-org", "Mistral Vibe": "mistralai", "Qwen": "QwenLM", "pasdalover": None}  # None: no page on GitHub
     tools, people = [], []
     for name, count in sorted(lines.items(), key=lambda entry: (-entry[1], entry[0].lower())):
         account, tool = accounts.get(name, name), name in AIS
+        link, picture = f"https://github.com/{account}", f"https://github.com/{account}.png?size=88"
+        if name == "Copilot":  # its picture belongs to its app, not to an account
+            link, picture = "https://github.com/features/copilot", "https://avatars.githubusercontent.com/in/1143301?s=88"
         text = f'<span><b>{escape(name)}</b>{f"<small>{count:,} lines</small>" if tool else ""}</span>'
         (tools if tool else people).append(
-            f'<a href="https://github.com/{escape(account)}"><img src="https://github.com/{escape(account)}.png?size=88" width="44" height="44" alt="" loading="lazy">{text}</a>'
+            f'<a href="{escape(link)}"><img src="{escape(picture)}" width="44" height="44" alt="" loading="lazy">{text}</a>'
             if account else f"<div>{text}</div>")
     return "\n".join(f'<div class="people">{"".join(group)}</div>' for group in (tools, people) if group)
 

@@ -1,4 +1,4 @@
-"""Turn a decompilation's committed matching.json into its progress page's data.
+"""Turn a decompilation's committed progress into its progress page's data.
 
 Each report format has one reader. A reader returns the game's functions as
 rows of [address, size, state, name, unit, percent]:
@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
+import tempfile
 import time
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
@@ -22,6 +24,18 @@ from pathlib import Path
 
 
 LB1_DATA = "https://lb1.dev/data.json"
+# What a decompilation's progress is made of
+REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("src", "config")}
+# lij1 keeps no report: its own tools/progress.py works the state out from the annotations in src/, without the game
+LIJ1_REPORT = """
+import json, sys
+sys.path.insert(0, "tools")
+import progress
+functions, library, names, state = progress.load()
+units = {int(a, 16): path for path, text in progress.sources() for _, a in progress.ANNOT.findall(text)}
+print(json.dumps({"functions": [[a, size, "library" if a in library else state[a], names.get(a), units.get(a)]
+                                for a, (size, _) in functions.items()], "scores": progress.fuzzy_scores()}))
+"""
 
 
 def _state(percent):
@@ -89,6 +103,17 @@ def read_saga_pc(report, total=None):
     return rows, totals
 
 
+def read_lij1(report, total=None):
+    """Windows: every function Ghidra found, with the state its annotation gives it."""
+    states = {"matched": "m", "stub": "s", "library": "l"}
+    rows = []
+    for address, size, state, name, unit in sorted(report["functions"]):
+        state = states.get(state, "n")
+        percent = 100 if state == "m" else min(report["scores"].get(str(address), 0), 99.99) if state == "s" else 0
+        rows.append([address, size, state, name or f"FUN_{address:08x}", unit, percent])
+    return rows, _totals(rows, total)
+
+
 def _one_per_address(rows):
     """Aliases share an address: keep the best one, with a source file if any has it."""
     best = {}
@@ -114,17 +139,27 @@ def _totals(rows, total=None):
     }
 
 
-READERS = {"saga": read_saga, "saga-pc": read_saga_pc}
+READERS = {"saga": read_saga, "saga-pc": read_saga_pc, "lij1": read_lij1}
 
 
 def _git(source, *args):
     return subprocess.check_output(["git", *args], cwd=source, text=True)
 
 
+def _report(kind, source, sha="HEAD"):
+    """The progress a commit holds, as its reader wants it."""
+    if kind != "lij1":
+        return json.loads(_git(source, "show", f"{sha}:matching.json"))
+    with tempfile.TemporaryDirectory() as tree:
+        files = subprocess.Popen(["git", "archive", sha, "src", "config", "tools"], cwd=source, stdout=subprocess.PIPE)
+        subprocess.run(["tar", "-x", "-C", tree], stdin=files.stdout, check=True)
+        return json.loads(subprocess.check_output([sys.executable, "-c", LIJ1_REPORT], cwd=tree, text=True))
+
+
 def _point(kind, source, total, commit):
     stamp, sha = commit
     try:
-        rows, totals = READERS[kind](json.loads(_git(source, "show", f"{sha}:matching.json")), total)
+        rows, totals = READERS[kind](_report(kind, source, sha), total)
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError):
         return None  # from before the report had its current form
     return (stamp, sha, totals["similar"], totals["exact"], totals["matched"], {row[0] for row in rows if row[2] == "m"})
@@ -134,7 +169,7 @@ def history(kind, source, total):
     """The last report of each day: [[time, sha, similar, exact, matched, {addresses}]]."""
     days = {}
     try:
-        log = _git(source, "log", "--first-parent", "--format=%ct %H", "HEAD", "--", "matching.json")
+        log = _git(source, "log", "--first-parent", "--format=%ct %H", "HEAD", "--", *REPORT[kind])
     except (subprocess.CalledProcessError, FileNotFoundError):
         return []
     for line in log.splitlines():
@@ -206,7 +241,7 @@ def build_data(decomp, source: Path | None):
     if decomp["id"] == "lb1":
         return from_lb1(decomp)
     kind = decomp["id"]
-    rows, totals = READERS[kind](json.loads((source / "matching.json").read_text(encoding="utf-8")))
+    rows, totals = READERS[kind](_report(kind, source))
     sha = _git(source, "rev-parse", "HEAD").strip()
     points = history(kind, source, totals["total"])
     sizes = {row[0]: row[1] for row in rows}
