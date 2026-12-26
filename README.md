@@ -88,9 +88,7 @@ and a page loads exactly one: `site.css` (Tailwind, `theme.css`) for the tools, 
 `decomp.css` for the front page and the progress pages.
 Navigation, panels, buttons, inputs, tables,
 and focus states all use these shared tokens. There are no page-local stylesheets. `site/projects.json` supplies navigation and
-application titles. Content uses `site-container` and `site-container
-site-container-wide` sections, as nudat does for its introduction
-and explorer. Workspaces use up to 1440px with outer gutters. Save fields and
+application titles. Every page is up to 1320px wide, in line with the header. Save fields and
 desktop archive lists flow with the page; section navigation and the archive
 preview stay alongside them while scrolling. Shared tinted navigation areas
 and purple primary actions distinguish the tools without
@@ -122,7 +120,7 @@ announced without a link. To give a decompilation a page here:
 2. Add a reader for its report to `READERS` in `scripts/decomps.py`. It returns
    the functions and the totals; the map, history and lists follow from them.
 3. Add `repo`, `platform`, `accent` (the page's color) and `headline` (`similar`
-   or `exact`, the big number) to its entry, and a `scene` from `scripts/pages.py`.
+   or `exact`, the big number) to its entry, and a `scene` from `scripts/scenes.py`.
 4. Write `site/decomp/<id>/start.html` and `faq.html`. `play.html`, `credits.html` and scripts are optional.
 
 LB1's numbers need its own tools, so the build downloads what lb1.dev publishes instead

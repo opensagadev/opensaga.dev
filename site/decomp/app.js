@@ -80,7 +80,7 @@
       : `of the game's code lines up with the original. <b>${N.exact.toFixed(2)}%</b> is in functions that are completely identical.`;
     $("#bar").innerHTML = `<u data-w="${N.exact.toFixed(2)}"></u><u data-w="${(N.similar - N.exact).toFixed(2)}"></u>`;
     $("#key").innerHTML = (done ? "" : '<span><i class="k-m"></i>identical</span><span><i class="k-s"></i>similar</span><span><i></i>to do</span>') +
-      `<span id="gen">updated ${esc(D.generated)} · <a href="${GH}/commit/${esc(D.sha)}">${esc(D.sha.slice(0, 7))}</a></span>`;
+      `<span id="gen">updated ${esc(D.generated)} at <a href="${GH}/commit/${esc(D.sha)}">${esc(D.sha.slice(0, 7))}</a></span>`;
     const partial = F.filter(f => f.st === "s"), files = new Set(F.filter(f => f.file).map(f => f.file)).size;
     const stats = [
       ["m", N.matched, "functions identical", done ? "all of them" : "of " + num(N.functions)],
@@ -234,8 +234,8 @@
           ctx.fillText(clip(short(f), ww, 6.7), xx, y + (h - gap) / 2 - (two ? 7 : 0));
           if (two) {
             ctx.globalAlpha = .72; ctx.font = "10px " + MONO;
-            const where = (j === 0 || F[j - 1].u !== f.u) && f.u ? "▸ " + f.u.key.split("/").pop() + " · " : "";
-            ctx.fillText(clip(where + f.s + " B" + (f.st === "s" ? " · " + down(f.p) + "%" : ""), ww, 6.1), xx, y + (h - gap) / 2 + 8);
+            const where = (j === 0 || F[j - 1].u !== f.u) && f.u ? "▸ " + f.u.key.split("/").pop() + ", " : "";
+            ctx.fillText(clip(where + f.s + " B" + (f.st === "s" ? ", " + down(f.p) + "%" : ""), ww, 6.1), xx, y + (h - gap) / 2 + 8);
             ctx.globalAlpha = 1;
           }
         });
@@ -280,7 +280,7 @@
         ctx.fillText(clip(short(n.f), w - 9, 6.7), x + 4, y + h / 2 - (h >= 30 ? 6 : 0));
         if (h >= 30) {
           ctx.globalAlpha = .72; ctx.font = "10px " + MONO;
-          ctx.fillText(clip(n.f.s + " B" + (n.f.st === "s" ? " · " + down(n.f.p) + "%" : ""), w - 9, 6.1), x + 4, y + h / 2 + 8);
+          ctx.fillText(clip(n.f.s + " B" + (n.f.st === "s" ? ", " + down(n.f.p) + "%" : ""), w - 9, 6.1), x + 4, y + h / 2 + 8);
           ctx.globalAlpha = 1;
         }
       }
@@ -317,8 +317,8 @@
     const z = t.k < 10 ? t.k.toFixed(1) : Math.round(t.k);
     if (S.view === "addr") {
       const r = Math.max(0, Math.floor(-t.y / (RH * t.k)));
-      $("#hint").textContent = hex(addrOf(r * BPR)) + " at the top · " + (BPR / 1024) + " KiB a row · " + z + "×";
-    } else $("#hint").textContent = "area = bytes · grouped by folder and file · " + z + "×";
+      $("#hint").textContent = hex(addrOf(r * BPR)) + " at the top, " + (BPR / 1024) + " KiB a row, " + z + "×";
+    } else $("#hint").textContent = "area = bytes, by folder and file, " + z + "×";
   }
 
   function at(ev) {
@@ -340,7 +340,7 @@
     const f = ev.pointerType === "touch" ? null : at(ev);
     if (f !== S.hover) { S.hover = f; draw(); }
     if (!f) { tip.style.display = "none"; return; }
-    tip.innerHTML = `<b>${esc(f.name)}</b><span><em>${hex(f.a)}</em> · ${num(f.s)} bytes · <em>${describe(f)}</em></span>` +
+    tip.innerHTML = `<b>${esc(f.name)}</b><span><em>${hex(f.a)}</em>, ${num(f.s)} bytes, <em>${describe(f)}</em></span>` +
       (f.file ? `<span>${esc(f.file.replace(/^src\//, ""))}</span>` : "");
     tip.style.display = "block";
     tip.style.borderLeftColor = f.st === "l" ? pal.dim : fill(f);
@@ -368,7 +368,7 @@
       f.file ? `<a href="${esc(`${GH}/blob/${D.sha}/${f.file}`)}">${esc(f.file)}</a>` : "",
     ].filter(Boolean);
     el.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h4>${esc(f.name)}</h4>` +
-      `<div class="meta">${bits.join(" <span>·</span> ")}</div>` +
+      `<div class="meta">${bits.map(b => `<span>${b}</span>`).join("")}</div>` +
       `<div class="meta"><button class="copy" type="button" data-c="${esc(location.origin + location.pathname)}#${addr}">copy link</button></div>`;
     $(".x", el).onclick = () => pin(null);
     move(el, { opacity: [0, 1], transform: ["translateY(10px)", "none"] }, { duration: 300, easing: "ease-out" });
@@ -542,7 +542,7 @@
       dot.selectAll("circle").data(both ? [at.similar, at.exact] : [at.exact]).attr("cy", y);
       key(at);
     }).on("pointerleave", () => { dot.style("display", "none"); key(hist[hist.length - 1]); });
-    const key = d => { $("#chartkey").innerHTML = `<span><i class="k-m"></i>identical <b>${down(d.exact, 1)}%</b></span>${both ? `<span><i class="k-s"></i>similar <b>${down(d.similar, 1)}%</b></span>` : ""}<span id="chartday">${when(d.t)} · ${num(d.n)} functions identical</span>`; };
+    const key = d => { $("#chartkey").innerHTML = `<span><i class="k-m"></i>identical <b>${down(d.exact, 1)}%</b></span>${both ? `<span><i class="k-s"></i>similar <b>${down(d.similar, 1)}%</b></span>` : ""}<span id="chartday">${when(d.t)}: ${num(d.n)} functions identical</span>`; };
     key(hist[hist.length - 1]);
     return $("#chart .line:not(.soft)");
   }
@@ -562,7 +562,7 @@
       `<div><a href="${GH}/commit/${esc(sha)}">${when(t)}</a><small>${fns}${n > addrs.length ? ", …" : ""}</small></div></div>`;
   }).join("") || '<p class="sub">There is no history in this build.</p>';
   if ($("#near")) $("#near").innerHTML = D.near.map(a => byAddr.get(a)).map(f =>
-    `<div class="next"><span class="tag s">${down(f.p, 1)}%</span><div><b title="${esc(f.name)}"><a href="#${hex(f.a)}">${esc(short(f))}</a></b><small>${num(f.s)} bytes · ${esc(f.file)}</small></div></div>`).join("");
+    `<div class="next"><span class="tag s">${down(f.p, 1)}%</span><div><b title="${esc(f.name)}"><a href="#${hex(f.a)}">${esc(short(f))}</a></b><small>${num(f.s)} bytes in ${esc(f.file)}</small></div></div>`).join("");
 
   // --- reveals, resize ----------------------------------------------------------------------------------
   const grow = el => $$("u[data-w]", el).forEach((u, i) => {
@@ -581,9 +581,11 @@
   };
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); seen(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
   $$(".reveal").forEach(el => io.observe(el));
-  const nav = $(".top nav"); // a strip that scrolls sideways on a phone: keep the current section's link in it
+  const nav = $(".opensaga-header .sections"); // a strip that scrolls sideways on a phone: keep the current section's link in it
   const spy = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) $$("a", nav).forEach(a => {
+    if (!e.isIntersecting) return;
+    if (e.target.id === "top") nav.scrollTo({ left: 0 });
+    $$("a", nav).forEach(a => {
       const on = a.getAttribute("href") === "#" + e.target.id;
       a.classList.toggle("on", on);
       if (on) nav.scrollTo({ left: a.offsetLeft - nav.offsetLeft - 24, behavior: calm ? "auto" : "smooth" });

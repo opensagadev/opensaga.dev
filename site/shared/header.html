@@ -1,24 +1,30 @@
 <header class="opensaga-header">
-  <a class="opensaga-brand" href="__ROOT__" aria-label="opensaga home">
-    <!--__LOGO__-->
-  </a>
+  <a class="opensaga-brand" href="__ROOT__" aria-label="opensaga home"><!--__LOGO__--><b>opensaga</b></a>
   <nav aria-label="Main navigation">
-    <!--__NAVIGATION__-->
+    <details>
+      <summary><!--__CURRENT__--></summary>
+      <div class="menu"><!--__NAVIGATION__--></div>
+    </details>
   </nav>
+  <nav class="sections" aria-label="Sections"><!--__SECTIONS__--></nav>
   <div class="opensaga-socials">
     <a href="https://discord.gg/2HJuMtzA7q" target="_blank" rel="noopener noreferrer" aria-label="Join opensaga on Discord">
       <!--__DISCORD__-->
     </a>
-    <a href="https://github.com/opensagadev" target="_blank" rel="noopener noreferrer" aria-label="opensaga on GitHub">
+    <a href="https://github.com/__GITHUB__" target="_blank" rel="noopener noreferrer" aria-label="__GITHUB__ on GitHub">
       <!--__GITHUB__-->
     </a>
   </div>
 </header>
 <script>
-  // The menus close on a click elsewhere and on Escape
-  for (const type of ["click", "keydown"]) document.addEventListener(type, event => {
-    if (event.key && event.key !== "Escape") return;
-    for (const menu of document.querySelectorAll(".opensaga-header details[open]"))
-      if (event.key || !menu.contains(event.target)) menu.open = false;
-  });
+  {
+    // Clear over the artwork, solid once something scrolls beneath it
+    const header = document.querySelector(".opensaga-header"), menu = header.querySelector("details");
+    const scrolled = () => header.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", scrolled, { passive: true });
+    scrolled();
+    // The menu closes on a click elsewhere and on Escape
+    addEventListener("click", event => { if (!menu.contains(event.target)) menu.open = false; });
+    addEventListener("keydown", event => { if (event.key === "Escape") menu.open = false; });
+  }
 </script>

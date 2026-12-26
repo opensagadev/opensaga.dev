@@ -237,7 +237,7 @@ function render() {
   $('entries').replaceChildren(rows);
   if (focusedPath) [...$('entries').querySelectorAll('[data-file-action]')].find(button => button.dataset.fileAction === focusedPath)?.focus({ preventScroll: true });
   $('no-results').hidden = items.length > 0;
-  $('results').textContent = query ? countLabel(scoped.length, 'result') : `${countLabel(directories.size, 'folder')} · ${countLabel(files.length, 'file')}`;
+  $('results').textContent = query ? countLabel(scoped.length, 'result') : `${countLabel(directories.size, 'folder')}, ${countLabel(files.length, 'file')}`;
   $('page-info').textContent = `${page + 1} / ${pages}`;
   $('previous').disabled = page === 0; $('next').disabled = page + 1 >= pages;
   updateSelection(); controls();
@@ -313,7 +313,7 @@ async function inspect(entry) {
       if (version !== previewVersion) return;
       if (!blob) throw new Error('Could not render texture preview.');
       bytes = blob;
-      textureNote = ` · ${result.format}${result.mipmaps > 1 ? ' · base mip' : ''}${result.faces > 1 ? ' · first face / layer' : ''}`;
+      textureNote = `, ${result.format}${result.mipmaps > 1 ? ', base mip' : ''}${result.faces > 1 ? ', first face / layer' : ''}`;
     }
     if (isText) {
       previewKind = 'text'; previewText = new TextDecoder().decode(bytes);
@@ -339,7 +339,7 @@ async function inspect(entry) {
       };
     } else {
       media.onloadedmetadata = () => {
-        if (version === previewVersion) $('preview-note').textContent = 'Audio preview · Press play to listen';
+        if (version === previewVersion) $('preview-note').textContent = 'Audio preview. Press play to listen';
       };
     }
     media.src = previewURL; media.hidden = false; $('media-preview').hidden = false;
@@ -356,7 +356,7 @@ async function openArchive(file) {
     folderHistory = ['']; historyIndex = 0; expandedFolders.clear(); expandedFolders.add(''); buildFolders();
     $('filter').value = '';
     $('archive-title').textContent = file.name;
-    archiveSummary = `${countLabel(entries.length, 'file')} · ${size(file.size)} · ${result.version === -3 ? 'PC archive' : result.version === -2 ? 'Legacy PC archive' : result.version === -5 ? 'Android archive' : `Format ${result.version}`}`;
+    archiveSummary = `${countLabel(entries.length, 'file')}, ${size(file.size)}, ${result.version === -3 ? 'PC archive' : result.version === -2 ? 'Legacy PC archive' : result.version === -5 ? 'Android archive' : `Format ${result.version}`}`;
     $('archive-panel').hidden = false; $('drop-zone').hidden = true;
     $('detail-empty').hidden = false; $('detail-content').hidden = true;
     render(); status('');

@@ -5,7 +5,6 @@
 @import "./tokens.css";
 @import "./header.css";
 @import "./player.css";
-@font-face { font-family: "Anton"; src: url("assets/decomp/anton.woff2") format("woff2"); font-display: swap; }
 
 :root {
   --bg2: #0a0e1a;
@@ -44,35 +43,17 @@ button, input { font: inherit; color: inherit; }
 .wrap, .site-container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* --- top bar ------------------------------------------------------------- */
-.top {
-  position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 22px;
-  padding: 10px max(24px, calc(50% - 636px)); background: color-mix(in srgb, var(--bg) 76%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-}
-.mark { font: 400 26px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
-.mark:hover { text-decoration: none; color: var(--ink); }
-.top nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
-.top nav a { color: var(--dim); font-weight: 600; font-size: 14px; padding: 6px 10px; border-radius: var(--r2); }
-.top nav a:hover, .top nav a.on { color: var(--ink); background: var(--panel2); text-decoration: none; }
-.gh { color: var(--ink); font-weight: 600; font-size: 14px; white-space: nowrap; }
-
 /* --- hero: open space ------------------------------------------------------ */
-.hero { position: relative; overflow: hidden; isolation: isolate; padding: 64px 0 0; }
+.hero { position: relative; overflow: hidden; isolation: isolate; padding: 128px 0 0; }
 .scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(70% 90% at 88% 100%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), linear-gradient(180deg, #02040a, #070c1b); }
 .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene .lit { fill: var(--accent); opacity: .4; }
 .scene.city::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, #04071af0 25%, transparent 62%); }
 .scene .moon { fill: color-mix(in srgb, var(--accent) 45%, #fff); filter: drop-shadow(0 0 50px color-mix(in srgb, var(--accent) 60%, transparent)); }
-.scene.bricks { background: linear-gradient(180deg, #02040a, #0a1024); }
-.scene.bricks .wall { inset: auto; right: max(-40px, calc(50% - 760px)); bottom: 0; width: min(60%, 860px); height: 100%; }
-.wall rect { fill: var(--c); stroke: #0004; }
-.wall text { font: 600 12px var(--mono); fill: #000a; text-anchor: middle; }
-.wall .missing rect { fill: none; stroke: #fff2; stroke-dasharray: 4 4; }
-.wall .brick { animation: place .7s var(--wait) cubic-bezier(.3, 1.3, .6, 1) backwards; }
-.wall .falling { animation: hover 5s var(--wait) ease-in-out infinite alternate; }
-@keyframes place { from { transform: translateY(-420px); opacity: 0; } }
-@keyframes hover { from { transform: translateY(-14px); } to { transform: translateY(-40px) rotate(1.2deg); } }
+.scene.worlds { background: radial-gradient(60% 80% at 78% 60%, #1a2350, transparent 75%), linear-gradient(180deg, #05070d, #0a0f24); }
+.scene .worlds { inset: auto; right: max(-30px, calc(50% - 760px)); bottom: -10px; width: min(62vw, 900px); height: 100%; }
+.float { animation: float var(--time) ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(6px); } to { transform: translateY(-10px); } }
 .planet {
   position: absolute; right: max(-140px, calc(50% - 780px)); bottom: -190px; width: 520px; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle at 30% 24%, transparent 32%, rgba(2, 4, 10, .72) 66%, #02040a 88%),
@@ -345,7 +326,9 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 }
 
 /* --- the front page --------------------------------------------------------- */
-.lead { max-width: 680px; margin: 26px 0 0; font-size: 18px; color: var(--dim); }
+.lead { max-width: 500px; margin: 26px 0 0; font-size: 18px; color: var(--dim); }
+#opensaga-home h1 { font-size: clamp(54px, 7.2vw, 104px); }
+.hero.tall .hero-in { min-height: 560px; }
 .lead b { color: var(--ink); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .actions .btn { padding: 12px 20px; }
@@ -353,14 +336,16 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 18px; padding: 24px; background: radial-gradient(90% 120% at 100% 0, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), var(--panel); border: 1px solid var(--line); border-radius: var(--r); transition: border-color .2s, transform .2s; }
 .card:has(h3 a):hover { border-color: var(--accent); transform: translateY(-2px); }
-.card h3 { margin: 0; font: 400 clamp(26px, 2.8vw, 36px)/1.05 var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--ink); }
-.card h3 small { display: block; margin-bottom: 6px; font: 600 12px/1.3 var(--mono); letter-spacing: .1em; color: var(--accent); }
+.card h3 { margin: 0; font: 400 clamp(34px, 3.4vw, 46px)/1 var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--accent); }
+.card h3 small { display: block; margin-top: 10px; font: 600 16px/1.3 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.card.soon { background: linear-gradient(100deg, var(--panel) 42%, transparent), radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 45%, var(--panel)) 0 5px, var(--panel) 5.6px) 0 0 / 22px 22px; } /* an empty baseplate */
 .card h3 a { color: inherit; text-decoration: none; }
 .card h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
-.card > svg:not(.strip) { width: 34px; height: 34px; fill: var(--accent); }
+.card > svg:not(.map) { width: 34px; height: 34px; fill: var(--accent); }
 .card svg.outline { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
 .card p { grid-column: 1 / -1; margin: -8px 0 0; color: var(--dim); }
-.strip { grid-column: 1 / -1; width: 100%; fill: var(--accent); }
+.map { grid-column: 1 / -1; width: 100%; border-radius: 4px; }
+.map rect { fill: color-mix(in srgb, var(--accent) var(--tone), #0b1020); }
 .card .big { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: 14px; color: var(--dim); }
 .card .big b { font: 400 38px/1 var(--display); letter-spacing: var(--track); color: var(--accent); font-variant-numeric: tabular-nums; }
 .card .count { margin-left: auto; white-space: nowrap; }
@@ -378,13 +363,7 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 }
 @media (max-width: 640px) {
   .wrap, .site-container { padding: 0 14px; }
-  /* no blur: a phone would redo it on every frame of whatever moves underneath */
-  .top { gap: 10px; padding: 8px 12px; background: color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .top nav { min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 22px), transparent); }
-  .top nav::-webkit-scrollbar { display: none; }
-  .top nav a { white-space: nowrap; padding: 8px 9px; }
-  .top nav a:last-child { margin-right: 18px; }
-  .hero { padding-top: 44px; }
+  .hero { padding-top: 124px; }
   .scene > svg { opacity: .5; }
   .planet { width: 340px; right: -130px; bottom: -150px; opacity: .3; }
   .key #gen, #chartday { margin-left: 0; }
@@ -405,7 +384,9 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 }
 
 @media (max-width: 1000px) {
-  .scene.bricks .wall { width: 100%; right: -30%; opacity: .28; }
+  /* the worlds stand below the text */
+  #opensaga-home .hero-in { padding-bottom: min(84vw, 620px); }
+  .scene .worlds { right: 0; width: 100%; height: auto; aspect-ratio: 800 / 590; top: auto; opacity: 1; }
 }
 @media (max-width: 760px) {
   .cards { grid-template-columns: minmax(0, 1fr); }

@@ -65,7 +65,7 @@ class PagesTest(unittest.TestCase):
                 self.assertIn(f"<b>{expected}%</b><span>similar</span>", home)
                 self.assertEqual(home.count("<b>100.00%</b><span>identical</span>"), 2)
         cards = home[home.index('id="decomp"'):]
-        order = [cards.index(text) for text in ('href="./saga-pc/"', 'href="./lb1/"', "Indiana Jones</h3>", 'href="./saga/"',
+        order = [cards.index(text) for text in ('href="./saga-pc/"', 'href="./lb1/"', "Indiana Jones</small>", 'href="./saga/"',
                                                 'href="./saga64/"', 'href="./nudat/"', 'href="./nusave/"')]
         self.assertEqual(order, sorted(order))
 
@@ -117,7 +117,7 @@ class PagesTest(unittest.TestCase):
                                      for tag, attrs in elements), 1)
                 stylesheets = [attrs["href"] for tag, attrs in elements
                                if tag == "link" and attrs.get("rel") == "stylesheet"]
-                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html") else "site.css"
+                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "saga64/index.html") else "site.css"
                 self.assertEqual(stylesheets, [("./" if name == "index.html" else "../") + styles])
                 icons = [attrs["href"] for tag, attrs in elements
                          if tag == "link" and attrs.get("rel") == "icon"]

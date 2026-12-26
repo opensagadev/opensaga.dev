@@ -4,10 +4,14 @@
 from __future__ import annotations
 
 import json
-import random
 import shutil
 from html import escape
 from pathlib import Path
+
+try:
+    from scenes import render_scene
+except ImportError:  # the tests import this as scripts.pages
+    from scripts.scenes import render_scene
 
 SITE_DIRECTORY = Path(__file__).resolve().parents[1] / "site"
 SHARED_DIRECTORY = SITE_DIRECTORY / "shared"
@@ -30,87 +34,6 @@ def percent(value):
     return f"{value if value >= 100 else min(value, 99.99):.2f}"
 
 
-def _space(rng):
-    """Stars, a planet and a few studs."""
-    stars = "".join(
-        f'<circle cx="{rng.random() * 1600:.0f}" cy="{rng.random() * 800:.0f}"'
-        f' r="{rng.choice((.6, .8, 1, 1.6))}" fill-opacity="{rng.uniform(.25, .95):.2f}"/>'
-        for _ in range(240)
-    )
-    studs = "".join(
-        f'<i class="stud" style="left:{left}%;top:{top}%;--size:{size}px;--c:{color};--time:{time}s"></i>'
-        for left, top, size, color, time in (
-            (62, 16, 30, "#c9d0da", 9), (76, 34, 46, "#f0b929", 12),
-            (91, 12, 26, "#4c8dff", 10), (55, 62, 20, "#f0b929", 8), (95, 52, 34, "#c9d0da", 14),
-        )
-    )
-    return f'<svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice"><g fill="#fff">{stars}</g></svg><div class="planet"></div>{studs}'
-
-
-def _city(rng):
-    """Rooftops at night in two rows, a third of the windows lit."""
-    def row(color, low, high, windows):
-        towers, lit = [], []
-        x = -20
-        while x < 1620:
-            width, height = rng.randint(54, 120), rng.randint(low, high)
-            top = 800 - height
-            roof = rng.choice((f"M{x} {top}h{width}v{height}h-{width}z",
-                               f"M{x} {top}l{width // 2} -{width // 2}l{width - width // 2} {width // 2}v{height}h-{width}z",
-                               f"M{x} {top}h{width // 3}v-26h{width // 3}v26h{width - 2 * (width // 3)}v{height}h-{width}z"))
-            towers.append(roof)
-            if windows:
-                lit += [f"M{wx} {wy}h5v8h-5z" for wx in range(x + 10, x + width - 12, 13)
-                        for wy in range(top + 14, 790, 18) if rng.random() < .3]
-            x += width + rng.choice((0, 0, 14))
-        return f'<path fill="{color}" d="{"".join(towers)}"/>' + (f'<path class="lit" d="{"".join(lit)}"/>' if lit else "")
-
-    stars = "".join(f'<circle cx="{rng.random() * 1600:.0f}" cy="{rng.random() ** 1.4 * 520:.0f}" r=".9" fill-opacity="{rng.uniform(.2, .8):.2f}"/>'
-                    for _ in range(120))
-    return ('<svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMax slice">'
-            f'<g fill="#fff">{stars}</g><circle class="moon" cx="1330" cy="300" r="74"/>'
-            f'{row("#131b40", 250, 430, False)}{row("#080d22", 110, 270, True)}</svg>')
-
-
-def _bricks(rng):
-    """The front page: a wall being built, one brick for each thing already decompiled."""
-    colors = [project["accent"] for group in load_groups() for project in group["projects"]] + ["#c9d0da"]
-    code = ("55", "8b ec", "83 ec 10", "8b 44 24 04", "c3", "d9 45 08", "33 c0", "e8", "0f b6", "5d", "f3 0f 10", "85 c0", "74 0c", "50")
-    unit, height = 34, 52
-    parts, previous = [], None
-    for level in range(9):
-        x = rng.randint(0, 2) + level * 2 + rng.randint(0, 1)
-        while x < 26:
-            studs = rng.choice((2, 2, 3, 4))
-            color = rng.choice([c for c in colors if c != previous])
-            previous = color
-            falling = level == 8
-            missing = not falling and rng.random() < .1
-            left, top, width = x * unit, 520 - (level + 1) * height, studs * unit
-            x += studs
-            if left + width > 26 * unit:
-                continue
-            shape = "".join(f'<rect x="{left + n * unit + 7}" y="{top - 8}" width="{unit - 14}" height="9" rx="2"/>' for n in range(studs))
-            shape += f'<rect x="{left + 1}" y="{top}" width="{width - 2}" height="{height - 2}" rx="3"/>'
-            if missing:
-                parts.append(f'<g class="missing">{shape}</g>')
-                continue
-            text = rng.choice([c for c in code if len(c) * 9 < width - 14])
-            parts.append(
-                f'<g class="brick{" falling" if falling else ""}" style="--c:{color};--wait:{level * .16 + rng.random() * .5:.2f}s">{shape}'
-                f'<text x="{left + width / 2:.0f}" y="{top + height / 2 + 4:.0f}">{text}</text></g>'
-            )
-    return f'<svg class="wall" viewBox="0 -60 884 580" preserveAspectRatio="xMaxYMax meet">{"".join(parts)}</svg>'
-
-
-SCENES = {"space": _space, "city": _city, "bricks": _bricks}
-
-
-def render_scene(name):
-    """A page's artwork, drawn by us and the same in every build."""
-    return f'<div class="scene {name}" aria-hidden="true">{SCENES[name](random.Random(1977))}</div>'
-
-
 def icon(name):
     """An icon from shared/assets; the platforms' ones carry their name as title."""
     return (SHARED_DIRECTORY / "assets" / f"{name}.svg").read_text(encoding="utf-8").strip()
@@ -125,72 +48,94 @@ def _exists(project):
     return "headline" in project or "page" in project
 
 
-def render_header(root, current_page):
+def render_header(root, current_page, sections=()):
+    """`sections` are the anchors and labels of a long page."""
     header = (SHARED_DIRECTORY / "header.html").read_text(encoding="utf-8")
     for name in ("logo", "discord", "github"):
         header = header.replace(f"<!--__{name.upper()}__-->", icon(name))
-    groups = []
+    menu, github = [], "opensagadev"
     for group in load_groups():
-        links = []
+        entries = []
         for project in group["projects"]:
-            text = f'<b>{project["id"]}</b><small>{escape(project["game"])}</small>'
-            text += _picture(project)
+            text = f'<b>{project["id"]}</b><small>{escape(project["game"])}</small>{_picture(project)}'
             style = f'style="--c: {project["accent"]}"'
+            if project["id"] == current_page:
+                github = project["repo"]
             if _exists(project):
                 current = ' aria-current="page"' if project["id"] == current_page else ""
-                links.append(f'<a href="{root}{project["id"]}/" {style}{current}>{text}</a>')
+                entries.append(f'<a href="{root}{project["id"]}/" {style}{current}>{text}</a>')
             else:
-                links.append(f'<span {style}>{text}</span>')
-        here = ' class="here"' if any(project["id"] == current_page for project in group["projects"]) else ""
-        groups.append(f'<details name="projects"{here}><summary>{group["name"]}</summary><div class="menu">{"".join(links)}</div></details>')
-    return header.replace("<!--__NAVIGATION__-->", "\n".join(groups))
+                entries.append(f'<span {style}>{text}</span>')
+        menu.append(f'<div><h2>{group["name"]}</h2>{"".join(entries)}</div>')
+    links = "".join(f'<a href="#{anchor}">{label}</a>' for anchor, label in sections)
+    header = header.replace("<!--__NAVIGATION__-->", "".join(menu)).replace("<!--__SECTIONS__-->", links)
+    return header.replace("<!--__CURRENT__-->", "Projects" if current_page == "home" else current_page).replace("__GITHUB__", github)
 
 
-def render_page(html, root, current_page, styles="site"):
-    html = html.replace("<!--__HEADER__-->", render_header(root, current_page))
+def render_page(html, root, current_page, styles="site", sections=()):
+    html = html.replace("<!--__HEADER__-->", render_header(root, current_page, sections))
     for name in ("head", "footer"):
         html = html.replace(f"<!--__{name.upper()}__-->", (SHARED_DIRECTORY / f"{name}.html").read_text(encoding="utf-8"))
     return html.replace("__ROOT__", root).replace("__STYLES__", styles)
 
 
-def render_strip(payload, columns=64, rows=8):
-    """A small map of a game's code in address order, brighter where it is closer to the original."""
-    if not payload:
-        payload = {"functions": [[0, 1, "n"]]}
-    game = [(row[1], 100 if row[2] == "m" else row[5] if len(row) > 5 else 0) for row in payload["functions"] if row[2] != "l"]
-    step = sum(size for size, _ in game) / (columns * rows)
-    cells, filled, score = [], 0, 0
-    for size, similar in game:
-        while size > 0:
-            part = min(size, step - filled)
-            filled, score, size = filled + part, score + part * similar, size - part
-            if step - filled < 1e-6:
-                cells.append(score / step)
-                filled = score = 0
-    squares = "".join(
-        f'<rect x="{n % columns * 10}" y="{n // columns * 10}" width="8.6" height="8.6" rx="1.4" fill-opacity="{max(.08, (cell / 100) ** 3):.2f}"/>'
-        for n, cell in enumerate(cells[:columns * rows])
-    )
-    return f'<svg class="strip" viewBox="0 0 {columns * 10} {rows * 10}" aria-hidden="true">{squares}</svg>'
+def _split(blocks, x, y, width, height):
+    """Divide a rectangle among (size, value) blocks, largest first, keeping the pieces close to square."""
+    if len(blocks) == 1:
+        yield blocks[0][1], x, y, width, height
+        return
+    total, first, cut = sum(size for size, _ in blocks), 0, 0
+    while cut < len(blocks) - 1 and (not cut or first + blocks[cut][0] / 2 < total / 2):
+        first += blocks[cut][0]
+        cut += 1
+    share = first / total
+    if width >= height:
+        yield from _split(blocks[:cut], x, y, width * share, height)
+        yield from _split(blocks[cut:], x + width * share, y, width * (1 - share), height)
+    else:
+        yield from _split(blocks[:cut], x, y, width, height * share)
+        yield from _split(blocks[cut:], x, y + height * share, width, height * (1 - share))
+
+
+def render_map(payload, width=640, height=130):
+    """A block for every source file, by size: a shade for each folder, fading where the code differs."""
+    folders = {}
+    for _, size, state, _, *rest in payload["functions"]:
+        if state == "l":
+            continue
+        unit = payload["units"][rest[0]].removeprefix("src/") if rest and rest[0] is not None else "other/none"
+        file = folders.setdefault(unit.split("/")[0] if "/" in unit else "src", {}).setdefault(unit, [0, 0])
+        file[0] += size
+        file[1] += size * (1 if state == "m" else rest[1] / 100 if len(rest) > 1 else 0)
+    ranked = sorted(((sum(size for size, _ in files.values()), name) for name, files in folders.items()), reverse=True)
+    blocks = []
+    for name, *place in _split(ranked, 0, 0, width, height):
+        shade = 100 - 17 * ([folder for _, folder in ranked].index(name) % 5)
+        files = sorted(((size, (unit, similar / size)) for unit, (size, similar) in folders[name].items()), reverse=True)
+        for (unit, similar), x, y, wide, high in _split(files, *place):
+            tone = shade - sum(unit.encode()) % 4 * 6  # neighbours stay apart
+            blocks.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(wide - 1.4, .4):.1f}" height="{max(high - 1.4, .4):.1f}" rx="1"'
+                          f' style="--tone:{tone}%" fill-opacity="{max(.06, similar ** 4):.2f}"/>')
+    return f'<svg class="map" viewBox="0 0 {width} {height}" aria-hidden="true">{"".join(blocks)}</svg>'
 
 
 def render_card(project, payload):
     """One project on the front page; without a page of its own it is only announced."""
     text = {key: escape(value) for key, value in project.items() if isinstance(value, str)}
-    name = text["game"]
+    name = text["id"]
     if _exists(project):
-        name = f'<a href="./{text["id"]}/">{name}</a>'
-    head = f'<h3><small>{" · ".join(filter(None, (text["id"], text.get("series"))))}</small>{name}</h3>{_picture(project)}'
+        name = f'<a href="./{name}/">{name}</a>'
+    game = f'{text["series"]}{" " if text["series"].endswith("®") else ": "}{text["game"]}' if "series" in text else text["game"]
+    head = f'<h3>{name}<small>{game}</small></h3>{_picture(project)}'
     if payload:
         totals = payload["totals"]
         value = percent(totals[project["headline"]])
         label = "similar" if project["headline"] == "similar" else "identical"
-        body = (f'{render_strip(payload)}<div class="big"><b>{value}%</b><span>{label}</span>'
-                f'<span class="count">{totals["matched"]:,} / {totals["functions"]:,} functions</span></div>')
+        body = (f'{render_map(payload)}<div class="big"><b>{value}%</b><span>{label}</span>'
+                f'<span class="count">{totals["matched"]:,} of {totals["functions"]:,} functions</span></div>')
     else:
-        body = f'<p>{text["about"]}</p>' + ("" if _exists(project) else render_strip(None))
-    kind = "card" if payload else "card small"
-    return f'<article class="{kind}" style="--accent: {text["accent"]}">{head}{body}</article>'
+        body = f'<p>{text["about"]}</p>'
+    return f'<article class="card{"" if _exists(project) else " soon"}" style="--accent: {text["accent"]}">{head}{body}</article>'
 
 
 def render_home(data):
@@ -200,8 +145,9 @@ def render_home(data):
         sections.append(f'<section class="block wrap" id="{group["id"]}"><h2>{group["title"]}</h2>'
                         f'<p class="sub">{escape(group["about"])}</p><div class="cards {group["id"]}">{cards}</div></section>')
     home = (SITE_DIRECTORY / "home.html").read_text(encoding="utf-8")
-    home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_scene("bricks"))
-    return render_page(home, "./", "home", "decomp")
+    home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_scene("worlds"))
+    sections = [(group["id"], group["name"]) for group in load_groups()] + [("faq", "FAQ")]
+    return render_page(home, "./", "home", "decomp", sections)
 
 
 def render_decomp(project, totals):
@@ -209,10 +155,12 @@ def render_decomp(project, totals):
     for name in ("play", "start", "faq", "credits"):
         fragment = DECOMP_DIRECTORY / project["id"] / f"{name}.html"
         page = page.replace(f"<!--__{name.upper()}__-->", fragment.read_text(encoding="utf-8") if fragment.exists() else "")
+    sections = [("map", "Map"), ("progress", "Progress"), ("how", "How it works"), ("start", "Start here"), ("faq", "FAQ"), ("credits", "Credits")]
+    button = ""
     if 'id="play"' in page:
-        page = page.replace("<!--__PLAY_LINK__-->", '<a href="#play">Play</a>')
-        page = page.replace("<!--__PLAY_BUTTON__-->", '<div class="actions"><a class="btn" href="#play">Play in the browser</a></div>')
-    page = page.replace("<!--__PLAY_LINK__-->", "").replace("<!--__PLAY_BUTTON__-->", "")
+        sections.insert(0, ("play", "Play"))
+        button = '<div class="actions"><a class="btn" href="#play">Play in the browser</a></div>'
+    page = page.replace("<!--__PLAY_BUTTON__-->", button)
     page = page.replace("<!--__SCENE__-->", render_scene(project["scene"])).replace("<!--__PLATFORM__-->", icon(project["platform"]))
     for name, value in (
         ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project["series"]),
@@ -220,7 +168,7 @@ def render_decomp(project, totals):
         ("HEADLINE", percent(totals[project["headline"]])),
     ):
         page = page.replace(f"__{name}__", escape(value))
-    return render_page(page, "../", project["id"], "decomp")
+    return render_page(page, "../", project["id"], "decomp", sections)
 
 
 def generate_site(output, data):
@@ -246,7 +194,11 @@ def generate_site(output, data):
         directory.mkdir(exist_ok=True)
         page = layout.replace("__TITLE__", project["page"])
         page = page.replace("<!--__CONTENT__-->", (source / "index.html").read_text(encoding="utf-8"))
-        (directory / "index.html").write_text(render_page(page, "../", project["id"]), encoding="utf-8")
+        styles = "site"
+        if "scene" in project:
+            styles = "decomp"
+            page = page.replace("<!--__SCENE__-->", render_scene(project["scene"])).replace("<body", f'<body style="--accent: {project["accent"]}"', 1)
+        (directory / "index.html").write_text(render_page(page, "../", project["id"], styles), encoding="utf-8")
         for asset in source.iterdir():
             if asset.name != "index.html":
                 shutil.copyfile(asset, directory / asset.name)

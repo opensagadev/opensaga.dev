@@ -49,7 +49,7 @@ function download(data, name) {
 function updateSnapshot(next) {
   snapshot = next;
   $('save-title').textContent = filename;
-  $('save-info').textContent = `${snapshot.kind} · ${snapshot.size.toLocaleString()} bytes · Checksum ${snapshot.checksum_valid ? 'valid' : 'invalid'}${snapshot.modified ? ' · Modified' : ''}`;
+  $('save-info').textContent = `${snapshot.kind}, ${snapshot.size.toLocaleString()} bytes, checksum ${snapshot.checksum_valid ? 'valid' : 'invalid'}${snapshot.modified ? ', modified' : ''}`;
   $('save-info').title = $('save-info').textContent;
   $('save-info').dataset.error = String(!snapshot.checksum_valid);
   $('save-start').hidden = true; $('save-workspace').hidden = false;
@@ -91,7 +91,7 @@ function summaryRows() {
   }
   if (!rows.length) { const empty = document.createElement('p'); empty.className = 'empty-state'; empty.textContent = 'No matching values.'; fragment.append(empty); }
   $('summary-view').replaceChildren(fragment);
-  $('save-results').textContent = `${rows.length.toLocaleString()} values${edits.size ? ' · Changes not yet applied' : ''}`;
+  $('save-results').textContent = `${rows.length.toLocaleString()} values${edits.size ? ', changes not yet applied' : ''}`;
 }
 function storedValue(field, value) {
   return field.editor.input === 'text' ? `text:${value}` : field.editor.input === 'hex' ? `hex:${value.replace(/\s/g, '')}` : value;
