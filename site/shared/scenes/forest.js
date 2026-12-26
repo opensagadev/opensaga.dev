@@ -72,8 +72,9 @@ function build({ row, put, fly, stars, play, add, px }) {
     + giant(-6, 330, 30, 41) + giant(1622, 270, 34, 44)
     + `<path d="M-10 724C120 706 260 730 420 726C640 720 760 742 930 730C1010 724 1060 719 1112 714M1312 703C1450 708 1540 724 1610 716" fill="none" stroke="#a8e6bd" stroke-opacity=".3" stroke-width="1.4"/>`, NEAR, 250);
   for (const [n, [x, y, size, flip]] of [[1060, 726, .98, 1], [1222, 684, .9, -1], [1262, 681, .78, -1]].entries()) {
-    const el = put(critter(), size, NEAR, true), at = up => `translate(${px(x)}, ${px(y - up)}) scaleX(${flip})`;
-    play(el, [{ offset: 0, transform: at(0) }, { offset: .8, transform: at(0) }, { offset: .84, transform: at(9) }, { offset: .88, transform: at(0) }, { offset: .92, transform: at(6) }, { offset: .95, transform: at(0) }, { offset: 1, transform: at(0) }], 6 + n * 1.7);
+    const el = put(critter(), size, NEAR, true), at = lean => `translate(${px(x)}, ${px(y)}) scaleX(${flip}) rotate(${lean}deg)`;
+    el.style.transformOrigin = "50% 100%"; // the feet stay where they are
+    play(el, [[0, 0], [.3, 0], [.4, -5], [.6, -5], [.7, 4], [.86, 4], [.94, 0], [1, 0]].map(([offset, lean]) => ({ offset, transform: at(lean), easing: "ease-in-out" })), 6 + n * 1.7);
   }
   const random = dice(6);
   for (const n of range(14)) {
