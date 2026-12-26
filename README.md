@@ -121,7 +121,7 @@ announced without a link. To give a decompilation a page here:
    the functions and the totals; the map, history and lists follow from them.
 3. Add `repo`, `icons` (from `site/shared/assets`), `accent` (the page's color) and `headline` (`similar`
    or `exact`, the big number) to its entry, and a `scene` from `scripts/scenes.py`.
-4. Write `site/decomp/<id>/start.html` and `faq.html`. `play.html`, `credits.html` and scripts are optional.
+4. Write `site/decomp/<id>/faq.html`. `play.html`, `credits.html` and scripts are optional.
 
 LB1's numbers need its own tools, so the build downloads what lb1.dev publishes instead
 and fails if that site cannot be reached.

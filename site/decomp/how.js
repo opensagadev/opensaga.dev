@@ -109,7 +109,7 @@
       ? `<p class="state">✗ ${inT.size} of ${lines} lines match</p><p>${esc(L.hint)}</p>`
       : `<p class="state">✓ Matched</p><p>${esc(L.lesson)}</p>` + (solved.size < LEVELS.length
         ? '<button type="button" class="btn" id="next-level">Next puzzle →</button>'
-        : '<p><b>All three solved.</b> That is the whole job, one function at a time.</p><p class="onward"><a class="btn" href="#start">Match a real one</a> <a class="btn ghost" href="#map">See the map</a></p>');
+        : '<p><b>All three solved.</b> That is the whole job, one function at a time.</p><p class="onward"><a class="btn" href="#map">See the real ones</a></p>');
   }
 
   // the source, with a select where each word can be changed

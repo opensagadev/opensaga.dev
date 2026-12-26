@@ -160,10 +160,10 @@ def render_home(data):
 
 def render_decomp(project, totals):
     page = (DECOMP_DIRECTORY / "index.html").read_text(encoding="utf-8")
-    for name in ("play", "start", "faq", "credits"):
+    for name in ("play", "faq", "credits"):
         fragment = DECOMP_DIRECTORY / project["id"] / f"{name}.html"
         page = page.replace(f"<!--__{name.upper()}__-->", fragment.read_text(encoding="utf-8") if fragment.exists() else "")
-    sections = [("map", "Map"), ("progress", "Progress"), ("how", "How it works"), ("start", "Start here"), ("faq", "FAQ"), ("credits", "Credits")]
+    sections = [("map", "Map"), ("progress", "Progress"), ("how", "How it works"), ("faq", "FAQ"), ("credits", "Credits")]
     button = ""
     if 'id="play"' in page:
         sections.insert(0, ("play", "Play"))

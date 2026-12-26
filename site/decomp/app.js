@@ -559,8 +559,6 @@
     return `<div class="rec"><b>${num(n)} function${n === 1 ? "" : "s"}<small>${kb(b)}</small></b>` +
       `<div><a href="${GH}/commit/${esc(sha)}">${when(t)}</a><small>${fns}${n > addrs.length ? ", …" : ""}</small></div></div>`;
   }).join("") || '<p class="sub">There is no history in this build.</p>';
-  if ($("#near")) $("#near").innerHTML = D.near.map(a => byAddr.get(a)).map(f =>
-    `<div class="next"><span class="tag s">${down(f.p, 1)}%</span><div><b title="${esc(f.name)}"><a href="#${hex(f.a)}">${esc(short(f))}</a></b><small>${num(f.s)} bytes in ${esc(f.file)}</small></div></div>`).join("");
 
   // --- reveals, resize ----------------------------------------------------------------------------------
   const grow = el => $$("u[data-w]", el).forEach((u, i) => {

@@ -163,7 +163,7 @@ def from_lb1(decomp):
     return _payload(decomp, report["sha"], rows, {
         "similar": exact, "exact": exact, "matched": counts["matched"], "functions": sum(counts.values()),
         "bytes": report["bytes"]["matched"], "total": report["total"],
-    }, report["text"], sorted(days.values()), [[r[0], r[1], r[5], r[6], r[7]] for r in report["recent"][:8]], [])
+    }, report["text"], sorted(days.values()), [[r[0], r[1], r[5], r[6], r[7]] for r in report["recent"][:8]])
 
 
 def _regions(rows, gap=65536):
@@ -177,7 +177,7 @@ def _regions(rows, gap=65536):
     return regions
 
 
-def _payload(decomp, sha, rows, totals, text, points, recent, near):
+def _payload(decomp, sha, rows, totals, text, points, recent):
     units = sorted({row[4] for row in rows if row[4]})
     index = {unit: number for number, unit in enumerate(units)}
     functions = []
@@ -199,7 +199,6 @@ def _payload(decomp, sha, rows, totals, text, points, recent, near):
         "functions": functions,
         "history": points,
         "recent": recent,
-        "near": near,
     }
 
 
@@ -219,8 +218,6 @@ def build_data(decomp, source: Path | None):
             new.sort(key=lambda address: -sizes[address])
             recent.append([after[0], after[1], len(new), sum(sizes[a] for a in new), new[:4]])
 
-    # Written, nearly identical and big enough to be worth a look
-    near = sorted((row for row in rows if row[2] == "s" and row[4] and row[1] >= 64), key=lambda row: -row[5])
 
     history_rows = [[p[0], round(p[2], 3), round(p[3], 3), p[4]] for p in points]
-    return _payload(decomp, sha, rows, totals, _regions(rows), history_rows, recent[:-9:-1], [row[0] for row in near[:8]])
+    return _payload(decomp, sha, rows, totals, _regions(rows), history_rows, recent[:-9:-1])
