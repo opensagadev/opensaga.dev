@@ -216,13 +216,13 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .btn.ghost:hover { border-color: var(--accent); box-shadow: none; }
 
 /* --- thanks ---------------------------------------------------------------- */
-.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.people a { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); }
+.people { display: flex; flex-wrap: wrap; gap: 12px; }
+.people > * { display: flex; min-height: 60px; align-items: center; gap: 12px; min-width: 0; max-width: 100%; padding: 7px 20px 7px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; color: var(--ink); }
 .people a:hover { border-color: var(--accent); text-decoration: none; }
-.people a:not(:has(img)) { display: block; }
-.people img { grid-row: 1 / 3; border-radius: 50%; background: var(--panel2); }
-.people b { align-self: end; overflow: hidden; text-overflow: ellipsis; }
-.people small { align-self: start; color: var(--dim); font-size: 13px; }
+.people > div { padding-left: 20px; }
+.people img { border-radius: 50%; background: var(--panel2); }
+.people b, .people small { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+.people small { color: var(--dim); font-size: 13px; }
 
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.16, 1, .3, 1); }
 .reveal.in { opacity: 1; transform: none; }

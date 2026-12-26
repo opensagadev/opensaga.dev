@@ -1,0 +1,48 @@
+{
+  "saga-pc": {
+    "Claude": 1821030,
+    "Codex": 404590,
+    "Fabus1184": 18229,
+    "GLM": 2404,
+    "wasdhjklxyz": 72,
+    "harrisonfishco": 0
+  },
+  "lb1": {
+    "Claude": 887719,
+    "wasdhjklxyz": 26410,
+    "Qwen": 2345,
+    "ichxorya": 2101,
+    "jay23606": 78,
+    "Codex": 16,
+    "harrisonfishco": 0,
+    "Dayvoknix": 0
+  },
+  "saga": {
+    "Claude": 646261,
+    "Fabus1184": 497827,
+    "Codex": 191544,
+    "codeshaunted": 152064,
+    "leftmostcat": 39242,
+    "Copilot": 2220,
+    "Mistral Vibe": 1521,
+    "enteryournamehere": 1068,
+    "pasdalover": 660,
+    "XxMeMeBigBoyxX": 566,
+    "meanwhile-labs": 430,
+    "add99o": 0
+  },
+  "saga64": {
+    "Fabus1184": 235
+  },
+  "nudat": {
+    "Fabus1184": 4122,
+    "codeshaunted": 2575,
+    "Codex": 2012,
+    "Claude": 263
+  },
+  "nusave": {
+    "Fabus1184": 6965,
+    "Codex": 2373,
+    "Claude": 166
+  }
+}

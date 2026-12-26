@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from collections import Counter
 from html import escape
 from pathlib import Path
 
@@ -106,6 +107,22 @@ def render_card(project, payload):
     return f'<article class="card{"" if _exists(project) else " soon"}" style="--accent: {text["accent"]}">{head}{body}</article>'
 
 
+def render_people(projects):
+    """Who changed how many lines, as scripts/people.py counted them; whoever has none of their own is named without."""
+    counted = json.loads((SITE_DIRECTORY / "people.json").read_text(encoding="utf-8"))
+    lines = Counter()
+    for project in projects:
+        lines.update(counted.get(project["id"], {}))
+    accounts = {"GLM": "zai-org", "Mistral Vibe": "mistralai", "Qwen": "QwenLM", "Copilot": None, "pasdalover": None}  # None: no page on GitHub
+    people = []
+    for name, count in sorted(lines.items(), key=lambda entry: (-entry[1], entry[0].lower())):
+        account = accounts.get(name, name)
+        text = f'<span><b>{escape(name)}</b>{f"<small>{count:,} lines</small>" if count else ""}</span>'
+        people.append(f'<a href="https://github.com/{escape(account)}"><img src="https://github.com/{escape(account)}.png?size=88" width="44" height="44" alt="" loading="lazy">{text}</a>'
+                      if account else f"<div>{text}</div>")
+    return '<div class="people">' + "\n".join(people) + "</div>"
+
+
 def render_home(data):
     sections = []
     for group in load_groups():
@@ -114,7 +131,7 @@ def render_home(data):
                         f'<p class="sub">{escape(group["about"])}</p><div class="cards {group["id"]}">{cards}</div></section>')
     home = (SITE_DIRECTORY / "home.html").read_text(encoding="utf-8")
     home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_front("./"))
-    home = home.replace("__REPOS__", " ".join(project["repo"] for group in load_groups() for project in group["projects"] if "repo" in project))
+    home = home.replace("<!--__PEOPLE__-->", render_people([project for group in load_groups() for project in group["projects"]]))
     sections = [(group["id"], group["name"]) for group in load_groups()] + [("faq", "Questions")]
     return render_page(home, "./", "home", "decomp", sections)
 
@@ -137,7 +154,7 @@ def render_decomp(project, totals):
         sections.insert(0, ("play", "Play"))
         button = '<div class="actions"><a class="btn" href="#play">Play in the browser</a></div>'
     page = page.replace("<!--__PLAY_BUTTON__-->", button)
-    page = page.replace("<!--__SCENE__-->", render_scene(project["scene"], "../")).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project))
+    page = page.replace("<!--__SCENE__-->", render_scene(project["scene"], "../")).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project)).replace("<!--__PEOPLE__-->", render_people([project]))
     for name, value in (
         ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project["series"]), ("LABEL", "similar" if project["headline"] == "similar" else "identical"),
         ("PLATFORM", project["icons"][0].title()), ("REPO", project["repo"]), ("ACCENT", project["accent"]),

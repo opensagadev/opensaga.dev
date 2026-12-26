@@ -9,7 +9,6 @@
   <meta property="og:description" content="An open source effort to preserve and modernize Traveller's Tales LEGO&reg; games by decompiling them, function by function.">
   <title>opensaga | LEGO&reg; game decompilations</title>
   <!--__HEAD__-->
-  <script defer src="./assets/decomp/people.js"></script>
   <script>
     // Old links to the player carry the address of the game's data
     if (new URLSearchParams(location.search).has("obb")) location.replace(`./play/${location.search}`);
@@ -90,8 +89,8 @@
 
       <section class="block wrap" id="credits">
         <h2>Thank <i>you</i></h2>
-        <p class="sub">Everyone who has worked on any of this.</p>
-        <div class="people" data-repos="__REPOS__"></div>
+        <p class="sub">Everyone who has worked on any of this, by lines changed. Work that an AI helped with counts for the AI.</p>
+        <!--__PEOPLE__-->
       </section>
     </main>
 

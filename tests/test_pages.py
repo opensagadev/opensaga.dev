@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from urllib.parse import urlsplit
 
-from scripts.pages import generate_site
+from scripts.pages import SITE_DIRECTORY, generate_site
 
 
 class PageElements(HTMLParser):
@@ -100,8 +100,11 @@ class PagesTest(unittest.TestCase):
 
     def test_everyone_who_contributed_is_thanked(self):
         pages = self.generate()
-        self.assertIn('data-repos="opensagadev/saga-pc wasdhjklxyz/lb1 opensagadev/saga ', pages["index.html"])
-        self.assertIn('data-repos="wasdhjklxyz/lb1"', pages["lb1/index.html"])
+        counted = json.loads((SITE_DIRECTORY / "people.json").read_text(encoding="utf-8"))
+        for project in ("saga-pc", "lb1", "saga"):
+            for name in counted[project]:
+                self.assertIn(f"<b>{name}</b>", pages["index.html"])
+                self.assertIn(f"<b>{name}</b>", pages[f"{project}/index.html"])
 
     def test_only_sagas_page_has_the_player(self):
         pages = self.generate()
