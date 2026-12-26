@@ -67,34 +67,31 @@ button, input { font: inherit; color: inherit; }
 .scene::after { content: ""; position: absolute; inset: auto 0 0; height: 110px; background: linear-gradient(180deg, transparent, var(--bg)); }
 
 .hero-in { position: relative; padding-bottom: 90px; }
-.kicker { margin: 0 0 18px; font: 600 12px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
-h1 { margin: 0; font: 400 clamp(48px, 8vw, 118px)/.9 var(--display); letter-spacing: var(--track); text-transform: uppercase; }
+h1 { display: flex; align-items: center; gap: .22em; margin: 0; font: 400 clamp(72px, 11vw, 150px)/.95 var(--display); letter-spacing: var(--track); text-transform: uppercase; }
 h1 em, .pct {
   color: var(--accent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 80%, #000) 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-h1 em { font-style: normal; display: block; filter: drop-shadow(0 8px 34px rgba(0, 0, 0, .55)); }
-h1 em i { font-style: normal; display: block; font-size: .4em; line-height: 1; margin-bottom: .22em; }
-h1 small { display: block; font-size: max(.19em, 16px); line-height: 1.1; letter-spacing: .09em; color: var(--ink); margin-top: .8em; }
+h1 em { font-style: normal; }
+h1 .icons { display: flex; gap: .14em; }
+h1 svg { flex: none; width: .36em; height: .36em; fill: var(--ink); }
+.game { margin: 14px 0 0; font-size: clamp(19px, 2.2vw, 27px); font-weight: 650; line-height: 1.3; }
 
-.meter { display: flex; align-items: center; gap: 12px 30px; flex-wrap: wrap; margin-top: 40px; max-width: 780px; }
-/* the padding gives the gradient room: glyphs taller than the tight line box would otherwise lose their tops */
-.pct { font: 400 clamp(68px, 8.4vw, 116px)/.86 var(--display); letter-spacing: var(--track); font-variant-numeric: tabular-nums; padding: .16em 0; margin: -.16em 0; }
-.pct small { font-size: .5em; margin-left: .06em; }
+.meter { max-width: 620px; margin-top: 44px; }
+.amount { margin: 0; font-size: 20px; color: var(--dim); }
+.pct { margin-right: 6px; font: 400 clamp(46px, 5vw, 64px)/1.2 var(--display); letter-spacing: var(--track); font-variant-numeric: tabular-nums; }
 /* the counter runs over a hidden copy of the final number, so its width never moves what is beside it */
 .pct .num { display: inline-grid; }
 .pct .num > * { grid-area: 1 / 1; white-space: nowrap; }
 .pct .num > span { width: 0; }
 .pct .num > i { font-style: normal; visibility: hidden; }
-.meter-r { flex: 1; min-width: 280px; }
-.pct-what { margin: 0; color: var(--dim); font-size: 15px; }
-.pct-what b { color: var(--ink); }
-.bar { display: flex; height: 10px; margin-top: 14px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.bar { display: flex; height: 14px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--ink) 13%, transparent); }
 .bar u { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: 0 0 18px var(--glow); }
 .bar u + u { background: color-mix(in srgb, var(--accent) 36%, var(--bg)); box-shadow: none; }
 .key { display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--dim); }
 .key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.key b { color: var(--ink); }
 .key .k-m { background: var(--accent); } .key .k-s { background: color-mix(in srgb, var(--accent) 36%, var(--bg)); }
 .key #gen { margin-left: auto; font-family: var(--mono); font-size: 12px; }
 
@@ -327,7 +324,7 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 
 /* --- the front page --------------------------------------------------------- */
 .lead { max-width: 500px; margin: 26px 0 0; font-size: 18px; color: var(--dim); }
-#opensaga-home h1 { font-size: clamp(54px, 7.2vw, 104px); }
+#opensaga-home h1 { display: block; line-height: .9; font-size: clamp(54px, 7.2vw, 104px); }
 .hero.tall .hero-in { min-height: 560px; }
 .lead b { color: var(--ink); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
@@ -341,15 +338,17 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .card.soon { background: linear-gradient(100deg, var(--panel) 42%, transparent), radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 45%, var(--panel)) 0 5px, var(--panel) 5.6px) 0 0 / 22px 22px; } /* an empty baseplate */
 .card h3 a { color: inherit; text-decoration: none; }
 .card h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
-.card > svg:not(.map) { width: 34px; height: 34px; fill: var(--accent); }
+.card .icons { display: flex; gap: 12px; }
+.card .icons svg { width: 34px; height: 34px; fill: var(--accent); }
 .card svg.outline { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
 .card p { grid-column: 1 / -1; margin: -8px 0 0; color: var(--dim); }
 .map { grid-column: 1 / -1; width: 100%; border-radius: 4px; }
-.map rect { fill: color-mix(in srgb, var(--accent) var(--tone), #0b1020); }
+.map .empty { fill: color-mix(in srgb, var(--accent) 9%, #0b1020); }
+.map .similar { fill: color-mix(in srgb, var(--accent) 42%, #0b1020); }
+.map .a { fill: var(--accent); } .map .b { fill: color-mix(in srgb, var(--accent) 90%, #0b1020); } .map .c { fill: color-mix(in srgb, var(--accent) 80%, #0b1020); }
 .card .big { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: 14px; color: var(--dim); }
 .card .big b { font: 400 38px/1 var(--display); letter-spacing: var(--track); color: var(--accent); font-variant-numeric: tabular-nums; }
 .card .count { margin-left: auto; white-space: nowrap; }
-.kicker svg { display: block; width: 34px; height: 34px; fill: var(--accent); }
 .faq ul { margin: 0 0 14px; padding-left: 22px; color: var(--dim); }
 
 @media (max-width: 1000px) {
@@ -365,6 +364,7 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
   .wrap, .site-container { padding: 0 14px; }
   .hero { padding-top: 124px; }
   .scene > svg { opacity: .5; }
+  .stud { display: none; } /* they would drift over the text */
   .planet { width: 340px; right: -130px; bottom: -150px; opacity: .3; }
   .key #gen, #chartday { margin-left: 0; }
   .cards { grid-template-columns: 1fr; }

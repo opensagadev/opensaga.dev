@@ -76,10 +76,8 @@
   const N = D.totals, done = N.matched === N.functions;
   (function hero() {
     count($("#pct"), N[D.headline], 1800, v => v.toFixed(2));
-    $("#what").innerHTML = done ? `of the game's code is identical to the original: <b>${num(N.bytes)}</b> bytes.`
-      : `of the game's code lines up with the original. <b>${N.exact.toFixed(2)}%</b> is in functions that are completely identical.`;
     $("#bar").innerHTML = `<u data-w="${N.exact.toFixed(2)}"></u><u data-w="${(N.similar - N.exact).toFixed(2)}"></u>`;
-    $("#key").innerHTML = (done ? "" : '<span><i class="k-m"></i>identical</span><span><i class="k-s"></i>similar</span><span><i></i>to do</span>') +
+    $("#key").innerHTML = (done ? "" : `<span><i class="k-m"></i>identical <b>${N.exact.toFixed(2)}%</b></span><span><i class="k-s"></i>similar</span><span><i></i>to do</span>`) +
       `<span id="gen">updated ${esc(D.generated)} at <a href="${GH}/commit/${esc(D.sha)}">${esc(D.sha.slice(0, 7))}</a></span>`;
     const partial = F.filter(f => f.st === "s"), files = new Set(F.filter(f => f.file).map(f => f.file)).size;
     const stats = [

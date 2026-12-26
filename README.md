@@ -119,7 +119,7 @@ announced without a link. To give a decompilation a page here:
 1. Add its repository as a submodule in `vendor/`, and to `pages.yml` and `scripts/build.py`.
 2. Add a reader for its report to `READERS` in `scripts/decomps.py`. It returns
    the functions and the totals; the map, history and lists follow from them.
-3. Add `repo`, `platform`, `accent` (the page's color) and `headline` (`similar`
+3. Add `repo`, `icons` (from `site/shared/assets`), `accent` (the page's color) and `headline` (`similar`
    or `exact`, the big number) to its entry, and a `scene` from `scripts/scenes.py`.
 4. Write `site/decomp/<id>/start.html` and `faq.html`. `play.html`, `credits.html` and scripts are optional.
 
@@ -221,6 +221,6 @@ are in `site/decomp/vendor/`.
 
 The existing opensaga branding was migrated from Saga. Stud proportions refer
 to James Jessiman's [LDraw 6141](https://library.ldraw.org/parts/10969),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Discord, GitHub and Android
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Discord, GitHub, Android, Linux and Apple
 icons come from Simple Icons 16.31.0 (CC0). D3 (ISC) and fflate (MIT) are bundled
 locally from their pinned npm packages. Copyrighted game assets are not included.

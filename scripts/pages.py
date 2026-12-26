@@ -39,9 +39,10 @@ def icon(name):
     return (SHARED_DIRECTORY / "assets" / f"{name}.svg").read_text(encoding="utf-8").strip()
 
 
-def _picture(project):
-    name = project.get("platform") or project.get("icon")
-    return icon(name) if name else ""
+def _icons(project):
+    """The platforms a project is for, or what a tool works on."""
+    icons = "".join(icon(name) for name in project.get("icons", ()))
+    return f'<i class="icons">{icons}</i>' if icons else ""
 
 
 def _exists(project):
@@ -57,7 +58,7 @@ def render_header(root, current_page, sections=()):
     for group in load_groups():
         entries = []
         for project in group["projects"]:
-            text = f'<b>{project["id"]}</b><small>{escape(project["game"])}</small>{_picture(project)}'
+            text = f'<b>{project["id"]}</b><small>{escape(project["game"])}</small>{_icons(project)}'
             style = f'style="--c: {project["accent"]}"'
             if project["id"] == current_page:
                 github = project["repo"]
@@ -98,25 +99,33 @@ def _split(blocks, x, y, width, height):
 
 
 def render_map(payload, width=640, height=130):
-    """A block for every source file, by size: a shade for each folder, fading where the code differs."""
+    """A block for every source file, by size, filled from below: identical code bright, similar code dim, the rest empty."""
     folders = {}
     for _, size, state, _, *rest in payload["functions"]:
         if state == "l":
             continue
         unit = payload["units"][rest[0]].removeprefix("src/") if rest and rest[0] is not None else "other/none"
-        file = folders.setdefault(unit.split("/")[0] if "/" in unit else "src", {}).setdefault(unit, [0, 0])
+        file = folders.setdefault(unit.split("/")[0] if "/" in unit else "src", {}).setdefault(unit, [0, 0, 0])
         file[0] += size
-        file[1] += size * (1 if state == "m" else rest[1] / 100 if len(rest) > 1 else 0)
-    ranked = sorted(((sum(size for size, _ in files.values()), name) for name, files in folders.items()), reverse=True)
-    blocks = []
+        file[1] += size if state == "m" else 0
+        file[2] += size * (1 if state == "m" else rest[1] / 100 if len(rest) > 1 else 0)
+    ranked = sorted(((sum(file[0] for file in files.values()), name) for name, files in folders.items()), reverse=True)
+    paths = {"empty": [], "similar": [], "a": [], "b": [], "c": []}
     for name, *place in _split(ranked, 0, 0, width, height):
-        shade = 100 - 17 * ([folder for _, folder in ranked].index(name) % 5)
-        files = sorted(((size, (unit, similar / size)) for unit, (size, similar) in folders[name].items()), reverse=True)
-        for (unit, similar), x, y, wide, high in _split(files, *place):
-            tone = shade - sum(unit.encode()) % 4 * 6  # neighbours stay apart
-            blocks.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(wide - 1.4, .4):.1f}" height="{max(high - 1.4, .4):.1f}" rx="1"'
-                          f' style="--tone:{tone}%" fill-opacity="{max(.06, similar ** 4):.2f}"/>')
-    return f'<svg class="map" viewBox="0 0 {width} {height}" aria-hidden="true">{"".join(blocks)}</svg>'
+        files = sorted(((size, (unit, exact / size, similar / size)) for unit, (size, exact, similar) in folders[name].items()), reverse=True)
+        for (unit, exact, similar), x, y, wide, high in _split(files, *place):
+            wide, high = max(wide - 1.4, .4), max(high - 1.4, .4)
+            # three close tones keep neighbouring files apart
+            for part, share in (("empty", 1), ("similar", similar), ("abc"[sum(unit.encode()) % 3], exact)):
+                if share and (share < 1 or part != "empty" or exact < 1) and (part != "similar" or similar > exact):
+                    paths[part].append(f"M{x:.1f} {y + high:.1f}h{wide:.1f}v{-high * share:.1f}h{-wide:.1f}z")
+    layers = "".join(f'<path class="{part}" d="{"".join(path)}"/>' for part, path in paths.items() if path)
+    return f'<svg class="map" viewBox="0 0 {width} {height}" aria-hidden="true">{layers}</svg>'
+
+
+def _title(project):
+    series = project.get("series", "")
+    return escape(f'{series}{" " if series.endswith("®") else ": "}{project["game"]}' if series else project["game"])
 
 
 def render_card(project, payload):
@@ -125,8 +134,7 @@ def render_card(project, payload):
     name = text["id"]
     if _exists(project):
         name = f'<a href="./{name}/">{name}</a>'
-    game = f'{text["series"]}{" " if text["series"].endswith("®") else ": "}{text["game"]}' if "series" in text else text["game"]
-    head = f'<h3>{name}<small>{game}</small></h3>{_picture(project)}'
+    head = f'<h3>{name}<small>{_title(project)}</small></h3>{_icons(project)}'
     if payload:
         totals = payload["totals"]
         value = percent(totals[project["headline"]])
@@ -161,10 +169,10 @@ def render_decomp(project, totals):
         sections.insert(0, ("play", "Play"))
         button = '<div class="actions"><a class="btn" href="#play">Play in the browser</a></div>'
     page = page.replace("<!--__PLAY_BUTTON__-->", button)
-    page = page.replace("<!--__SCENE__-->", render_scene(project["scene"])).replace("<!--__PLATFORM__-->", icon(project["platform"]))
+    page = page.replace("<!--__SCENE__-->", render_scene(project["scene"])).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project))
     for name, value in (
-        ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project["series"]),
-        ("PLATFORM", project["platform"].title()), ("REPO", project["repo"]), ("ACCENT", project["accent"]),
+        ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project["series"]), ("LABEL", "similar" if project["headline"] == "similar" else "identical"),
+        ("PLATFORM", project["icons"][0].title()), ("REPO", project["repo"]), ("ACCENT", project["accent"]),
         ("HEADLINE", percent(totals[project["headline"]])),
     ):
         page = page.replace(f"__{name}__", escape(value))
@@ -197,7 +205,7 @@ def generate_site(output, data):
         styles = "site"
         if "scene" in project:
             styles = "decomp"
-            page = page.replace("<!--__SCENE__-->", render_scene(project["scene"])).replace("<body", f'<body style="--accent: {project["accent"]}"', 1)
+            page = page.replace("<!--__SCENE__-->", render_scene(project["scene"])).replace("<!--__PLATFORM__-->", _icons(project)).replace("<body", f'<body style="--accent: {project["accent"]}"', 1)
         (directory / "index.html").write_text(render_page(page, "../", project["id"], styles), encoding="utf-8")
         for asset in source.iterdir():
             if asset.name != "index.html":
