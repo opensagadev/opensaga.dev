@@ -24,8 +24,8 @@ COLORS = {
     "green": "#2c9a45", "lime": "#74ad2a", "darkgreen": "#1b6238",
     "blue": "#1553b0", "navy": "#263d73", "steel": "#526a88", "violet": "#7f63c4",
 }
-GLASS = {"window": "#ff9d14", "night": "#1b2f52", "water": "#2f9fe0", "canopy": "#1f7fd6", "engine": "#48c8ff", "lamp": "#ffd98a"}
-GLOW = {"window": 1.5, "engine": 9, "lamp": 12}
+GLASS = {"window": "#ff9d14", "laser": "#7dff8a", "night": "#1b2f52", "water": "#2f9fe0", "canopy": "#1f7fd6", "engine": "#48c8ff", "lamp": "#ffd98a"}
+GLOW = {"window": 1.5, "engine": 9, "laser": 3, "lamp": 12}
 
 
 def _linear(color):

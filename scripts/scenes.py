@@ -10,9 +10,9 @@ from pathlib import Path
 WORLDS = Path(__file__).parents[1] / "site/shared/worlds"
 # Each scene lists its worlds with the seconds that one drift up or down takes; decomp.css places them.
 SCENES = {
-    "outpost": {"outpost": 9},
+    "station": {"station": 9},
     "city": {"city": 10},
-    "ship": {"ship": 6},
+    "fighter": {"fighter": 6},
 }
 
 
