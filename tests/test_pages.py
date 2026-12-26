@@ -111,7 +111,7 @@ class PagesTest(unittest.TestCase):
         for project in ("saga-pc", "lb1", "lij1", "saga"):
             for name in counted[project]:
                 self.assertIn(f"<b>{name}</b>", pages["index.html"])
-                self.assertIn(f"<b>{name}</b>", pages[f"{project}/index.html"])
+            self.assertNotIn('class="people"', pages[f"{project}/index.html"])  # one list for all of them
 
     def test_only_sagas_page_has_the_player(self):
         pages = self.generate()

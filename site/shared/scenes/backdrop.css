@@ -1,21 +1,17 @@
 /* What every scene of silhouettes shares; backdrop.js builds them. */
 .backdrop { position: absolute; bottom: 0; }
-.backdrop > .row, .backdrop > .sky { position: absolute; inset: 0; overflow: hidden; fill: currentColor; will-change: transform; }
+.backdrop > .row { position: absolute; inset: 0; overflow: hidden; fill: currentColor; will-change: transform; }
 .backdrop svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; fill: currentColor; }
 .backdrop .mover { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .backdrop .cut { stroke: #fff; stroke-opacity: .07; }
 .backdrop rect.cut { fill-opacity: 0; }
 .backdrop .lit { fill: #ffd98a; }
 .backdrop .eye { fill: #ffb27a; }
-.backdrop .behind { opacity: .72; }
-.backdrop .flakes {
-  position: absolute; inset: 0 -30% 0 0; will-change: transform;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='%23fff'%3E%3Ccircle cx='22' cy='40' r='1.1'/%3E%3Ccircle cx='96' cy='130' r='.8'/%3E%3Ccircle cx='160' cy='28' r='1.3'/%3E%3Ccircle cx='236' cy='88' r='.9'/%3E%3Ccircle cx='330' cy='52' r='1'/%3E%3Ccircle cx='372' cy='170' r='1.3'/%3E%3Ccircle cx='288' cy='204' r='.8'/%3E%3Ccircle cx='190' cy='236' r='1.1'/%3E%3Ccircle cx='58' cy='252' r='1.2'/%3E%3Ccircle cx='128' cy='338' r='.8'/%3E%3Ccircle cx='252' cy='352' r='1.3'/%3E%3Ccircle cx='348' cy='310' r='.9'/%3E%3C/svg%3E") 0 0 / 25% auto;
-  opacity: .5;
-}
-.scene.snow { background: linear-gradient(180deg, #01060a 0%, #04161d 34%, #0c3a45 62%, #2f7f8a 86%, #4fa3ab 100%); }
+.backdrop .firefly { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #e9ffb8; box-shadow: 0 0 9px 3px rgba(190, 255, 120, .55); opacity: 0; will-change: transform, opacity; }
+.scene.forest { background: linear-gradient(180deg, #010807 0%, #04211d 32%, #0d4437 58%, #2e7a58 82%, #69b184 100%); }
 .backdrop .beacon { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #ff7a5c; box-shadow: 0 0 8px 3px rgba(255, 90, 60, .6); will-change: opacity; }
 .backdrop .dust { position: absolute; left: 20%; right: -45%; bottom: -8%; height: 34%; background: radial-gradient(closest-side, rgba(217, 140, 100, .34), transparent); will-change: opacity; }
+.backdrop .wake { position: absolute; right: 88%; bottom: -14%; width: 190%; height: 62%; background: linear-gradient(270deg, rgba(235, 160, 115, .5), transparent); clip-path: polygon(100% 62%, 0 0, 0 100%, 100% 92%); }
 .scene.dunes { background: linear-gradient(180deg, #02040c 0%, #081233 34%, #23235a 56%, #6d3f6c 74%, #c96b50 88%, #e08a52 100%); }
 .scene.jungle { background: linear-gradient(180deg, #030806 0%, #0c1d17 30%, #3a4426 56%, #9a7430 78%, #e0a94f 100%); }
 .backdrop .falls { position: absolute; overflow: hidden; opacity: .6; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }

@@ -126,7 +126,7 @@ announced without a link. To give a decompilation a page here:
    heading. `backdrop.js` builds a scene from the silhouettes in `shapes.js`, and `?scene=9.8` holds a drawn one at that second.
 4. Run `python3 scripts/people.py` for the names in "Thank you" and their order, now and again whenever somebody new
    has joined. A commit that an AI wrote or helped with counts for the AI alone.
-5. `faq.html`, `play.html`, `credits.html` and scripts in `site/decomp/<id>/` are optional. Questions
+5. `faq.html`, `play.html` and scripts in `site/decomp/<id>/` are optional. Questions
    that concern more than one game belong on the front page.
 
 The front page shows brick-built worlds instead. `art/worlds.py` renders them with Blender (`pip install bpy pillow`),

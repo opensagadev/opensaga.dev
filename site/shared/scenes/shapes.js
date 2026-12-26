@@ -5,32 +5,17 @@ const line = (d, wide, more = "") => `<path d="${d}" fill="none" stroke="current
 const disc = (x, y, r, more = "") => `<circle cx="${x}" cy="${y}" r="${r}" ${more}/>`;
 const rect = (x, y, w, h, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${more}/>`;
 
-/** One leg of the walker: thigh, shin and foot hang in one another, so that each can turn about its joint. */
-const leg = (x, name) => `<g class="leg ${name}"><g class="thigh" style="transform-origin: ${x}px 118px">${path(`M${x - 11} 112h22l-3 54h-16Z`)}${disc(x, 118, 13)}`
-  + `<g class="shin" style="transform-origin: ${x}px 168px">${disc(x, 168, 11)}${path(`M${x - 7} 168h14l1 50h-16Z`)}${rect(x - 10, 182, 20, 7)}`
-  + `<g class="foot" style="transform-origin: ${x}px 220px">${disc(x, 220, 9)}${path(`M${x - 13} 222h26l7 14v6h-40v-6Z`)}</g></g></g></g>`;
-
-export const walker = () => box(300, 244, `<g class="behind">${leg(136, "b")}${leg(226, "d")}</g>`
-  + path("M100 60L112 42L122 38H232L252 48L262 66V98L250 112H232L222 124H142L132 112H112L100 100Z") // the hull
-  + path("M150 38v-5h54v5Z") + rect(262, 70, 5, 22)
-  + path("M104 66L84 68V88L104 94Z") + line("M90 66v24M96 65v27", 2.2) // the neck
-  + path("M84 58L70 50L40 53L24 66L18 82L24 92L42 98H70L84 94Z") // the head
-  + path("M34 97h26v7h-22Z") + rect(4, 97, 34, 3.4) + rect(8, 103, 32, 3) + rect(44, 72, 16, 9, 'class="cut"') + rect(8, 78, 26, 3)
-  + path("M27 68L39 58L41 62L30 71Z", 'class="eye"')
-  + `<path class="cut" d="M118 62H246M118 84H252M150 42V108M186 42V108M220 46V108" fill="none" stroke-width="1.6"/>`
-  + leg(118, "a") + leg(208, "c"), "walker");
-
-export const speeder = () => box(128, 40, path("M6 22L14 13L40 11L50 5L66 5L78 12L110 21L118 26L112 29L70 32L14 32L6 28Z")
-  + line("M74 29.5H126M74 26H116", 1.8) + rect(0, 16, 12, 4) + rect(2, 25, 10, 5) + path("M54 7.5h11l8 5h-21Z", 'class="eye"'));
-
-export const freighter = () => box(190, 62, path("M8 34C12 22 44 14 84 14C112 14 132 18 142 24L178 26L184 33L148 34.5V36.500L184 38L178 44L142 44C130 49 112 52 84 52C44 52 12 46 8 34Z")
-  + path("M62 14L70 9H98L106 15Z") + disc(84, 7, 5) + rect(80, 6, 8, 5) + path("M64 52L72 56H96L104 51Z")
-  + path("M96 45L132 50L146 48L150 53L142 58L128 57L92 50Z") + `<path class="cut" d="M18 34H144M50 18L56 48M110 17L104 50" fill="none" stroke-width="1.4"/>`);
+export const freighter = () => box(190, 54, path("M6 32C12 21 44 13 84 13C112 13 132 17 144 23L180 26L186 32L150 33V35L186 36L180 42L144 41C130 46 112 49 84 49C44 49 12 43 6 32Z") // a flat disc with a fork in front
+  + path("M58 14L66 8H98L106 15Z") + disc(82, 6, 5) + `<path class="cut" d="M14 32H146M50 17L56 46M110 16L104 47" fill="none" stroke-width="1.4"/>` + path("M118 20L132 22L138 26H122Z", 'class="eye"') + rect(4, 29, 5, 6, 'class="lit"'));
 
 export const crawler = () => box(300, 128, path("M6 12L22 6L220 18L286 34L292 44V96L34 98Z") + path("M60 6L66 0H108L112 10Z") // a rolling fortress
   + [44, 108, 172, 236].map(x => path(`M${x} 94h48l6 12v12l-7 8h-46l-7-8v-12Z`)).join("")
   + `<path class="cut" d="M18 34L290 52M26 62L292 72M80 10L92 96M150 14L156 96M220 20L222 96" fill="none" stroke-width="1.8"/>`
   + [[26, 20], [38, 20.6], [50, 21.2], [62, 21.8], [30, 44], [42, 44.6], [118, 40], [196, 60], [206, 60], [250, 58]].map(([x, y]) => rect(x, y, 6, 3.4, 'class="lit"')).join(""));
+
+export const skimmer = () => box(150, 48, path("M8 30Q14 24 40 24L58 24L66 26H78L84 24Q122 24 144 34Q132 41 96 42H24Q10 40 8 30Z") // hovers a little above the ground
+  + path("M4 14h34l5 4l-5 4H4Z") + path("M18 20h8v8h-8Z") + path("M2 30h26l4 4l-4 4H2Z") + line("M82 25L92 14", 2)
+  + disc(66, 14, 4.6) + path("M59 28Q59 19 66 19Q73 19 73 28Z") + disc(53, 15, 4.2) + path("M47 28Q47 20 53 20Q59 20 59 28Z"));
 
 export const vaporator = () => box(40, 150, rect(18, 20, 4, 130) + rect(19.2, 0, 1.6, 24) + path("M13 150V112L16 106H24L27 112V150Z") + rect(12, 92, 16, 9, 'rx="2"') + rect(13, 78, 14, 9, 'rx="2"')
   + rect(14, 64, 12, 9, 'rx="2"') + rect(8, 46, 24, 3) + rect(6, 40, 3, 15) + rect(31, 40, 3, 15) + rect(12, 30, 16, 2.4));
@@ -40,7 +25,6 @@ export const butler = () => box(20, 54, disc(10, 6, 4.4) + path("M5 12H15L14 28H
 export const barrel = () => box(26, 34, path("M5 14A8 9 0 0 1 21 14V27H5Z") + path("M1.500 13H5V29L6 34H0L1 29ZM21 13H24.500V29L26 34H20L21 29Z") + disc(15, 10, 1.6, 'class="eye"'));
 
 export const dish = () => box(70, 60, path("M22 60L28 38H40L46 60Z") + path("M12 10Q14 40 44 42L50 36Z") + line("M30 26L48 10", 2) + disc(48, 10, 2.6));
-export const globe = () => box(150, 130, path("M20 130L34 92H116L130 130Z") + disc(75, 62, 50) + path("M96 26L128 6L138 20L112 44Z") + `<path class="cut" d="M27 54H123M27 72H123M75 12V112" fill="none" stroke-width="1.8"/>` + [48, 62, 88, 102].map(x => rect(x, 108, 6, 5, 'class="lit"')).join(""));
 
 /** One arm or leg of the explorer: the lower half hangs in the upper one. */
 const limb = (name, x, y, upper, lower, wide, end) => `<g class="${name}" style="transform-origin: ${x}px ${y}px">${line(`M${x} ${y}V${y + upper}`, wide, 'stroke-linecap="round"')}`
@@ -60,3 +44,10 @@ export const cart = () => box(58, 40, path("M3 8H55L50 31H9Z") + rect(1, 5, 56, 
 export const bird = () => box(24, 12, path("M0 3Q7 0 12 7Q17 0 24 3Q17 4 12 10Q7 4 0 3Z"));
 export const palm = (lean = 1) => box(120, 170, `<g transform="${lean < 0 ? "translate(120 0) scale(-1 1)" : ""}">${path("M54 170Q52 100 68 50L73 52Q60 104 63 170Z")}`
   + [[-58, 22, -30], [-50, -6, -34], [-22, -34, -30], [20, -36, -30], [46, -8, -32], [50, 26, -26], [14, 40, 4], [-24, 42, 2]].map(([x, y, up]) => path(`M70 52Q${70 + x * .5} ${52 + y * .3 + up} ${70 + x} ${52 + y}Q${70 + x * .46} ${52 + y * .55 + up * .3} 70 57Z`)).join("") + disc(67, 57, 3.400) + disc(73, 58, 3.200) + "</g>");
+
+export const bike = () => box(150, 50, path("M10 28L22 22H62L74 25L142 28.500L148 31L142 33L78 34L60 38H26L12 34Z") + path("M132 22L146 20V40L134 38Z") + path("M2 24h22v4H2ZM2 32h22v4H2Z") + line("M74 26L86 15M78 34L88 42H100", 2) // hovers, with somebody on it
+  + path("M40 24Q42 11 56 9L64 15L82 17V20L62 21L58 27L66 33L62 36L50 30Z") + path("M55 9Q55 0 64 0Q72 1 72 8L74 11L64 13Q56 13 55 9Z") + path("M66 6h6v2h-6Z", 'class="eye"'));
+export const critter = () => box(36, 46, disc(8, 7, 4.200) + disc(24, 7, 4.200) + disc(16, 14, 10.500) + path("M5 17Q16 30 27 17L30 30Q29 42 24 44H8Q3 42 2 30Z") + path("M5 42h9v4H3ZM18 42h9l2 4H18Z") // small, round and full of fur
+  + line("M26 27L33 25", 4, 'stroke-linecap="round"') + line("M33 8V46", 1.6) + path("M33 0L36 9H30Z") + disc(12.500, 13, 1.3, 'class="lit"') + disc(19.500, 13, 1.3, 'class="lit"'));
+export const bunker = () => box(260, 92, path("M0 92L26 40H92L104 26H176L190 40H236L260 92Z") + path("M84 40V30H196V40Z") + rect(120, 14, 40, 14) + line("M132 16V0M148 16V5", 1.8) // half in the hill
+  + path("M100 92V56L110 48H170L180 56V92Z", 'fill="#000" fill-opacity=".45"') + `<path class="cut" d="M140 50V92M112 62H168M36 44L22 88M224 44L240 88" fill="none" stroke-width="2"/>` + [104, 176].map(x => rect(x - 2, 58, 3, 18, 'class="lit"')).join("") + rect(126, 19, 28, 2.600, 'class="lit"'));

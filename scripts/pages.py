@@ -111,12 +111,12 @@ def render_card(project, payload):
     return f'<article class="card{"" if _exists(project) else " soon"}" style="--accent: {text["accent"]}">{head}{body}</article>'
 
 
-def render_people(projects):
+def render_people():
     """The AIs with the lines they changed, then the people in the same order but without a number (scripts/people.py counts)."""
     counted = json.loads((SITE_DIRECTORY / "people.json").read_text(encoding="utf-8"))
     lines = Counter()
-    for project in projects:
-        lines.update(counted.get(project["id"], {}))
+    for project in counted.values():
+        lines.update(project)
     accounts = {"GLM": "zai-org", "Mistral Vibe": "mistralai", "Qwen": "QwenLM", "pasdalover": None}  # None: no page on GitHub
     tools, people = [], []
     for name, count in sorted(lines.items(), key=lambda entry: (-entry[1], entry[0].lower())):
@@ -139,21 +139,20 @@ def render_home(data):
                         f'<p class="sub">{escape(group["about"])}</p><div class="cards {group["id"]}">{cards}</div></section>')
     home = (SITE_DIRECTORY / "home.html").read_text(encoding="utf-8")
     home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_front("./"))
-    home = home.replace("<!--__PEOPLE__-->", render_people([project for group in load_groups() for project in group["projects"]]))
+    home = home.replace("<!--__PEOPLE__-->", render_people())
     sections = [(group["id"], group["name"]) for group in load_groups()] + [("faq", "Questions")]
     return render_page(home, "./", "home", "decomp", sections)
 
 
 def render_decomp(project, totals):
     page = (DECOMP_DIRECTORY / "index.html").read_text(encoding="utf-8")
-    for name in ("play", "credits"):
-        fragment = DECOMP_DIRECTORY / project["id"] / f"{name}.html"
-        page = page.replace(f"<!--__{name.upper()}__-->", fragment.read_text(encoding="utf-8") if fragment.exists() else "")
-    sections = [("map", "Map"), ("progress", "Progress"), ("credits", "Credits")]
+    play = DECOMP_DIRECTORY / project["id"] / "play.html"
+    page = page.replace("<!--__PLAY__-->", play.read_text(encoding="utf-8") if play.exists() else "")
+    sections = [("map", "Map"), ("progress", "Progress")]
     faq = DECOMP_DIRECTORY / project["id"] / "faq.html"
     questions = ""
     if faq.exists():  # what only concerns this game; the rest is answered on the front page
-        sections.insert(2, ("faq", "Questions"))
+        sections.append(("faq", "Questions"))
         questions = (f'<section class="block wrap" id="faq">\n  <h2 class="reveal">About <i>{project["id"]}</i></h2>\n'
                      f'  <div class="panel faq reveal">\n{faq.read_text(encoding="utf-8")}  </div>\n</section>\n')
     page = page.replace("<!--__FAQ__-->", questions)
@@ -162,7 +161,7 @@ def render_decomp(project, totals):
         sections.insert(0, ("play", "Play"))
         button = '<div class="actions"><a class="btn" href="#play">Play in the browser</a></div>'
     page = page.replace("<!--__PLAY_BUTTON__-->", button)
-    page = page.replace("<!--__SCENE__-->", render_scene(project["scene"], "../")).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project)).replace("<!--__PEOPLE__-->", render_people([project]))
+    page = page.replace("<!--__SCENE__-->", render_scene(project["scene"], "../")).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project))
     for name, value in (
         ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project["series"]), ("LABEL", "similar" if project["headline"] == "similar" else "identical"),
         ("PLATFORM", project["icons"][0].title()), ("REPO", project["repo"]), ("ACCENT", project["accent"]),
