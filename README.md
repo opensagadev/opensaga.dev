@@ -123,6 +123,7 @@ announced without a link. To give a decompilation a page here:
 3. Add `repo`, `icons` (from `site/shared/assets`), `accent` (the page's color) and `headline` (`similar`
    or `exact`, the big number) to its entry, and a `scene` from `scripts/scenes.py`.
    `art/worlds.py` renders the brick-built worlds in them with Blender (`pip install bpy pillow`), only when they change.
+   The front page's skyline is drawn by `site/shared/skyline.js`; `/?scene=9.8` holds its story at that second.
    What moves is rendered too, as a sheet of pictures that `site/shared/worlds.js` plays. The bricks are plain: no
    logo on the studs, no figures, no copies of sets.
 4. `faq.html`, `play.html`, `credits.html` and scripts in `site/decomp/<id>/` are optional. Questions

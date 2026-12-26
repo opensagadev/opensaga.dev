@@ -113,7 +113,7 @@ def render_home(data):
         sections.append(f'<section class="block wrap" id="{group["id"]}"><h2>{group["title"]}</h2>'
                         f'<p class="sub">{escape(group["about"])}</p><div class="cards {group["id"]}">{cards}</div></section>')
     home = (SITE_DIRECTORY / "home.html").read_text(encoding="utf-8")
-    home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_scene("worlds", "./"))
+    home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_scene("skyline", "./"))
     home = home.replace("__REPOS__", " ".join(project["repo"] for group in load_groups() for project in group["projects"] if "repo" in project))
     sections = [(group["id"], group["name"]) for group in load_groups()] + [("faq", "Questions")]
     return render_page(home, "./", "home", "decomp", sections)
@@ -197,5 +197,6 @@ def generate_site(output, data):
     for name in ("favicon.svg", "favicon.png"):
         shutil.copyfile(SHARED_DIRECTORY / "assets" / name, output / name)
     shutil.copytree(SHARED_DIRECTORY / "worlds", output / "worlds", ignore=shutil.ignore_patterns("*.json"), dirs_exist_ok=True)
-    shutil.copyfile(SHARED_DIRECTORY / "worlds.js", output / "worlds.js")
+    for name in ("worlds.js", "skyline.js"):
+        shutil.copyfile(SHARED_DIRECTORY / name, output / name)
     (output / ".nojekyll").touch()
