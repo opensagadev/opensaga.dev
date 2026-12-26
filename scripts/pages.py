@@ -9,9 +9,9 @@ from html import escape
 from pathlib import Path
 
 try:
-    from scenes import render_scene
+    from scenes import render_front, render_scene
 except ImportError:  # the tests import this as scripts.pages
-    from scripts.scenes import render_scene
+    from scripts.scenes import render_front, render_scene
 
 SITE_DIRECTORY = Path(__file__).resolve().parents[1] / "site"
 SHARED_DIRECTORY = SITE_DIRECTORY / "shared"
@@ -113,7 +113,7 @@ def render_home(data):
         sections.append(f'<section class="block wrap" id="{group["id"]}"><h2>{group["title"]}</h2>'
                         f'<p class="sub">{escape(group["about"])}</p><div class="cards {group["id"]}">{cards}</div></section>')
     home = (SITE_DIRECTORY / "home.html").read_text(encoding="utf-8")
-    home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_scene("land", "./"))
+    home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_front("./"))
     home = home.replace("__REPOS__", " ".join(project["repo"] for group in load_groups() for project in group["projects"] if "repo" in project))
     sections = [(group["id"], group["name"]) for group in load_groups()] + [("faq", "Questions")]
     return render_page(home, "./", "home", "decomp", sections)
@@ -197,5 +197,6 @@ def generate_site(output, data):
     for name in ("favicon.svg", "favicon.png"):
         shutil.copyfile(SHARED_DIRECTORY / "assets" / name, output / name)
     shutil.copytree(SHARED_DIRECTORY / "worlds", output / "worlds", ignore=shutil.ignore_patterns("*.json"), dirs_exist_ok=True)
+    shutil.copytree(SHARED_DIRECTORY / "scenes", output / "scenes", ignore=shutil.ignore_patterns("*.css"), dirs_exist_ok=True)
     shutil.copyfile(SHARED_DIRECTORY / "worlds.js", output / "worlds.js")
     (output / ".nojekyll").touch()

@@ -12,7 +12,7 @@
         "icons": ["windows"],
         "repo": "opensagadev/saga-pc",
         "accent": "#62b4ff",
-        "scene": "outpost",
+        "scene": "station",
         "headline": "exact"
       },
       {
@@ -22,7 +22,7 @@
         "icons": ["windows"],
         "repo": "wasdhjklxyz/lb1",
         "accent": "#ffd21f",
-        "scene": "city",
+        "scene": "gotham",
         "headline": "exact"
       },
       {
@@ -39,7 +39,7 @@
         "icons": ["android"],
         "repo": "opensagadev/saga",
         "accent": "#43e0a3",
-        "scene": "outpost",
+        "scene": "snow",
         "headline": "similar"
       }
     ]
@@ -58,7 +58,7 @@
         "about": "Planned",
         "repo": "opensagadev/saga64",
         "accent": "#ff7d9c",
-        "scene": "ship",
+        "scene": "hyperspace",
         "page": "saga64"
       }
     ]

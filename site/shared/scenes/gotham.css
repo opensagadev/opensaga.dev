@@ -1,0 +1,68 @@
+/* Gotham at night, taken from the LB1 progress site by wasdhjklxyz (GPL-3.0): https://github.com/wasdhjklxyz/lb1 */
+.scene.gotham {
+  --star: #fff; --far: #151d47; --mid: #0a102b; --near: #030509; --mist: #2b3a8c; --win: #ffd45a; --win-off: #0c1224; --beam: 196, 214, 255;
+  background: radial-gradient(120% 55% at 50% 100%, rgba(108, 96, 220, .38), transparent 62%), linear-gradient(180deg, #02040a 0%, #050a1c 36%, #0c1740 72%, #1c2460 100%);
+}
+#sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; will-change: transform; }
+#sky circle { fill: var(--star); }
+/* everything that moves here does it by transform or opacity alone, which the browser composites without repainting */
+#twinkles i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--star); animation: tw 6s ease-in-out infinite; }
+@keyframes tw { 0%, 100% { opacity: .9; } 50% { opacity: .15; } }
+.beam {
+  position: absolute; left: 64%; bottom: 60px; width: 140px; height: 900px; margin-left: -70px; transform-origin: 50% 100%;
+  background: conic-gradient(from -4deg at 50% 100%, transparent, rgba(var(--beam), .13) 2deg, rgba(var(--beam), .2) 4deg, rgba(var(--beam), .13) 6deg, transparent 8deg);
+  -webkit-mask-image: linear-gradient(0deg, #000 40%, transparent); mask-image: linear-gradient(0deg, #000 40%, transparent);
+  animation: sweep 17s ease-in-out infinite alternate; pointer-events: none;
+}
+.beam.b2 { left: 83%; animation-duration: 23s; animation-direction: alternate-reverse; opacity: .7; }
+@keyframes sweep { from { transform: rotate(-34deg); } to { transform: rotate(22deg); } }
+
+/* --- police helicopters: all black, flown and aimed by gotham.js ------------- */
+.heli { position: absolute; left: -46px; top: -20px; width: 92px; height: 40px; will-change: transform; }
+.craft { position: relative; }
+.craft svg { position: relative; display: block; width: 92px; height: 40px; overflow: visible; fill: var(--near); stroke: var(--near); stroke-width: .8; }
+.craft .rail { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.craft .disc { fill-opacity: .6; }
+.craft .blur { fill-opacity: .45; stroke: none; }
+.rotor { position: absolute; left: 12px; top: 5px; width: 96px; height: 3px; border-radius: 2px; background: var(--near); animation: rotor .07s linear infinite; }
+@keyframes rotor { 50% { transform: scaleX(.2); } }
+.tail { position: absolute; left: 8px; top: 7px; width: 2px; height: 16px; background: var(--near); animation: tail .09s linear infinite; }
+@keyframes tail { to { transform: rotate(360deg); } }
+/* the one light on a helicopter: the red beacon on its tail, each flashing at its own rate */
+.lamp { position: absolute; left: 8px; top: 7px; width: 3px; height: 3px; border-radius: 50%; background: #92211e; box-shadow: 0 0 5px 2px rgba(146, 33, 30, .55); animation: beacon 1.15s linear infinite; }
+#patrol .lamp { animation-duration: 1.7s; }
+@keyframes beacon { 0%, 14%, 100% { opacity: .1; } 3%, 9% { opacity: 1; } }
+/* 400px long as drawn; gotham.js stretches it from the lamp past where the light lands. Soft all round: its
+   sides are blurred and its far end fades to nothing */
+.search {
+  position: absolute; left: -75px; top: 0; width: 150px; height: 400px; transform-origin: 75px 0; will-change: transform;
+  background: conic-gradient(from 169.4deg at 50% 0, transparent, rgba(var(--beam), .06) 3deg, rgba(var(--beam), .18) 7deg, rgba(var(--beam), .25) 10.6deg, rgba(var(--beam), .18) 14.2deg, rgba(var(--beam), .06) 18.2deg, transparent 21.2deg);
+  -webkit-mask-image: linear-gradient(#000 20%, rgba(0, 0, 0, .6) 60%, transparent 96%); mask-image: linear-gradient(#000 20%, rgba(0, 0, 0, .6) 60%, transparent 96%);
+  filter: blur(3px);
+}
+#patrol { position: absolute; left: 0; top: 0; }
+#patrol .heli { opacity: .9; }
+#skyline { position: absolute; left: 0; right: 0; bottom: 0; height: 360px; }
+#skyline > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+#skyline .spot { position: absolute; left: 0; top: 0; will-change: transform; }
+#skyline .far { fill: var(--far); }
+#skyline .mid { fill: var(--mid); }
+#skyline .near { fill: var(--near); }
+#mist stop { stop-color: var(--mist); }
+#skyline .win { fill: var(--win-off); }
+#skyline .win.b { fill: color-mix(in srgb, var(--win-off) 60%, var(--mid)); }
+#skyline .win.lit { fill: var(--win); }
+#skyline .win.b.lit { fill: color-mix(in srgb, var(--win) 62%, var(--mid)); }
+#skyline .fig { stroke: var(--near); stroke-linecap: round; stroke-linejoin: round; }
+#skyline .fig .ink, #skyline .fig .rim { color: var(--near); }
+/* not under #skyline: these have to reach into the copy that <use> makes for the lit edge */
+.pose { fill: currentColor; stroke: currentColor; }
+.pose path { fill: none; stroke-width: 2.3; }
+.pose .cape { fill: currentColor; stroke-width: .6; }
+.pose .arm { stroke-width: 1.8; }
+.pose .torso { stroke-width: 4.4; }
+.pose circle { stroke: none; }
+#skyline .fig .rope { stroke-width: .9; }
+@media (max-width: 760px) {
+  #skyline { height: 240px; }
+}

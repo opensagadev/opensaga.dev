@@ -121,12 +121,14 @@ announced without a link. To give a decompilation a page here:
 2. Add a reader for its report to `READERS` in `scripts/decomps.py`. It returns
    the functions and the totals; the map, history and lists follow from them.
 3. Add `repo`, `icons` (from `site/shared/assets`), `accent` (the page's color) and `headline` (`similar`
-   or `exact`, the big number) to its entry, and a `scene` from `scripts/scenes.py`.
-   `art/worlds.py` renders the brick-built worlds in them with Blender (`pip install bpy pillow`), only when they change.
-   What moves is rendered too, as a sheet of pictures that `site/shared/worlds.js` plays. The bricks are plain: no
-   logo on the studs, no figures, no copies of sets.
+   or `exact`, the big number) to its entry, and a `scene`: a script in `site/shared/scenes/` that draws behind the
+   heading. `stage.js` has what they share, and `?scene=9.8` holds a drawn one at that second.
 4. `faq.html`, `play.html`, `credits.html` and scripts in `site/decomp/<id>/` are optional. Questions
    that concern more than one game belong on the front page.
+
+The front page shows brick-built worlds instead. `art/worlds.py` renders them with Blender (`pip install bpy pillow`),
+only when they change. What moves is rendered too, as a sheet of pictures that `site/shared/worlds.js` plays. The
+bricks are plain: no logo on the studs, no figures, no copies of sets.
 
 LB1's numbers need its own tools, so the build downloads what lb1.dev publishes instead
 and fails if that site cannot be reached.

@@ -352,10 +352,8 @@ WORLDS = {
     "outpost": (desert, ship, fly, 9, 0),
     "city": (metropolis, taxi, drive, 8, 0),
     "temple": (temple, boulder, tumble, TUMBLE, 1.5),
-    "ship": (ship, None, None, 0, 0),
 }
 LIGHT = {"city": {"key": 1.5}, "outpost": {"key": .85}}
-SCALE = {"ship": 36}
 
 
 def difference(frame, still):
@@ -382,13 +380,10 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         make, mover, move, seconds, rest = WORLDS[name]
         world = make()
-        if name in ("city", "temple", "outpost"):  # the middle of the base stands on the origin
-            for thing in world.root.children:
-                thing.location.x -= 11
-                thing.location.y -= 11
-            world.root.rotation_euler.z = radians(45)
-        elif name == "ship":
-            world.root.rotation_euler = [radians(angle) for angle in (14, -10, 52)]
+        for thing in world.root.children:  # the middle of the base stands on the origin
+            thing.location.x -= 11
+            thing.location.y -= 11
+        world.root.rotation_euler.z = radians(45)
         stage(24 if options.draft else 96, **LIGHT.get(name, {}))
         boxes, times = [Camera.extent(world)], []
         if mover:
@@ -402,7 +397,7 @@ def main():
         lowest = boxes[0][1] - 5 if move is tumble else -99  # what falls over the edge fades
         boxes = [box for box in boxes if box[1] > lowest]
         times = times[:len(boxes) - 1]
-        camera = Camera(boxes, SCALE.get(name, 26) * (.5 if options.draft else 1))
+        camera = Camera(boxes, 26 * (.5 if options.draft else 1))
         if mover:
             for thing in moving.root.children:
                 thing.hide_render = True
