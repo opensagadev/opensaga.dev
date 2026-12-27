@@ -167,7 +167,7 @@ def render_decomp(project, totals):
     page = page.replace("<!--__PLAY_BUTTON__-->", button)
     page = page.replace("<!--__SCENE__-->", render_scene(project["scene"], "../")).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project))
     for name, value in (
-        ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project["series"]), ("LABEL", "similar" if project["headline"] == "similar" else "identical"),
+        ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project.get("series", "")), ("LABEL", "similar" if project["headline"] == "similar" else "identical"),
         ("PLATFORM", project["icons"][0].title()), ("REPO", project["repo"]), ("ACCENT", project["accent"]),
         ("HEADLINE", percent(totals[project["headline"]])),
     ):

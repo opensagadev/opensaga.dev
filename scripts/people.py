@@ -30,6 +30,10 @@ ACCOUNTS = {
 }
 
 
+# commits that brought in somebody's existing work: the lines are theirs
+TAKEN_OVER = {"b85b42da": "ChristopherJMiller"}
+
+
 def who(name, address):
     """(is it an AI, its name); nothing for other bots."""
     for tool, words in TOOLS:
@@ -46,11 +50,12 @@ def count(log):
     lines, names = Counter(), []
     for row in log.splitlines():
         if row.startswith("@"):
-            name, address, *helpers = row[1:].split("\t")
+            commit, name, address, *helpers = row[1:].split("\t")
             found = [who(name, address)] + [who(*match) for helper in helpers for match in re.findall(r"^(.*?)\s*<(.*)>$", helper)]
             found = {entry for entry in found if entry}
             names = sorted(name for ai, name in found if ai) or sorted(name for _, name in found)
             lines.update({name: 0 for _, name in found})  # nobody is left out
+            names = [TAKEN_OVER[commit[:8]]] if commit[:8] in TAKEN_OVER else names
         elif row and names:
             added, removed, _ = row.split("\t", 2)
             if added != "-":  # a binary file
@@ -63,7 +68,7 @@ def measure(project):
     with tempfile.TemporaryDirectory() as directory:
         subprocess.run(["git", "clone", "--quiet", "--bare", "--single-branch", f"https://github.com/{project['repo']}", directory], check=True)
         log = subprocess.run(["git", "log", "--no-merges", "-M", "-l0", "--numstat",
-                              "--format=@%an%x09%ae%x09%(trailers:key=Co-authored-by,valueonly,separator=%x09)", "--", ".",
+                              "--format=@%H%x09%an%x09%ae%x09%(trailers:key=Co-authored-by,valueonly,separator=%x09)", "--", ".",
                               *(f":!{path}" for path in SKIPPED)], cwd=directory, check=True, capture_output=True, text=True, errors="replace").stdout
     return project["id"], {name: round(lines) for name, lines in count(log).most_common()}
 

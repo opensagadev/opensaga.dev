@@ -34,6 +34,7 @@ class PagesTest(unittest.TestCase):
             "saga-pc": {"totals": {**self.totals, "exact": 100}, "functions": [[4096, 5, "m", "f"]]},
             "lij1": {"totals": self.totals, "functions": [[4096, 5, "m", "f"]]},
             "lb1": {"totals": {**self.totals, "exact": 100}, "functions": [[4096, 5, "m", "f"]]},
+            "bionicle": {"totals": self.totals, "functions": [[4096, 5, "m", "f"]]},
             "lsw2": {"totals": self.totals, "functions": [[4096, 5, "m", "f"]]},
         }
         generate_site(self.output, data)
@@ -41,7 +42,7 @@ class PagesTest(unittest.TestCase):
         (assets / "d3.min.js").write_text("// test fixture")
         return {
             name: (self.output / name).read_text(encoding="utf-8")
-            for name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "lij1/index.html", "lsw2/index.html", "saga64/index.html",
+            for name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "lij1/index.html", "lsw2/index.html", "bionicle/index.html", "saga64/index.html",
                          "progress/index.html", "play/index.html", "nudat/index.html", "nusave/index.html", "how/index.html")
         }
 
@@ -68,7 +69,7 @@ class PagesTest(unittest.TestCase):
                 self.assertIn(f"<b>{expected}%</b><span>similar</span>", home)
                 self.assertEqual(home.count("<b>100.00%</b><span>identical</span>"), 2)
         cards = home[home.index('id="decomp"'):]
-        order = [cards.index(text) for text in ('href="./saga-pc/"', 'href="./lb1/"', 'href="./lij1/"', 'href="./lsw2/"', 'href="./saga/"',
+        order = [cards.index(text) for text in ('href="./saga-pc/"', 'href="./lb1/"', 'href="./lij1/"', 'href="./lsw2/"', 'href="./bionicle/"', 'href="./saga/"',
                                                 'href="./saga64/"', 'href="./nudat/"', 'href="./nusave/"',
                                                 'href="https://github.com/opensagadev/decomp-tools"')]
         self.assertEqual(order, sorted(order))
@@ -84,7 +85,7 @@ class PagesTest(unittest.TestCase):
 
     def test_each_decompilation_has_its_own_page_and_data(self):
         pages = self.generate()
-        for name, repository in (("saga", "opensagadev/saga"), ("saga-pc", "opensagadev/saga-pc"), ("lb1", "opensagadev/lb1"), ("lij1", "opensagadev/lij1"), ("lsw2", "opensagadev/lsw2")):
+        for name, repository in (("saga", "opensagadev/saga"), ("saga-pc", "opensagadev/saga-pc"), ("lb1", "opensagadev/lb1"), ("lij1", "opensagadev/lij1"), ("lsw2", "opensagadev/lsw2"), ("bionicle", "opensagadev/bionicle")):
             page = pages[f"{name}/index.html"]
             self.assertIn(f'href="https://github.com/{repository}"', page)
             self.assertIn("LB1 progress site by wasdhjklxyz (GPL-3.0)", page)
@@ -110,7 +111,7 @@ class PagesTest(unittest.TestCase):
     def test_everyone_who_contributed_is_thanked(self):
         pages = self.generate()
         counted = json.loads((SITE_DIRECTORY / "people.json").read_text(encoding="utf-8"))
-        for project in ("saga-pc", "lb1", "lij1", "lsw2", "saga"):
+        for project in ("saga-pc", "lb1", "lij1", "lsw2", "bionicle", "saga"):
             for name in counted[project]:
                 self.assertIn(f"<b>{name}</b>", pages["index.html"])
             self.assertNotIn('class="people"', pages[f"{project}/index.html"])  # one list for all of them
@@ -141,7 +142,7 @@ class PagesTest(unittest.TestCase):
                                      for tag, attrs in elements), 1)
                 stylesheets = [attrs["href"] for tag, attrs in elements
                                if tag == "link" and attrs.get("rel") == "stylesheet"]
-                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "lij1/index.html", "lsw2/index.html", "saga64/index.html", "how/index.html") else "site.css"
+                styles = "decomp.css" if name in ("index.html", "saga/index.html", "saga-pc/index.html", "lb1/index.html", "lij1/index.html", "lsw2/index.html", "bionicle/index.html", "saga64/index.html", "how/index.html") else "site.css"
                 self.assertEqual(stylesheets, [("./" if name == "index.html" else "../") + styles])
                 icons = [attrs["href"] for tag, attrs in elements
                          if tag == "link" and attrs.get("rel") == "icon"]

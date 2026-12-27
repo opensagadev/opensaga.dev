@@ -30,9 +30,11 @@ def assemble(saga: Path, output: Path, *, skip_wasm=False):
     output.mkdir(parents=True, exist_ok=True)
     sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc'}
     decomps = load_decomps()
+    others = [decomp['id'] for decomp in decomps if decomp['id'] not in sources]
     with ThreadPoolExecutor() as pool:
-        payloads = pool.map(lambda decomp: build_data(decomp, sources.get(decomp['id']) or clone(decomp['id'])), decomps)
-        data = {decomp['id']: payload for decomp, payload in zip(decomps, payloads)}
+        sources.update(zip(others, pool.map(clone, others)))
+    # Not in threads: build_data forks processes, which can hang when other threads run
+    data = {decomp['id']: build_data(decomp, sources[decomp['id']]) for decomp in decomps}
     generate_site(output, data)
     assets = output / 'assets'
     assets.mkdir(exist_ok=True)

@@ -45,6 +45,15 @@
         "headline": "exact"
       },
       {
+        "id": "bionicle",
+        "game": "BIONICLE® Heroes",
+        "icons": ["windows"],
+        "repo": "opensagadev/bionicle",
+        "accent": "#ff6250",
+        "scene": "island",
+        "headline": "exact"
+      },
+      {
         "id": "saga",
         "game": "The Complete Saga",
         "series": "LEGO® Star Wars™",

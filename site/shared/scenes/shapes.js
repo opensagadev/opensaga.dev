@@ -65,3 +65,8 @@ export const mount = () => {
     + path("M24 16Q14 12 15 4Q20 11 30 12ZM31 15Q40 11 41 3Q34 9 26 12Z") + path("M36 54L30 68L38 66L36 78L44 72Z") + disc(20, 24, 1.500, 'class="eye"')
     + path("M58 44H88L92 52H54Z") + disc(70, 7, 5.400) + path("M63 6Q64 0 71 0Q77 1 76 8L78 11L66 12Z") + path("M63 13Q71 10 78 14L82 34L80 42H64L62 32Z") + path("M78 14h9v18h-7Z") + line("M66 18L54 28L42 32", 3.4) + line("M70 40L62 50L64 64", 5) + leg("a", 80));
 };
+
+export const sail = () => box(96, 92, path("M6 74Q48 84 90 72L82 86Q48 92 16 86Z") + line("M44 78V6", 2.4) + path("M48 8Q82 34 86 66Q66 62 48 66Z") + path("M40 18Q22 42 12 66Q28 62 40 65Z") // a small boat with an outrigger
+  + line("M20 80L12 90M74 80L82 90M4 90H92", 2) + disc(30, 66, 4) + path("M25 71h10l1 10H24Z"));
+export const pillar = () => box(44, 92, path("M6 92L10 14L18 4L31 2L37 12L40 92Z") + `<path class="cut" d="M10 20L36 16M9 48L38 50M8 72L39 70M30 4L27 16" fill="none" stroke-width="1.6"/>` // an old stone with a sign on it
+  + `<g fill="none" stroke="#ff8a4a" stroke-width="2.2"><circle cx="23" cy="33" r="8"/><path d="M23 25V41M15 33H31M23 54V68M18 60L23 54L28 60"/></g>`);

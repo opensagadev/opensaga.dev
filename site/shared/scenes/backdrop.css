@@ -16,6 +16,11 @@
 .scene.jungle { background: linear-gradient(180deg, #030806 0%, #0c1d17 30%, #3a4426 56%, #9a7430 78%, #e0a94f 100%); }
 .scene.tundra { background: linear-gradient(180deg, #02070f 0%, #0a2136 34%, #1f4f6e 60%, #5f9cb8 82%, #b5dcea 100%); }
 .backdrop .snow { position: absolute; pointer-events: none; will-change: transform; }
+.scene.island { background: linear-gradient(180deg, #050208 0%, #1c0a18 34%, #4a1522 60%, #94301f 80%, #d9622f 100%); }
+.backdrop .smoke { position: absolute; background: radial-gradient(closest-side, rgba(38, 18, 26, .85), rgba(60, 24, 30, .4) 55%, transparent); opacity: 0; will-change: transform, opacity; }
+.backdrop .crater { position: absolute; background: radial-gradient(closest-side, rgba(255, 190, 100, .75), rgba(255, 110, 50, .3) 45%, transparent); will-change: opacity; }
+.backdrop .spark { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #ffd28a; box-shadow: 0 0 7px 2px rgba(255, 130, 60, .7); opacity: 0; will-change: transform, opacity; }
+.backdrop .sign { position: absolute; background: radial-gradient(closest-side, rgba(255, 140, 70, .7), transparent); will-change: opacity; }
 .backdrop .falls { position: absolute; overflow: hidden; opacity: .6; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .backdrop .water { position: absolute; inset: 0 0 -100%; will-change: transform; background: repeating-linear-gradient(90deg, rgba(255, 240, 205, .5) 0 3px, rgba(255, 240, 205, .12) 3px 7px, rgba(255, 240, 205, .34) 7px 9px), repeating-linear-gradient(180deg, rgba(255, 246, 220, .5) 0 4%, transparent 9% 14%, rgba(255, 246, 220, .3) 18% 21%, transparent 25%); }
 .backdrop .fire { position: absolute; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #ffd98a; box-shadow: 0 0 10px 3px rgba(255, 170, 70, .75), 0 0 34px 12px rgba(255, 140, 50, .3); transform-origin: 50% 100%; will-change: transform; }
