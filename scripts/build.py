@@ -6,7 +6,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
-from decomps import build_data
+from decomps import LIJ1_TOOLS, build_data
 from pages import generate_site, load_decomps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,7 @@ def fetch_lij1():
     path = ROOT / 'build/lij1'
     shutil.rmtree(path, ignore_errors=True)
     run('git', 'clone', '--quiet', '--single-branch', 'https://github.com/opensagadev/lij1', str(path))
+    run('git', 'submodule', '--quiet', 'update', '--init', LIJ1_TOOLS, cwd=path)
     return path
 
 

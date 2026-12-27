@@ -26,6 +26,7 @@ from pathlib import Path
 LB1_DATA = "https://lb1.dev/data.json"
 # What a decompilation's progress is made of
 REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("src", "config")}
+LIJ1_TOOLS = "tools/decomp-tools"  # a submodule of lij1 with what its tools share with the other games
 # lij1 keeps no report: its own tools/progress.py works the state out from the annotations in src/, without the game
 LIJ1_REPORT = """
 import json, sys
@@ -146,13 +147,21 @@ def _git(source, *args):
     return subprocess.check_output(["git", *args], cwd=source, text=True)
 
 
+def _unpack(source, sha, directory, *paths):
+    """Write the files of a commit into a directory."""
+    files = subprocess.run(["git", "archive", sha, *paths], cwd=source, check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", directory], input=files, check=True)
+
+
 def _report(kind, source, sha="HEAD"):
     """The progress a commit holds, as its reader wants it."""
     if kind != "lij1":
         return json.loads(_git(source, "show", f"{sha}:matching.json"))
     with tempfile.TemporaryDirectory() as tree:
-        files = subprocess.Popen(["git", "archive", sha, "src", "config", "tools"], cwd=source, stdout=subprocess.PIPE)
-        subprocess.run(["tar", "-x", "-C", tree], stdin=files.stdout, check=True)
+        _unpack(source, sha, tree, "src", "config", "tools")
+        shared = _git(source, "ls-tree", "--object-only", sha, LIJ1_TOOLS).strip()
+        if shared:  # its first commits had all of the tools themselves
+            _unpack(source / LIJ1_TOOLS, shared, Path(tree) / LIJ1_TOOLS)
         return json.loads(subprocess.check_output([sys.executable, "-c", LIJ1_REPORT], cwd=tree, text=True))
 
 
