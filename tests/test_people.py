@@ -12,4 +12,4 @@ class CountTests(unittest.TestCase):
             "@3\tdependabot[bot]\tbot@example.org\t", "", "9\t9\ta.c",
             "@b85b42da\tAnn\t12+ann@users.noreply.github.com\tClaude <noreply@anthropic.com>", "", "7\t0\ta.c",
         )))
-        self.assertEqual(lines, {"wasdhjklxyz": 5, "Claude": 14, "Codex": 4, "ann": 0, "ChristopherJMiller": 7})
+        self.assertEqual(lines, {"wasdhjklxyz": 5, "Claude": 14, "Codex": 4, "ann": 0})

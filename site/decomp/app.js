@@ -559,7 +559,7 @@
   $("#recent").innerHTML = D.recent.map(([t, sha, n, b, addrs]) => {
     const fns = addrs.map(a => `<a class="fn" href="#${hex(a)}">${esc(short(byAddr.get(a)))}</a>`).join(", ");
     return `<div class="rec"><b>${num(n)} function${n === 1 ? "" : "s"}<small>${kb(b)}</small></b>` +
-      `<div><a href="${GH}/commit/${esc(sha)}">${when(t)}</a><small>${fns}${n > addrs.length ? ", …" : ""}</small></div></div>`;
+      `<div><a href="${GH}/commit/${esc(sha)}">${when(t)}</a><small>${fns}${addrs.length && n > addrs.length ? ", …" : ""}</small></div></div>`;
   }).join("") || '<p class="sub">There is no history in this build.</p>';
 
   // --- growing bars, resize ----------------------------------------------------------------------------------

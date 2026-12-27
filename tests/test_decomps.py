@@ -62,11 +62,10 @@ class DecompsTest(unittest.TestCase):
 
     def test_lb1_comes_from_its_own_tool(self):
         report = {
-            "sha": "abc", "total": 40, "units": ["src/a.cpp"], "text": [[4096, 8192]],
+            "sha": "abc", "total": 40, "units": ["src/a.cpp"],
             "bytes": {"matched": 30}, "counts": {"matched": 1, "untouched": 1},
             "functions": [[4096, 30, "m", "f()", 0], [4128, 10, "u"]],
             "history": [[86400, "a", 0, 0, 0], [90000, "b", 1, 10, 0], [200000, "c", 1, 30, 0]],
-            "recent": [[200000, "c", 5, "someone", [], 1, 30, [4096]]],
         }
         def write(command, **_):
             (Path(command[-1]) / "data.json").write_text(json.dumps(report))
@@ -80,7 +79,7 @@ class DecompsTest(unittest.TestCase):
         self.assertEqual((data["totals"]["exact"], data["totals"]["functions"], data["sha"]), (75, 2, "abc"))
         self.assertEqual(data["history"], [[90000, None, 25, 1], [200000, None, 75, 1]])  # the last of each day
         self.assertEqual(data["source"], {"started": 86400, "finished": None, "files": 1, "lines": 2})
-        self.assertEqual(data["recent"], [[200000, "c", 1, 30, [4096]]])
+        self.assertEqual(data["recent"], [[90000, "b", 1, 10, []]])
 
     def test_a_finished_game_ends_on_its_first_complete_day(self):
         points = [[1, 50, 50, 1], [2, 100, 100, 2], [3, 100, 100, 2]]

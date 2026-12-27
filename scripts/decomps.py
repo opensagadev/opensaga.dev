@@ -232,8 +232,10 @@ def from_lb1(decomp, source):
         "bytes": report["bytes"]["matched"], "total": report["total"],
     }
     points = sorted(days.values())
+    recent = [[now[0], now[1], now[2] - before[2], now[3] - before[3], []]
+              for before, now in zip(report["history"], report["history"][1:]) if now[2] > before[2]]
     # Its history starts with the first commit
-    return _payload(decomp, report["sha"], rows, totals, _source(source, report["history"][0][0], points, totals), report["text"], points, [[r[0], r[1], r[5], r[6], r[7]] for r in report["recent"][:8]])
+    return _payload(decomp, report["sha"], rows, totals, _source(source, report["history"][0][0], points, totals), _regions(rows), points, recent[:-9:-1])
 
 
 def _regions(rows, gap=65536):

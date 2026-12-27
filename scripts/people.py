@@ -30,8 +30,9 @@ ACCOUNTS = {
 }
 
 
-# commits that brought in somebody's existing work: the lines are theirs
-TAKEN_OVER = {"b85b42da": "ChristopherJMiller"}
+# Commits that brought in an existing project: nobody here wrote those lines. Only who worked in our own repositories is
+# listed on the site; whoever wrote code that was taken over is credited in the repository that uses it.
+TAKEN_OVER = {"b85b42da"}
 
 
 def who(name, address):
@@ -55,7 +56,7 @@ def count(log):
             found = {entry for entry in found if entry}
             names = sorted(name for ai, name in found if ai) or sorted(name for _, name in found)
             lines.update({name: 0 for _, name in found})  # nobody is left out
-            names = [TAKEN_OVER[commit[:8]]] if commit[:8] in TAKEN_OVER else names
+            names = [] if commit[:8] in TAKEN_OVER else names
         elif row and names:
             added, removed, _ = row.split("\t", 2)
             if added != "-":  # a binary file

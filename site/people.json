@@ -8,7 +8,7 @@
     "harrisonfishco": 0
   },
   "lb1": {
-    "Claude": 1096848,
+    "Claude": 1097450,
     "wasdhjklxyz": 26415,
     "Qwen": 2345,
     "ichxorya": 2101,
@@ -31,7 +31,6 @@
     "Fabus1184": 3292
   },
   "bionicle": {
-    "ChristopherJMiller": 228481,
     "Fabus1184": 3301,
     "Claude": 0
   },
@@ -66,16 +65,16 @@
     "Claude": 166
   },
   "decomp-tools": {
-    "Claude": 51928,
+    "Claude": 52022,
     "Codex": 3346,
     "wasdhjklxyz": 0,
     "Fabus1184": 0,
     "Dayvoknix": 0,
+    "enteryournamehere": 0,
     "harrisonfishco": 0,
     "ichxorya": 0,
     "jay23606": 0,
-    "codeshaunted": 0,
-    "enteryournamehere": 0
+    "codeshaunted": 0
   },
   "decomp-template-msvc": {
     "Claude": 3555,
