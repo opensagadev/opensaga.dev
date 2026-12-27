@@ -11,7 +11,8 @@ and record the exact revisions in `build-info.json`.
 | `/` | Front page: every project by group, and the FAQ | `site/projects.json` and the data below |
 | `/saga/`, `/saga-pc/` | Page of each decompilation; saga's has the WebAssembly player | Its committed `matching.json` and that file's git history; for the player a Bazel build and your own Android OBB |
 | `/lij1/` | The same page for LIJ1 | Its `matching.json`, or what its `tools/progress.py` counted before it had one, in a clone made by the build |
-| `/lb1/` | The same page for LB1 | The data published at <https://lb1.dev/data.json>, and a clone made by the build to count its lines |
+| `/lsw2/` | The same page for LEGO Star Wars II | Its `matching.json`, in a clone made by the build |
+| `/lb1/` | The same page for LB1 | What its `tools/progress.py` works out, in a clone made by the build |
 | `/saga64/` | Planned portable version | |
 | `/how/` | How it works: examples and the matching puzzle | Compiler output kept in `site/how/` |
 | `/progress/`, `/play/` | Redirects to `/saga/` | |
@@ -115,11 +116,12 @@ owns files, directories, temporary staging, and thread scheduling.
 ## Decompilations
 
 `site/projects.json` lists all projects in the front page's order, grouped into
-decompilations, recompilations and tools. An entry with neither `headline` nor `page` is
-announced without a link. To give a decompilation a page here:
+decompilations, recompilations and tools. An entry with `external` links to its
+repository; one with neither that nor `headline` or `page` is announced without a link. To give a decompilation a page here:
 
-1. Add its repository as a submodule in `vendor/`, and to `pages.yml` and `scripts/build.py`.
-2. Add a reader for its report to `READERS` in `scripts/decomps.py`. It returns
+1. Nothing to do for the repository: the build clones `opensagadev/<id>`. Only saga and saga-pc are submodules.
+2. Add a reader for its report to `READERS` in `scripts/decomps.py`, and its files to `REPORT`. For a game made from
+   decomp-template-msvc that is `read_template`. A reader returns
    the functions and the totals; the map, history and lists follow from them.
 3. Add `repo`, `icons` (from `site/shared/assets`), `accent` (the page's color) and `headline` (`similar`
    or `exact`, the big number) to its entry, and a `scene`: a script in `site/shared/scenes/` that draws behind the
@@ -133,8 +135,7 @@ The front page shows brick-built worlds instead. `art/worlds.py` renders them wi
 only when they change. What moves is rendered too, as a sheet of pictures that `site/shared/worlds.js` plays. The
 bricks are plain: no logo on the studs, no figures, no copies of sets.
 
-LB1's numbers need its own tools, so the build downloads what lb1.dev publishes instead
-and fails if that site cannot be reached.
+LB1 has no `matching.json`: the build runs its `tools/progress.py --write`, which takes about 20 seconds.
 
 `site/decomp/index.html` and `app.js` are shared by all of them. The page shows
 every function by address or by size, its source once pinned, the share of similar
@@ -225,7 +226,7 @@ CORS. For local assets, use the player's file selector.
 ## Asset credits
 
 The progress pages are adapted from the [LB1 progress site](https://lb1.dev/) by
-[wasdhjklxyz](https://github.com/wasdhjklxyz/lb1) (GPL-3.0). The headings are set in
+[wasdhjklxyz](https://github.com/opensagadev/lb1) (GPL-3.0). The headings are set in
 [Anton](https://github.com/googlefonts/AntonFont) (SIL OFL 1.1); its license and D3's
 are in `site/decomp/vendor/`.
 

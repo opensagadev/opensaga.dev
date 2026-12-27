@@ -1,4 +1,4 @@
-/* Gotham at night, taken from the LB1 progress site by wasdhjklxyz (GPL-3.0): https://github.com/wasdhjklxyz/lb1
+/* Gotham at night, taken from the LB1 progress site by wasdhjklxyz (GPL-3.0): https://github.com/opensagadev/lb1
    Changed in December 2026: its colors are set here. */
 .scene.gotham {
   --star: #fff; --far: #151d47; --mid: #0a102b; --near: #030509; --mist: #2b3a8c; --win: #ffd45a; --win-off: #0c1224; --beam: 196, 214, 255;

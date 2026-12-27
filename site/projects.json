@@ -19,7 +19,7 @@
         "game": "Batman: The Videogame",
         "series": "LEGO®",
         "icons": ["windows"],
-        "repo": "wasdhjklxyz/lb1",
+        "repo": "opensagadev/lb1",
         "accent": "#ffd21f",
         "scene": "gotham",
         "headline": "exact"
@@ -32,6 +32,16 @@
         "repo": "opensagadev/lij1",
         "accent": "#e08a4a",
         "scene": "jungle",
+        "headline": "exact"
+      },
+      {
+        "id": "lsw2",
+        "game": "The Original Trilogy",
+        "series": "LEGO® Star Wars™ II",
+        "icons": ["windows"],
+        "repo": "opensagadev/lsw2",
+        "accent": "#9beaf5",
+        "scene": "tundra",
         "headline": "exact"
       },
       {
@@ -86,6 +96,24 @@
         "repo": "opensagadev/nusave",
         "accent": "#b9a1ff",
         "page": "nusave save editor"
+      },
+      {
+        "id": "decomp-tools",
+        "icons": ["tools"],
+        "game": "Shared tools",
+        "about": "Compare, search and report, for every decompilation here",
+        "repo": "opensagadev/decomp-tools",
+        "accent": "#b9a1ff",
+        "external": true
+      },
+      {
+        "id": "decomp-template-msvc",
+        "icons": ["template"],
+        "game": "Template",
+        "about": "Start the next game, if Visual C++ 2003 or 2005 built it",
+        "repo": "opensagadev/decomp-template-msvc",
+        "accent": "#b9a1ff",
+        "external": true
       }
     ]
   }

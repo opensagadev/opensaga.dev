@@ -51,3 +51,17 @@ export const critter = () => box(36, 46, disc(8, 7, 4.200) + disc(24, 7, 4.200) 
   + line("M26 27L33 25", 4, 'stroke-linecap="round"') + line("M33 8V46", 1.6) + path("M33 0L36 9H30Z") + disc(12.500, 13, 1.3, 'class="lit"') + disc(19.500, 13, 1.3, 'class="lit"'));
 export const bunker = () => box(260, 92, path("M0 92L26 40H92L104 26H176L190 40H236L260 92Z") + path("M84 40V30H196V40Z") + rect(120, 14, 40, 14) + line("M132 16V0M148 16V5", 1.8) // half in the hill
   + path("M100 92V56L110 48H170L180 56V92Z", 'fill="#000" fill-opacity=".45"') + `<path class="cut" d="M140 50V92M112 62H168M36 44L22 88M224 44L240 88" fill="none" stroke-width="2"/>` + [104, 176].map(x => rect(x - 2, 58, 3, 18, 'class="lit"')).join("") + rect(126, 19, 28, 2.600, 'class="lit"'));
+
+export const craft = () => box(150, 46, path("M6 26L30 16L74 12L104 15L142 25L148 29L142 32L96 36H34L8 33Z") + path("M66 13L76 5H92L104 15Z") + path("M78 8H90L97 14H72Z", 'class="eye"') // broad and flat, with a small cabin
+  + line("M96 33H132M92 21H128", 2.6) + path("M2 20h20v5H2ZM2 31h20v5H2Z"));
+export const turret = () => box(130, 100, path("M8 100L24 74H106L122 100Z") + path("M28 78A38 38 0 1 1 102 78Z") + path("M46 50L26 8L41 1L68 40Z") + rect(23, 1, 20, 8, 'rx="2" transform="rotate(-25 33 5)"') // a ball of steel that points at the sky
+  + `<path class="cut" d="M29 62H101M32 48Q65 36 98 48M65 27V76M22 88H108" fill="none" stroke-width="1.8"/>` + rect(58, 82, 14, 12, 'class="lit"'));
+export const sentry = () => box(34, 58, disc(17, 9, 5.600) + path("M10 8Q11 1 18 1Q25 2 24 9L26 12H20L12 13Z") + path("M9 15Q17 12 25 15L27 36L25 40H9L7 36Z") + path("M2 16h8v17H2Z") // thick coat, pack and scarf
+  + path("M12 14Q18 18 24 14L32 20L30 24L23 18Z") + line("M13 38L12 56M21 38L22 56", 5) + path("M8 54h7v4H8ZM19 54h7v4H19Z") + line("M24 20L31 28L20 31", 3.4));
+/** Something woolly on two legs with somebody in the saddle; it looks left. */
+export const mount = () => {
+  const leg = (name, x) => `<g class="leg ${name}" style="transform-origin: ${x}px 74px">${path(`M${x - 9} 68Q${x - 13} 86 ${x - 3} 94L${x + 7} 104L${x - 1} 124H${x - 14}V128H${x + 5}L${x + 14} 104L${x + 6} 92L${x + 13} 70Z`)}</g>`;
+  return box(130, 128, leg("b", 70) + path("M34 52Q32 36 22 34L8 38Q2 37 4 31L18 22Q20 14 28 14Q40 14 46 28Q50 40 62 42Q92 40 100 58Q106 66 128 74Q112 78 100 78Q86 92 64 88Q40 84 34 52Z") // a long neck, a short tail
+    + path("M24 16Q14 12 15 4Q20 11 30 12ZM31 15Q40 11 41 3Q34 9 26 12Z") + path("M36 54L30 68L38 66L36 78L44 72Z") + disc(20, 24, 1.500, 'class="eye"')
+    + path("M58 44H88L92 52H54Z") + disc(70, 7, 5.400) + path("M63 6Q64 0 71 0Q77 1 76 8L78 11L66 12Z") + path("M63 13Q71 10 78 14L82 34L80 42H64L62 32Z") + path("M78 14h9v18h-7Z") + line("M66 18L54 28L42 32", 3.4) + line("M70 40L62 50L64 64", 5) + leg("a", 80));
+};

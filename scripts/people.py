@@ -25,7 +25,7 @@ TOOLS = (("Claude", "claude|anthropic"), ("Codex", "codex|openai"), ("GLM", "glm
 # people whose address does not name their GitHub account
 ACCOUNTS = {
     "Fabian Lippold": "Fabus1184", "Seán de Búrca": "leftmostcat", "Sean Burke": "leftmostcat", "Avery Townsend": "codeshaunted",
-    "uiop": "wasdhjklxyz", "Harrison Fishco": "harrisonfishco",
+    "uiop": "wasdhjklxyz", "Harrison Fishco": "harrisonfishco", "zaop": "enteryournamehere",
     "Curly-Howard-Chungus Correspondence | Lamport-Cabot-Codd-Backus-Naur Form": "ichxorya",
 }
 

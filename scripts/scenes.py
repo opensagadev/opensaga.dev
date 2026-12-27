@@ -12,7 +12,7 @@ WORLDS = Path(__file__).parents[1] / "site/shared/worlds"
 FRONT = {"city": 9, "temple": 9, "outpost": 9}
 # What a scene from site/shared/scenes needs besides its script. The others draw on a canvas.
 MARKUP = {
-    **dict.fromkeys(("forest", "dunes", "jungle"), '<div class="backdrop"></div>'),
+    **dict.fromkeys(("forest", "dunes", "jungle", "tundra"), '<div class="backdrop"></div>'),
     "gotham": '<svg id="sky" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMin slice"></svg>'
               '<div id="twinkles"></div><div class="beam"></div><div class="beam b2"></div><div id="skyline"></div><div id="air"></div>',
 }

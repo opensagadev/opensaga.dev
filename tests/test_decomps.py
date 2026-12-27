@@ -1,5 +1,4 @@
 """Verify how each repository's matching.json becomes progress data."""
-import io
 import json
 import tempfile
 import unittest
@@ -61,7 +60,7 @@ class DecompsTest(unittest.TestCase):
         self.assertEqual([row[2:5] for row in rows], [["m", "C::f", "src/a.cpp"], ["s", "C::g", "src/a.cpp"], ["n", "fun_00001080", None]])
         self.assertEqual((totals["functions"], totals["exact"], totals["similar"]), (3, 30, 50))
 
-    def test_lb1_comes_from_the_data_its_own_site_publishes(self):
+    def test_lb1_comes_from_its_own_tool(self):
         report = {
             "sha": "abc", "total": 40, "units": ["src/a.cpp"], "text": [[4096, 8192]],
             "bytes": {"matched": 30}, "counts": {"matched": 1, "untouched": 1},
@@ -69,7 +68,10 @@ class DecompsTest(unittest.TestCase):
             "history": [[86400, "a", 0, 0, 0], [90000, "b", 1, 10, 0], [200000, "c", 1, 30, 0]],
             "recent": [[200000, "c", 5, "someone", [], 1, 30, [4096]]],
         }
-        with patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(report).encode())), tempfile.TemporaryDirectory() as tree:
+        def write(command, **_):
+            (Path(command[-1]) / "data.json").write_text(json.dumps(report))
+
+        with patch("subprocess.run", side_effect=write), tempfile.TemporaryDirectory() as tree:
             (Path(tree) / "src/game").mkdir(parents=True)
             (Path(tree) / "src/game/a.cpp").write_text("int a;\nint b;\n")
             (Path(tree) / "src/notes.md").write_text("no code\n")

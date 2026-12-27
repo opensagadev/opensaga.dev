@@ -49,8 +49,11 @@ def _icons(project):
     return f'<i class="icons">{icons}</i>' if icons else ""
 
 
-def _exists(project):
-    return "headline" in project or "page" in project
+def _address(project, root):
+    """Its page here, or its repository when it is only a link; nothing when it is only announced."""
+    if "headline" in project or "page" in project:
+        return f'{root}{project["id"]}/'
+    return f'https://github.com/{project["repo"]}' if "external" in project else None
 
 
 def render_header(root, current_page, sections=()):
@@ -66,9 +69,10 @@ def render_header(root, current_page, sections=()):
             style = f'style="--c: {project["accent"]}"'
             if project["id"] == current_page:
                 github = project["repo"]
-            if _exists(project):
+            address = _address(project, root)
+            if address:
                 current = ' aria-current="page"' if project["id"] == current_page else ""
-                entries.append(f'<a href="{root}{project["id"]}/" {style}{current}>{text}</a>')
+                entries.append(f'<a href="{address}" {style}{current}>{text}</a>')
             else:
                 entries.append(f'<span {style}>{text}</span>')
         menu.append(f'<div><h2>{group["name"]}</h2>{"".join(entries)}</div>')
@@ -94,9 +98,9 @@ def _title(project):
 def render_card(project, payload):
     """One project on the front page; without a page of its own it is only announced."""
     text = {key: escape(value) for key, value in project.items() if isinstance(value, str)}
-    name = text["id"]
-    if _exists(project):
-        name = f'<a href="./{name}/">{name}</a>'
+    name, address = text["id"], _address(project, "./")
+    if address:
+        name = f'<a href="{address}">{name}</a>'
     head = f'<h3>{name}<small>{_title(project)}</small></h3>{_icons(project)}'
     if payload:
         totals = payload["totals"]
@@ -108,7 +112,7 @@ def render_card(project, payload):
                 f'<span class="count">{totals["matched"]:,} of {totals["functions"]:,} functions</span></div>')
     else:
         body = f'<p>{text["about"]}</p>'
-    return f'<article class="card{"" if _exists(project) else " soon"}" style="--accent: {text["accent"]}">{head}{body}</article>'
+    return f'<article class="card{"" if address else " soon"}" style="--accent: {text["accent"]}">{head}{body}</article>'
 
 
 def render_people():
@@ -117,7 +121,7 @@ def render_people():
     lines = Counter()
     for project in counted.values():
         lines.update(project)
-    accounts = {"GLM": "zai-org", "Mistral Vibe": "mistralai", "Qwen": "QwenLM", "pasdalover": None}  # None: no page on GitHub
+    accounts = {"GLM": "zai-org", "Mistral Vibe": "mistralai", "Qwen": "QwenLM", "pasdalover": None, "Sino": None}  # None: no page on GitHub
     tools, people = [], []
     for name, count in sorted(lines.items(), key=lambda entry: (-entry[1], entry[0].lower())):
         account, tool = accounts.get(name, name), name in AIS

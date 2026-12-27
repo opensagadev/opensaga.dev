@@ -1,6 +1,6 @@
 /* The front page and the decompilations' progress pages; the tools use site.css.
    Adapted from the LB1 progress site by wasdhjklxyz (GPL-3.0):
-   https://github.com/wasdhjklxyz/lb1/tree/main/site. The display face is Anton
+   https://github.com/opensagadev/lb1/tree/main/site. The display face is Anton
    (OFL). Each decompilation sets its own --accent on <body>. */
 @import "./tokens.css";
 @import "./header.css";

@@ -1,5 +1,5 @@
 // Gotham at night: a chase over the roofs and two police helicopters.
-// Taken from the LB1 progress site by wasdhjklxyz (GPL-3.0): https://github.com/wasdhjklxyz/lb1
+// Taken from the LB1 progress site by wasdhjklxyz (GPL-3.0): https://github.com/opensagadev/lb1
 // Changed in December 2026: a module of its own, without D3.
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

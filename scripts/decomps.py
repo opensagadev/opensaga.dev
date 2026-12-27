@@ -17,17 +17,15 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
 
-LB1_DATA = "https://lb1.dev/data.json"
 SOURCE_FILES = {".c", ".cc", ".cpp", ".h", ".hpp", ".inl"}
 # What a decompilation's progress is made of
-REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("matching.json", "src", "config")}
-LIJ1_TOOLS = "tools/decomp-tools"  # a submodule of lij1 with what its tools share with the other games
+REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("matching.json", "src", "config"), "lsw2": ("matching.json",)}
+SHARED_TOOLS = "tools/decomp-tools"  # a submodule with what the tools of the games share
 # Before lij1 had a matching.json, its own tools/progress.py worked the state out from the annotations in src/
 LIJ1_REPORT = """
 import json, sys
@@ -105,17 +103,22 @@ def read_saga_pc(report, total=None):
     return rows, totals
 
 
+def read_template(report, total=None):
+    """Windows games from decomp-template-msvc: every function, also those that nobody has started and that have no source file yet."""
+    rows = []
+    for f in report["functions"]:
+        percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
+        state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
+        rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["symbol"]) if "?" in f["symbol"] else f["name"],
+                     next(iter(f["units"]), None), percent])
+    rows = _one_per_address(rows)
+    return rows, _totals(rows, total)
+
+
 def read_lij1(report, total=None):
-    """Windows: every function of the game, also those that nobody has started and that have no source file yet."""
+    """Like the template's, which was made from it; before that, what LIJ1_REPORT prints."""
     if "progress" in report:
-        rows = []
-        for f in report["functions"]:
-            percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
-            state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
-            rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["symbol"]) if "?" in f["symbol"] else f["name"],
-                         next(iter(f["units"]), None), percent])
-        rows = _one_per_address(rows)
-        return rows, _totals(rows, total)
+        return read_template(report, total)
     states = {"matched": "m", "stub": "s", "library": "l"}
     rows = []
     for address, size, state, name, unit in sorted(report["functions"]):
@@ -150,7 +153,7 @@ def _totals(rows, total=None):
     }
 
 
-READERS = {"saga": read_saga, "saga-pc": read_saga_pc, "lij1": read_lij1}
+READERS = {"saga": read_saga, "saga-pc": read_saga_pc, "lij1": read_lij1, "lsw2": read_template}
 
 
 def _git(source, *args):
@@ -169,9 +172,9 @@ def _report(kind, source, sha="HEAD"):
         return json.loads(_git(source, "show", f"{sha}:matching.json"))
     with tempfile.TemporaryDirectory() as tree:
         _unpack(source, sha, tree, "src", "config", "tools")
-        shared = _git(source, "ls-tree", "--object-only", sha, LIJ1_TOOLS).strip()
+        shared = _git(source, "ls-tree", "--object-only", sha, SHARED_TOOLS).strip()
         if shared:  # its first commits had all of the tools themselves
-            _unpack(source / LIJ1_TOOLS, shared, Path(tree) / LIJ1_TOOLS)
+            _unpack(source / SHARED_TOOLS, shared, Path(tree) / SHARED_TOOLS)
         return json.loads(subprocess.check_output([sys.executable, "-c", LIJ1_REPORT], cwd=tree, text=True))
 
 
@@ -210,9 +213,10 @@ def _source(tree, started, points, totals):
 
 
 def from_lb1(decomp, source):
-    """lb1 publishes its own progress data, which needs its tools to make."""
-    with urllib.request.urlopen(LB1_DATA, timeout=60) as response:
-        report = json.load(response)
+    """lb1's own tool works its progress out from the annotations in src/, with the history."""
+    with tempfile.TemporaryDirectory() as output:
+        subprocess.run([sys.executable, "tools/progress.py", "--write", output], cwd=source, check=True, stdout=subprocess.DEVNULL)
+        report = json.loads((Path(output) / "data.json").read_text(encoding="utf-8"))
     rows = []
     for address, size, state, *rest in report["functions"]:
         name, unit = (rest + [None, None])[:2]
@@ -279,8 +283,8 @@ def build_data(decomp, source: Path):
     sizes = {row[0]: row[1] for row in rows}
 
     recent = []
-    for before, after in zip(points, points[1:]):
-        new = [address for address in after[5] - before[5] if address in sizes]
+    for before, after in zip([None, *points], points):
+        new = [address for address in after[5] - (before[5] if before else set()) if address in sizes]
         if new:
             new.sort(key=lambda address: -sizes[address])
             recent.append([after[0], after[1], len(new), sum(sizes[a] for a in new), new[:4]])

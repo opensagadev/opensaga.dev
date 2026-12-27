@@ -5,8 +5,9 @@ import argparse
 import json
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from decomps import LIJ1_TOOLS, build_data
+from decomps import SHARED_TOOLS, build_data
 from pages import generate_site, load_decomps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,27 +17,22 @@ def run(*args, cwd=ROOT):
     subprocess.run(args, cwd=cwd, check=True)
 
 
-def fetch_lij1():
-    """No submodule: it has saga and saga-pc as its own, and every recursive checkout would clone them again."""
-    path = ROOT / 'build/lij1'
+def clone(name):
+    """The newest state of a decompilation. No submodule: its own ones would come along with every recursive checkout."""
+    path = ROOT / 'build' / name
     shutil.rmtree(path, ignore_errors=True)
-    run('git', 'clone', '--quiet', '--single-branch', 'https://github.com/opensagadev/lij1', str(path))
-    run('git', 'submodule', '--quiet', 'update', '--init', LIJ1_TOOLS, cwd=path)
-    return path
-
-
-def fetch_lb1():
-    """Only its newest source, to count the lines; the rest comes from lb1.dev."""
-    path = ROOT / 'build/lb1'
-    shutil.rmtree(path, ignore_errors=True)
-    run('git', 'clone', '--quiet', '--depth=1', 'https://github.com/wasdhjklxyz/lb1', str(path))
+    run('git', 'clone', '--quiet', '--single-branch', f'https://github.com/opensagadev/{name}', str(path))
+    run('git', 'submodule', '--quiet', 'update', '--init', SHARED_TOOLS, cwd=path)
     return path
 
 
 def assemble(saga: Path, output: Path, *, skip_wasm=False):
     output.mkdir(parents=True, exist_ok=True)
-    sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc', 'lb1': fetch_lb1(), 'lij1': fetch_lij1()}
-    data = {decomp['id']: build_data(decomp, sources[decomp['id']]) for decomp in load_decomps()}
+    sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc'}
+    decomps = load_decomps()
+    with ThreadPoolExecutor() as pool:
+        payloads = pool.map(lambda decomp: build_data(decomp, sources.get(decomp['id']) or clone(decomp['id'])), decomps)
+        data = {decomp['id']: payload for decomp, payload in zip(decomps, payloads)}
     generate_site(output, data)
     assets = output / 'assets'
     assets.mkdir(exist_ok=True)
@@ -55,8 +51,8 @@ def assemble(saga: Path, output: Path, *, skip_wasm=False):
             shutil.copyfile(wasm / name, output / 'saga' / name)
         for name in ['nudat', 'nusave']:
             shutil.copytree(ROOT / 'build' / name, output / name / 'pkg', dirs_exist_ok=True)
-    versions = {'lij1': data['lij1']['sha']}
-    for name in ['saga', 'saga-pc', 'nudat', 'nusave']:
+    versions = {name: payload['sha'] for name, payload in data.items()}
+    for name in ['nudat', 'nusave']:
         path = ROOT / 'vendor' / name
         versions[name] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=path, text=True).strip()
     (output / 'build-info.json').write_text(json.dumps({'sources': versions, 'wasm': not skip_wasm}, indent=2) + '\n')

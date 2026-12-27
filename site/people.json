@@ -1,6 +1,6 @@
 {
   "saga-pc": {
-    "Claude": 1831296,
+    "Claude": 2091426,
     "Codex": 404590,
     "Fabus1184": 18229,
     "GLM": 2404,
@@ -8,21 +8,30 @@
     "harrisonfishco": 0
   },
   "lb1": {
-    "Claude": 887719,
-    "wasdhjklxyz": 26410,
+    "Claude": 1096848,
+    "wasdhjklxyz": 26415,
     "Qwen": 2345,
     "ichxorya": 2101,
     "jay23606": 78,
     "Codex": 16,
     "harrisonfishco": 0,
+    "Fabus1184": 0,
     "Dayvoknix": 0
   },
   "lij1": {
-    "Claude": 77228,
-    "Dayvoknix": 0
+    "Claude": 542894,
+    "Qwen": 77,
+    "Dayvoknix": 77,
+    "Fabus1184": 0,
+    "harrisonfishco": 0,
+    "wasdhjklxyz": 0
+  },
+  "lsw2": {
+    "Claude": 55013,
+    "Fabus1184": 3292
   },
   "saga": {
-    "Claude": 646821,
+    "Claude": 765264,
     "Fabus1184": 497827,
     "Codex": 191544,
     "codeshaunted": 152064,
@@ -33,6 +42,8 @@
     "pasdalover": 660,
     "XxMeMeBigBoyxX": 566,
     "meanwhile-labs": 430,
+    "drindi72-create": 0,
+    "Sino": 0,
     "add99o": 0
   },
   "saga64": {
@@ -48,5 +59,24 @@
     "Fabus1184": 6965,
     "Codex": 2373,
     "Claude": 166
+  },
+  "decomp-tools": {
+    "Claude": 51928,
+    "Codex": 3346,
+    "wasdhjklxyz": 0,
+    "Fabus1184": 0,
+    "Dayvoknix": 0,
+    "harrisonfishco": 0,
+    "ichxorya": 0,
+    "jay23606": 0,
+    "codeshaunted": 0,
+    "enteryournamehere": 0
+  },
+  "decomp-template-msvc": {
+    "Claude": 3555,
+    "Fabus1184": 0,
+    "harrisonfishco": 0,
+    "Dayvoknix": 0,
+    "wasdhjklxyz": 0
   }
 }

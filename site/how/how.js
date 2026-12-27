@@ -1,5 +1,5 @@
 // The examples and the matching puzzle. The puzzle is adapted from the LB1 progress site by wasdhjklxyz (GPL-3.0):
-// https://github.com/wasdhjklxyz/lb1/tree/main/site. Every listing of the puzzle is what VC8 (Visual C++ 2005 SP1) made of
+// https://github.com/opensagadev/lb1/tree/main/site. Every listing of the puzzle is what VC8 (Visual C++ 2005 SP1) made of
 // the source above it with the project's flags (/O2 /Oy /GS /EHsc /MT /Gd /Gy).
 // The functions were written for this page: none is from the game. ?? is an
 // address the linker fills in.

@@ -11,7 +11,7 @@ LB1 progress site (viewer, puzzle, charts, the city on the lb1 page)
 ==============================================================================
 
 By wasdhjklxyz, GPL-3.0, changed for this site in December 2026:
-https://github.com/wasdhjklxyz/lb1/tree/main/site
+https://github.com/opensagadev/lb1/tree/main/site
 
 
 ==============================================================================

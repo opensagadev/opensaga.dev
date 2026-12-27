@@ -1,6 +1,6 @@
 // The progress page of one decompilation, drawn from data.json (scripts/decomps.py).
 // D3 lays out and zooms the two maps and the chart. Adapted from the LB1 progress
-// site by wasdhjklxyz (GPL-3.0): https://github.com/wasdhjklxyz/lb1/tree/main/site
+// site by wasdhjklxyz (GPL-3.0): https://github.com/opensagadev/lb1/tree/main/site
 (async function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -519,7 +519,7 @@
     const svg = d3.select("#chart"), w = $("#chart").clientWidth, h = 320, m = { t: 16, r: 18, b: 28, l: 44 };
     const hist = D.history.map(([t, similar, exact, n]) => ({ t, similar, exact, n }));
     svg.selectAll("*").remove();
-    if (hist.length < 2) { svg.append("text").attr("x", 12).attr("y", 30).attr("fill", pal.dim).text("There is no history in this build."); return null; }
+    if (hist.length < 2) { svg.append("text").attr("x", 12).attr("y", 30).attr("fill", pal.dim).text(hist.length ? "One day so far, so there is no line yet." : "There is no history in this build."); return null; }
     const x = d3.scaleTime().domain(d3.extent(hist, d => d.t * 1000)).range([m.l, w - m.r]);
     const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
     svg.attr("viewBox", `0 0 ${w} ${h}`);
