@@ -25,9 +25,9 @@ from pathlib import Path
 
 LB1_DATA = "https://lb1.dev/data.json"
 # What a decompilation's progress is made of
-REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("src", "config")}
+REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("matching.json", "src", "config")}
 LIJ1_TOOLS = "tools/decomp-tools"  # a submodule of lij1 with what its tools share with the other games
-# lij1 keeps no report: its own tools/progress.py works the state out from the annotations in src/, without the game
+# Before lij1 had a matching.json, its own tools/progress.py worked the state out from the annotations in src/
 LIJ1_REPORT = """
 import json, sys
 sys.path.insert(0, "tools")
@@ -105,7 +105,16 @@ def read_saga_pc(report, total=None):
 
 
 def read_lij1(report, total=None):
-    """Windows: every function Ghidra found, with the state its annotation gives it."""
+    """Windows: every function of the game, also those that nobody has started and that have no source file yet."""
+    if "progress" in report:
+        rows = []
+        for f in report["functions"]:
+            percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
+            state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
+            rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["symbol"]) if "?" in f["symbol"] else f["name"],
+                         next(iter(f["units"]), None), percent])
+        rows = _one_per_address(rows)
+        return rows, _totals(rows, total)
     states = {"matched": "m", "stub": "s", "library": "l"}
     rows = []
     for address, size, state, name, unit in sorted(report["functions"]):
@@ -155,7 +164,7 @@ def _unpack(source, sha, directory, *paths):
 
 def _report(kind, source, sha="HEAD"):
     """The progress a commit holds, as its reader wants it."""
-    if kind != "lij1":
+    if kind != "lij1" or _git(source, "ls-tree", "--name-only", sha, "matching.json"):
         return json.loads(_git(source, "show", f"{sha}:matching.json"))
     with tempfile.TemporaryDirectory() as tree:
         _unpack(source, sha, tree, "src", "config", "tools")

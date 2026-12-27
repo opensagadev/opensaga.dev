@@ -48,6 +48,17 @@ class DecompsTest(unittest.TestCase):
         self.assertEqual([row[2:4] for row in rows], [["m", "f()"], ["l", "FUN_00001020"], ["s", "g()"], ["n", "h()"], ["n", "FUN_000010a0"]])
         self.assertEqual((totals["matched"], totals["functions"], totals["total"], totals["exact"]), (1, 4, 120, 25))
 
+    def test_lij1_lists_what_nobody_has_started_in_its_report(self):
+        def function(name, address, units, size, status, percent):
+            return {"name": name, "symbol": f"?{name}@C@@QAEXXZ" if units else "", "address": address, "units": units, "target_size": size,
+                    "exact_match": status == "exact", "status": status, "objdiff_percent": percent}
+
+        rows, totals = read_lij1({"progress": {}, "functions": [
+            function("f", "0x00001000", ["src/a.cpp"], 30, "exact", 100.0), function("g", "0x00001040", ["src/a.cpp"], 50, "different", 40.0),
+            function("fun_00001080", "0x00001080", [], 20, "unwritten", 0.0)]})
+        self.assertEqual([row[2:5] for row in rows], [["m", "C::f", "src/a.cpp"], ["s", "C::g", "src/a.cpp"], ["n", "fun_00001080", None]])
+        self.assertEqual((totals["functions"], totals["exact"], totals["similar"]), (3, 30, 50))
+
     def test_lb1_comes_from_the_data_its_own_site_publishes(self):
         report = {
             "sha": "abc", "total": 40, "units": ["src/a.cpp"], "text": [[4096, 8192]],
