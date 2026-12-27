@@ -64,9 +64,6 @@ function build({ row, put, play, add, px }) {
     <circle cx="1236" cy="500" r="210" fill="url(#sun)"/>
     <path d="${drift(560, 9, 74, 1)}" fill="#b4dbe9"/><path d="${drift(592, 9, 96, 3)}" fill="#c8e7f1"/><path d="${drift(628, 8, 120, 5)}" fill="#e4f6fb"/>`, NEAR, 160);
 
-  // the pair that leaves: past the viewer, out of the gate and away into the light
-  const LOOP = 38, flight = [];
-  for (const n of [0, 1]) flight.push([put(leaving(), 1, "#0b2432"), 9 + n * 1.5, n ? 70 : -52]);
   for (const [seed, many, size, side, seconds] of [[3, 60, .9, 260, 9], [8, 26, 1.7, 340, 6]]) {
     const view = add(stage, "outside", `left: ${px(880)}; top: ${px(190)}; width: ${px(620)}; height: ${px(480)}`);
     play(add(view, "snow", `background-image: ${flakes(seed, many, size, side)}; background-size: ${side}px; inset: ${-side}px`), [{ transform: "translate(0, 0)" }, { transform: `translate(${-side}px, ${side}px)` }], seconds);
@@ -79,10 +76,14 @@ function build({ row, put, play, add, px }) {
     <path d="M${ends.slice(0, 6).map(ring => ring[0].map(v => v.toFixed(1)).join(" ")).reverse().join("L")}L${ends.slice(0, 6).map(ring => ring[AROUND].map(v => v.toFixed(1)).join(" ")).join("L")}V800H0Z" fill="url(#floor)" mask="url(#near)"/>`
     + against(parka(), 1096, 676, .82) + against(parka(), 1126, 680, .86, -1) + against(barrel(), 1158, 682, .8), NEAR);
 
-  for (const [el, start, x] of flight) {
-    const pose = (t, sx, sy, size, roll, opacity = 1) => ({ offset: (start + t) / LOOP, opacity, transform: `translate(${px(sx)}, ${px(sy)}) rotate(${roll}deg) scale(${size})`, easing: "linear" });
-    const steps = range(25).map(n => { const t = n / 24, far = 1 / (.36 + 6 * t ** 1.5); return pose(t * 8, MOUTH.x + x * far * .8 + 90 * t * t, 505 - 48 * t - 74 * far * (.1 - t), far * .5, (x > 0 ? 1 : -1) * 11 * Math.sin(t * Math.PI * 1.6), t > .9 ? (1 - t) * 10 : 1); });
-    play(el, [{ offset: 0, opacity: 0, transform: steps[0].transform }, { ...steps[0], opacity: 0 }, ...steps, { offset: 1, opacity: 0, transform: steps.at(-1).transform }], LOOP);
+  // a pair leaves: in over the viewer's head, out of the gate and away into the light
+  const LOOP = 38;
+  for (const side of [-1, 1]) {
+    const steps = range(37).map(n => {
+      const t = n / 36, far = 1 / (1 + 11 * t ** 1.5), x = MOUTH.x + side * 105 * far ** .7 + 80 * t * t, y = 470 - 620 * (1 - Math.min(1, t / .42)) ** 2 - 22 * t;
+      return { offset: (9 + (side + 1) * .7 + t * 9) / LOOP, opacity: Math.min(1, (1 - t) * 9), transform: `translate(${px(x)}, ${px(y)}) rotate(${(side * 10 * Math.sin(t * 5)).toFixed(1)}deg) scale(${(1.25 * far).toFixed(3)})` };
+    });
+    play(put(leaving(), 1, "#08202d"), [{ ...steps[0], offset: 0 }, ...steps, { ...steps.at(-1), offset: 1 }], LOOP);
   }
   row(against(hauler(), 1392, 716, 1.12) + against(crates(), 1000, 712, .9) + against(parka(), 1246, 704, 1.02), NEAR, 480);
 }
