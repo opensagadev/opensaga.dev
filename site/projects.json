@@ -3,7 +3,6 @@
     "id": "decomp",
     "name": "Decomp",
     "title": "Decompilations",
-    "about": "Source code that compiles back to the original game.",
     "projects": [
       {
         "id": "saga-pc",
@@ -51,7 +50,6 @@
     "id": "port",
     "name": "Modern port",
     "title": "Modern port",
-    "about": "The same game, built for today's computers.",
     "projects": [
       {
         "id": "saga64",
@@ -70,7 +68,6 @@
     "id": "tools",
     "name": "Tools",
     "title": "Tools",
-    "about": "They run in your browser. Your files stay on your computer.",
     "projects": [
       {
         "id": "nudat",

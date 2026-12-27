@@ -136,7 +136,7 @@ def render_home(data):
     for group in load_groups():
         cards = "\n".join(render_card(project, data.get(project["id"])) for project in group["projects"])
         sections.append(f'<section class="block wrap" id="{group["id"]}"><h2>{group["title"]}</h2>'
-                        f'<p class="sub">{escape(group["about"])}</p><div class="cards {group["id"]}">{cards}</div></section>')
+                        f'<div class="cards {group["id"]}">{cards}</div></section>')
     home = (SITE_DIRECTORY / "home.html").read_text(encoding="utf-8")
     home = home.replace("<!--__PROJECTS__-->", "\n".join(sections)).replace("<!--__SCENE__-->", render_front("./"))
     home = home.replace("<!--__PEOPLE__-->", render_people())
@@ -153,8 +153,8 @@ def render_decomp(project, totals):
     questions = ""
     if faq.exists():  # what only concerns this game; the rest is answered on the front page
         sections.append(("faq", "Questions"))
-        questions = (f'<section class="block wrap" id="faq">\n  <h2 class="reveal">About <i>{project["id"]}</i></h2>\n'
-                     f'  <div class="panel faq reveal">\n{faq.read_text(encoding="utf-8")}  </div>\n</section>\n')
+        questions = (f'<section class="block wrap" id="faq">\n  <h2>About {project["id"]}</h2>\n'
+                     f'  <div class="faq">\n{faq.read_text(encoding="utf-8")}  </div>\n</section>\n')
     page = page.replace("<!--__FAQ__-->", questions)
     button = ""
     if 'id="play"' in page:

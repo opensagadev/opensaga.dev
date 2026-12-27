@@ -24,6 +24,7 @@ from pathlib import Path
 
 
 LB1_DATA = "https://lb1.dev/data.json"
+SOURCE_FILES = {".c", ".cc", ".cpp", ".h", ".hpp", ".inl"}
 # What a decompilation's progress is made of
 REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("matching.json", "src", "config")}
 LIJ1_TOOLS = "tools/decomp-tools"  # a submodule of lij1 with what its tools share with the other games
@@ -199,7 +200,16 @@ def history(kind, source, total):
         return [point for point in points if point]
 
 
-def from_lb1(decomp):
+def _source(tree, started, points, totals):
+    """How long the work has taken, and how much source code there is."""
+    files = [path for path in (tree / "src").rglob("*") if path.suffix in SOURCE_FILES]
+    # A finished game's first day at 100%; points are [time, similar, exact, functions]
+    complete = [point[0] for point in points if point[2] >= 100] if totals["matched"] == totals["functions"] else []
+    return {"started": started, "finished": min(complete, default=None), "files": len(files),
+            "lines": sum(path.read_bytes().count(b"\n") for path in files)}
+
+
+def from_lb1(decomp, source):
     """lb1 publishes its own progress data, which needs its tools to make."""
     with urllib.request.urlopen(LB1_DATA, timeout=60) as response:
         report = json.load(response)
@@ -213,10 +223,13 @@ def from_lb1(decomp):
         share = 100 * matched_bytes / report["total"]
         days[time.strftime("%F", time.gmtime(stamp))] = [stamp, None, round(share, 3), functions]
     counts = report["counts"]
-    return _payload(decomp, report["sha"], rows, {
+    totals = {
         "similar": exact, "exact": exact, "matched": counts["matched"], "functions": sum(counts.values()),
         "bytes": report["bytes"]["matched"], "total": report["total"],
-    }, report["text"], sorted(days.values()), [[r[0], r[1], r[5], r[6], r[7]] for r in report["recent"][:8]])
+    }
+    points = sorted(days.values())
+    # Its history starts with the first commit
+    return _payload(decomp, report["sha"], rows, totals, _source(source, report["history"][0][0], points, totals), report["text"], points, [[r[0], r[1], r[5], r[6], r[7]] for r in report["recent"][:8]])
 
 
 def _regions(rows, gap=65536):
@@ -230,7 +243,7 @@ def _regions(rows, gap=65536):
     return regions
 
 
-def _payload(decomp, sha, rows, totals, text, points, recent):
+def _payload(decomp, sha, rows, totals, source, text, points, recent):
     units = sorted({row[4] for row in rows if row[4]})
     index = {unit: number for number, unit in enumerate(units)}
     functions = []
@@ -247,6 +260,7 @@ def _payload(decomp, sha, rows, totals, text, points, recent):
         "repo": decomp["repo"],
         "headline": decomp["headline"],
         "totals": totals,
+        "source": source,
         "text": text,
         "units": units,
         "functions": functions,
@@ -255,9 +269,9 @@ def _payload(decomp, sha, rows, totals, text, points, recent):
     }
 
 
-def build_data(decomp, source: Path | None):
+def build_data(decomp, source: Path):
     if decomp["id"] == "lb1":
-        return from_lb1(decomp)
+        return from_lb1(decomp, source)
     kind = decomp["id"]
     rows, totals = READERS[kind](_report(kind, source))
     sha = _git(source, "rev-parse", "HEAD").strip()
@@ -271,6 +285,6 @@ def build_data(decomp, source: Path | None):
             new.sort(key=lambda address: -sizes[address])
             recent.append([after[0], after[1], len(new), sum(sizes[a] for a in new), new[:4]])
 
-
     history_rows = [[p[0], round(p[2], 3), round(p[3], 3), p[4]] for p in points]
-    return _payload(decomp, sha, rows, totals, _regions(rows), history_rows, recent[:-9:-1])
+    started = int(_git(source, "log", "--reverse", "--format=%ct").split(maxsplit=1)[0])
+    return _payload(decomp, sha, rows, totals, _source(source, started, history_rows, totals), _regions(rows), history_rows, recent[:-9:-1])

@@ -104,18 +104,13 @@ h1 .ink { fill: var(--bg); }
 .stats dt { font: 400 clamp(32px, 3.6vw, 46px)/1 var(--display); letter-spacing: var(--track); font-variant-numeric: tabular-nums; }
 .stats dd { margin: 8px 0 0; color: var(--dim); font-size: 13.5px; }
 .stats dd b { display: block; color: var(--ink); font-weight: 600; font-size: 14.5px; }
-.stats dd b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--c, var(--accent)); }
-.stats .m { --c: var(--good); } .stats .s { --c: var(--stub); } .stats .u { --c: var(--todo); }
 
 /* --- sections ------------------------------------------------------------ */
 section.block { padding-top: 84px; padding-bottom: 10px; }
-h2 { margin: 0 0 8px; font: 400 clamp(32px, 3.8vw, 48px)/1 var(--display); letter-spacing: var(--track); text-transform: uppercase; }
-h2 i { font-style: normal; color: var(--accent); }
-h2 + .panel, h2 + .counts { margin-top: 22px; }
+h2 { margin: 0 0 22px; font: 400 clamp(32px, 3.8vw, 48px)/1 var(--display); letter-spacing: var(--track); text-transform: uppercase; }
+h2:has(+ .sub) { margin-bottom: 8px; }
 .sub { margin: 0 0 22px; color: var(--dim); }
-.by-touch { display: none; }
-@media (hover: none) and (pointer: coarse) { .by-mouse { display: none; } .by-touch { display: inline; } }
-h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+h3 { margin: 0 0 12px; font: 600 15px/1.3 var(--sans); }
 
 /* --- the map ------------------------------------------------------------- */
 .mapbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; }
@@ -217,22 +212,18 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .btn.ghost:hover { border-color: var(--accent); box-shadow: none; }
 
 /* --- thanks ---------------------------------------------------------------- */
-.people { display: flex; flex-wrap: wrap; gap: 12px; }
+.people { display: flex; flex-wrap: wrap; gap: 18px 28px; }
 .people + .people { margin-top: 26px; }
-.people > * { display: flex; min-height: 60px; align-items: center; gap: 12px; min-width: 0; max-width: 100%; padding: 7px 20px 7px 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; color: var(--ink); }
-.people a:hover { border-color: var(--accent); text-decoration: none; }
-.people > div { padding-left: 20px; }
+.people > * { display: flex; min-height: 44px; align-items: center; gap: 12px; min-width: 0; max-width: 100%; color: var(--ink); }
+.people a:hover { color: var(--accent); text-decoration: none; }
 .people img { border-radius: 50%; background: var(--panel2); }
 .people b, .people small { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
 .people small { color: var(--dim); font-size: 13px; }
 
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.16, 1, .3, 1); }
-.reveal.in { opacity: 1; transform: none; }
-@media (scripting: none) { .reveal { opacity: 1; transform: none; } #demo { display: none; } }
+@media (scripting: none) { #demo { display: none; } }
 .err { margin: 40px auto; max-width: 620px; padding: 18px; border: 1px solid var(--red); border-radius: var(--r); }
 
 /* --- questions, and one function's source (app.js fills #detail) ----------- */
-.faq { padding-top: 4px; padding-bottom: 4px; }
 .faq details + details { border-top: 1px solid var(--line); }
 .faq summary { padding: 13px 0; font-weight: 700; cursor: pointer; }
 .faq summary:hover { color: var(--accent); }
@@ -329,7 +320,7 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .counts .panel { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 18px; }
 .counts svg { grid-row: 1 / 3; width: 64px; border-radius: 6px; }
-.counts h3 { margin: 0; font: 700 17px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.counts h3 { margin: 0; font: 700 17px/1.4 var(--sans); }
 .counts p { margin: 0; color: var(--dim); font-size: 14.5px; }
 .counts .full { fill: var(--accent); } .counts .part { fill: color-mix(in srgb, var(--accent) 42%, #0b1020); } .counts .none { fill: color-mix(in srgb, var(--accent) 9%, #0b1020); }
 @media (max-width: 1000px) {
@@ -370,8 +361,6 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
   .mapwrap { grid-template-columns: 1fr; }
   .tree { height: 340px; min-height: 0; }
   .two { grid-template-columns: minmax(0, 1fr); }
-  .stats { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
-  .stats div:nth-child(3) { border-left: 0; padding-left: 0; }
 }
 @media (max-width: 640px) {
   .wrap, .site-container { padding: 0 14px; }
@@ -383,6 +372,10 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
   .scene.gotham ~ .hero-in { padding-bottom: 250px; }
   .scene.hyperspace::before { display: none; }
   .key #gen, #chartday { margin-left: 0; }
+  .stats div { padding-right: 10px; }
+  .stats div + div { padding-left: 12px; }
+  .stats dt { font-size: 27px; }
+  .stats dd, .stats dd b { font-size: 12.5px; }
   .cards { grid-template-columns: 1fr; }
   .stage { height: min(62vh, 560px); min-height: 380px; }
   #view { display: flex; width: 100%; }
@@ -408,5 +401,4 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .scene * { animation: none !important; }
-  .reveal { opacity: 1; transform: none; }
 }

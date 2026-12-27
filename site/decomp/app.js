@@ -79,16 +79,18 @@
     $("#bar").innerHTML = `<u data-w="${N.exact.toFixed(2)}"></u><u data-w="${(N.similar - N.exact).toFixed(2)}"></u>`;
     $("#key").innerHTML = (done ? "" : `<span><i class="k-m"></i>identical <b>${N.exact.toFixed(2)}%</b></span><span><i class="k-s"></i>similar</span><span><i></i>to do</span>`) +
       `<span id="gen">updated ${esc(D.generated)} at <a href="${GH}/commit/${esc(D.sha)}">${esc(D.sha.slice(0, 7))}</a></span>`;
-    const partial = F.filter(f => f.st === "s"), files = new Set(F.filter(f => f.file).map(f => f.file)).size;
+    // the calendar days of the repository, not of the reader
+    const date = (t, year) => new Date(t * 1000).toLocaleDateString("en", { month: "short", day: "numeric", year, timeZone: "UTC" });
+    const { started, finished, lines, files } = D.source;
+    const days = Math.floor((finished || Date.now() / 1000) / 86400) - Math.floor(started / 86400);
     const stats = [
-      ["m", N.matched, "functions identical", done ? "all of them" : "of " + num(N.functions)],
-      ...(done ? [["m", N.bytes, "bytes of game code", "none left to match"]]
-        : [["s", partial.length, "written, not identical", num(partial.filter(f => f.p >= 95).length) + " of them at 95% or more"],
-          ["u", F.filter(f => f.st === "n").length, "to do", "not started, or nothing lines up yet"]]),
-      ["", files, "source files", kb(N.total) + " of game code"],
+      [days, days === 1 ? " day" : " days", finished ? "from first commit to 100%" : "since the first commit",
+        finished ? `${date(started)} to ${date(finished, "numeric")}` : `started ${date(started, "numeric")}`],
+      [lines, "", "lines of C and C++", `in ${num(files)} files`],
+      [N.matched, "", done ? "functions" : "functions identical", done ? "all identical" : "of " + num(N.functions)],
     ];
-    $("#stats").innerHTML = stats.map(s => `<div class="${s[0]}"><dt data-n="${s[1]}">${num(s[1])}</dt><dd><b>${s[2]}</b>${s[3]}</dd></div>`).join("");
-    $$("#stats dt").forEach((el, i) => count(el, +el.dataset.n, 1400, v => num(Math.round(v)), 120 * i));
+    $("#stats").innerHTML = stats.map(([n, unit, what, more]) => `<div><dt>${num(n)}${unit}</dt><dd><b>${what}</b>${more}</dd></div>`).join("");
+    $$("#stats dt").forEach((el, i) => count(el, stats[i][0], 1400, v => num(Math.round(v)) + stats[i][1], 120 * i));
   })();
 
   // the hero's numbers get a frame on screen before the maps and panels are built
@@ -523,7 +525,7 @@
     svg.attr("viewBox", `0 0 ${w} ${h}`);
     svg.append("defs").html(`<linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${pal.accent}" stop-opacity=".45"/><stop offset="1" stop-color="${pal.accent}" stop-opacity="0"/></linearGradient>`);
     svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(5)).join("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y).attr("y2", y);
-    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.min(8, w / 90)).tickFormat(d3.timeFormat("%b %-d")).tickSizeOuter(0));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickValues(x.ticks(Math.min(8, w / 90)).filter(t => +d3.timeDay(t) === +t)).tickFormat(d3.timeFormat("%b %-d")).tickSizeOuter(0));
     svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "%").tickSize(0).tickPadding(8)).select(".domain").remove();
     const X = d => x(d.t * 1000), curve = d3.curveMonotoneX;
     svg.append("path").attr("class", "area").attr("d", d3.area().x(X).y0(y(0)).y1(d => y(d.exact)).curve(curve)(hist));
@@ -560,14 +562,13 @@
       `<div><a href="${GH}/commit/${esc(sha)}">${when(t)}</a><small>${fns}${n > addrs.length ? ", …" : ""}</small></div></div>`;
   }).join("") || '<p class="sub">There is no history in this build.</p>';
 
-  // --- reveals, resize ----------------------------------------------------------------------------------
+  // --- growing bars, resize ----------------------------------------------------------------------------------
   const grow = el => $$("u[data-w]", el).forEach((u, i) => {
     u.style.width = u.dataset.w + "%";
     move(u, { width: ["0%", u.style.width] }, { duration: 900, delay: 40 * i, easing: EASE, fill: "backwards" });
   });
   let drawn = false;
   const seen = el => {
-    el.classList.add("in");
     grow(el);
     if (el.contains($("#chart")) && !drawn) {
       drawn = true;
@@ -576,7 +577,7 @@
     }
   };
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); seen(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-  $$(".reveal").forEach(el => io.observe(el));
+  $$(".grows").forEach(el => io.observe(el));
   const nav = $(".opensaga-header .sections"); // a strip that scrolls sideways on a phone: keep the current section's link in it
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;

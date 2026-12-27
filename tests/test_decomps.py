@@ -1,10 +1,12 @@
 """Verify how each repository's matching.json becomes progress data."""
 import io
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from scripts.decomps import build_data, read_lij1, read_saga, read_saga_pc, undecorate
+from scripts.decomps import _source, build_data, read_lij1, read_saga, read_saga_pc, undecorate
 
 
 class DecompsTest(unittest.TestCase):
@@ -67,12 +69,22 @@ class DecompsTest(unittest.TestCase):
             "history": [[86400, "a", 0, 0, 0], [90000, "b", 1, 10, 0], [200000, "c", 1, 30, 0]],
             "recent": [[200000, "c", 5, "someone", [], 1, 30, [4096]]],
         }
-        with patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(report).encode())):
-            data = build_data({"id": "lb1", "repo": "wasdhjklxyz/lb1", "headline": "exact"}, None)
+        with patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(report).encode())), tempfile.TemporaryDirectory() as tree:
+            (Path(tree) / "src/game").mkdir(parents=True)
+            (Path(tree) / "src/game/a.cpp").write_text("int a;\nint b;\n")
+            (Path(tree) / "src/notes.md").write_text("no code\n")
+            data = build_data({"id": "lb1", "repo": "wasdhjklxyz/lb1", "headline": "exact"}, Path(tree))
         self.assertEqual(data["functions"], [[4096, 30, "m", "f()", 0], [4128, 10, "n", "FUN_00001020"]])
         self.assertEqual((data["totals"]["exact"], data["totals"]["functions"], data["sha"]), (75, 2, "abc"))
         self.assertEqual(data["history"], [[90000, None, 25, 1], [200000, None, 75, 1]])  # the last of each day
+        self.assertEqual(data["source"], {"started": 86400, "finished": None, "files": 1, "lines": 2})
         self.assertEqual(data["recent"], [[200000, "c", 1, 30, [4096]]])
+
+    def test_a_finished_game_ends_on_its_first_complete_day(self):
+        points = [[1, 50, 50, 1], [2, 100, 100, 2], [3, 100, 100, 2]]
+        with tempfile.TemporaryDirectory() as tree:
+            self.assertEqual(_source(Path(tree), 0, points, {"matched": 2, "functions": 2})["finished"], 2)
+            self.assertIsNone(_source(Path(tree), 0, points, {"matched": 2, "functions": 3})["finished"])
 
     def test_undecorate(self):
         for symbol, name in (

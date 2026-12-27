@@ -27,7 +27,7 @@
     <p class="game"><!--__TITLE__--></p>
     <div class="meter">
       <p class="amount"><span class="pct"><span class="num"><span id="pct">__HEADLINE__</span><i aria-hidden="true">__HEADLINE__</i></span>%</span> __LABEL__</p>
-      <div class="bar reveal" id="bar" role="img" aria-label="Progress"></div>
+      <div class="bar grows" id="bar" role="img" aria-label="Progress"></div>
       <div class="key" id="key"></div>
     </div>
     <!--__PLAY_BUTTON__-->
@@ -39,9 +39,8 @@
 <div class="wrap"><dl class="stats" id="stats"></dl></div>
 
 <section class="block wrap" id="map">
-  <h2 class="reveal">The <i>map</i></h2>
-  <p class="sub reveal">Every function of the game. <span class="by-mouse">Scroll to zoom, drag to pan, click one to pin it and read its source.</span><span class="by-touch">Pinch to zoom, then drag to pan. Tap one to pin it and read its source.</span></p>
-  <div class="mapbar reveal">
+  <h2>The map</h2>
+  <div class="mapbar">
     <div class="seg" id="view" role="group" aria-label="Map view">
       <span class="pill"></span>
       <button type="button" data-v="addr" class="on" aria-pressed="true">Address map</button>
@@ -51,7 +50,7 @@
     <label class="chk"><input type="checkbox" id="labels" checked> Labels</label>
     <div class="zoom"><button type="button" id="zo" aria-label="Zoom out">−</button><button type="button" id="zi" aria-label="Zoom in">+</button><button type="button" id="zr">Reset</button></div>
   </div>
-  <div class="mapwrap reveal">
+  <div class="mapwrap">
     <div>
       <div class="stage" id="stage">
         <canvas id="cv"></canvas>
@@ -71,12 +70,11 @@
 </section>
 
 <section class="block wrap" id="progress">
-  <h2 class="reveal">The <i>climb</i></h2>
-  <p class="sub reveal">Share of the game's code over time, and where it lives. Click a folder to see it on the map.</p>
-  <div class="panel reveal"><h3>Over time, % of the code</h3><svg id="chart" role="img" aria-label="Progress over time"></svg><div class="key" id="chartkey"></div></div>
+  <h2>The climb</h2>
+  <div class="panel grows"><h3>Over time, % of the code</h3><svg id="chart" role="img" aria-label="Progress over time"></svg><div class="key" id="chartkey"></div></div>
   <div class="two">
-    <div class="panel reveal"><h3>By folder</h3><div id="libs"></div></div>
-    <div class="panel reveal"><h3>Recently matched</h3><div id="recent"></div></div>
+    <div class="panel grows"><h3>By folder</h3><div id="libs"></div></div>
+    <div class="panel"><h3>Recently matched</h3><div id="recent"></div></div>
   </div>
 </section>
 

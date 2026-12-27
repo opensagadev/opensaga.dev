@@ -25,10 +25,18 @@ def fetch_lij1():
     return path
 
 
+def fetch_lb1():
+    """Only its newest source, to count the lines; the rest comes from lb1.dev."""
+    path = ROOT / 'build/lb1'
+    shutil.rmtree(path, ignore_errors=True)
+    run('git', 'clone', '--quiet', '--depth=1', 'https://github.com/wasdhjklxyz/lb1', str(path))
+    return path
+
+
 def assemble(saga: Path, output: Path, *, skip_wasm=False):
     output.mkdir(parents=True, exist_ok=True)
-    sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc', 'lij1': fetch_lij1()}
-    data = {decomp['id']: build_data(decomp, sources.get(decomp['id'])) for decomp in load_decomps()}
+    sources = {'saga': saga, 'saga-pc': ROOT / 'vendor/saga-pc', 'lb1': fetch_lb1(), 'lij1': fetch_lij1()}
+    data = {decomp['id']: build_data(decomp, sources[decomp['id']]) for decomp in load_decomps()}
     generate_site(output, data)
     assets = output / 'assets'
     assets.mkdir(exist_ok=True)
