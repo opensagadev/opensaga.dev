@@ -116,8 +116,8 @@ owns files, directories, temporary staging, and thread scheduling.
 ## Decompilations
 
 `site/projects.json` lists all projects in the front page's order, grouped into
-decompilations, recompilations and tools. An entry with `external` links to its
-repository; one with neither that nor `headline` or `page` is announced without a link. To give a decompilation a page here:
+decompilations, recompilations and tools. An entry with neither `headline` nor `page` is
+announced without a link. To give a decompilation a page here:
 
 1. Nothing to do for the repository: the build clones `opensagadev/<id>`. Only saga and saga-pc are submodules.
 2. Add a reader for its report to `READERS` in `scripts/decomps.py`, and its files to `REPORT`. For a game made from

@@ -71,8 +71,7 @@ class PagesTest(unittest.TestCase):
                 self.assertEqual(home.count("<b>100.00%</b><span>identical</span>"), 2)
         cards = home[home.index('id="decomp"'):]
         order = [cards.index(text) for text in ('href="./saga-pc/"', 'href="./lb1/"', 'href="./lij1/"', 'href="./lij2/"', 'href="./lsw2/"', 'href="./bionicle/"', 'href="./saga/"',
-                                                'href="./saga64/"', 'href="./nudat/"', 'href="./nusave/"',
-                                                'href="https://github.com/opensagadev/decomp-tools"')]
+                                                'href="./saga64/"', 'href="./nudat/"', 'href="./nusave/"')]
         self.assertEqual(order, sorted(order))
 
     def test_a_project_that_is_only_announced_has_no_link(self):

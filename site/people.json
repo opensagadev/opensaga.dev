@@ -67,24 +67,5 @@
     "Fabus1184": 6965,
     "Codex": 2373,
     "Claude": 166
-  },
-  "decomp-tools": {
-    "Claude": 52666,
-    "Codex": 3346,
-    "wasdhjklxyz": 0,
-    "Fabus1184": 0,
-    "Dayvoknix": 0,
-    "enteryournamehere": 0,
-    "harrisonfishco": 0,
-    "ichxorya": 0,
-    "jay23606": 0,
-    "codeshaunted": 0
-  },
-  "decomp-template-msvc": {
-    "Claude": 3555,
-    "Fabus1184": 0,
-    "harrisonfishco": 0,
-    "wasdhjklxyz": 0,
-    "Dayvoknix": 0
   }
 }
