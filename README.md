@@ -7,8 +7,9 @@ and record the exact revisions in `build-info.json`.
 
 | Route | Application | Input |
 | --- | --- | --- |
-| `/` | Landing page and project FAQ | Saga's committed matching metrics |
+| `/` | Landing page with the progress of every game, and FAQ | Each game's committed matching metrics |
 | `/progress/` | Interactive Saga decompilation statistics | `vendor/saga/matching.json` |
+| `/progress/<id>/` | The same explorer for every other game | `matching.json` of `opensagadev/<id>`; lb1's own `tools/progress.py` |
 | `/play/` | Experimental Saga WebAssembly player | Bazel build and your own Android OBB |
 | `/nudat/` | nudat archive explorer | Rust library built to WASM and your local DAT/OBB |
 | `/nusave/` | nusave save editor | Rust library built to WASM and your local PC/Android save |
@@ -75,6 +76,15 @@ No original game assets or reference binaries are required to build the site.
 For a quick layout preview, use `npm run build:preview`, then `npm run serve`;
 that preview deliberately omits application binaries. To use a working Saga
 checkout locally: `python3 scripts/build.py --saga ../saga`.
+
+## Games
+
+`site/decomps.json` lists the games in the order of the page. The build clones the
+newest `main` of every game but Saga into `build/<id>`, and `scripts/decomps.py`
+reads its progress. A game made from the shared Windows template needs only an
+entry in the list, and its id in `tests/test_build.py`. A game that shows no
+program sections in its report leaves that strip out of the address map.
+A daily build picks up progress of games that do not notify this repository.
 
 ## Shared design and new applications
 

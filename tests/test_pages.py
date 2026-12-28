@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from urllib.parse import urlsplit
@@ -52,13 +53,19 @@ class PagesTest(unittest.TestCase):
 
     def generate(self):
         self.report_path.write_text(json.dumps(self.report), encoding="utf-8")
-        generate_site(self.report_path, self.output, 512, 512)
+        rows = [
+            [8192, 256, "m", "windows_function", "src/example.cpp", 100],
+            [8448, 128, "n", "unwritten_function", None, 0],
+            [8576, 128, "l", "library_function", None, 0],
+        ]
+        totals = {"similar": 66.67, "exact": 66.67, "matched": 1, "functions": 2}
+        generate_site(self.report_path, self.output, 512, 512, {"saga-pc": (rows, totals)})
         assets = self.output.parent / "assets"
         assets.mkdir(exist_ok=True)
         (assets / "d3.min.js").write_text("// test fixture")
         return {
             name: (self.output.parent / name).read_text(encoding="utf-8")
-            for name in ("index.html", "progress/index.html", "play/index.html", "nudat/index.html", "nusave/index.html")
+            for name in ("index.html", "progress/index.html", "progress/saga-pc/index.html", "play/index.html", "nudat/index.html", "nusave/index.html")
         }
 
     def test_nudat_uses_shared_shell_and_owns_its_worker(self):
@@ -87,11 +94,29 @@ class PagesTest(unittest.TestCase):
             with self.subTest(percent=percent):
                 self.report["measures"]["fuzzy_match_percent"] = percent
                 home = self.generate()["index.html"]
-                bars = [attrs for tag, attrs in PageElements(home).elements if tag == "progress"]
-                self.assertEqual(len(bars), 1)
-                self.assertEqual(bars[0]["value"], expected)
-                self.assertEqual(bars[0]["max"], "100")
+                bars = [attrs for tag, attrs in PageElements(home).elements if attrs.get("class") == "split-progress"]
+                self.assertEqual([bar["id"] for bar in bars], ["saga-progress", "saga-pc-progress"])
+                self.assertEqual(bars[0]["style"], f"--similar: {expected}%; --exact: 7.25%")
                 self.assertIn(f"{expected}%", home)
+
+    def test_unfinished_game_never_shows_100_percent(self):
+        self.report["measures"]["fuzzy_match_percent"] = 99.999
+        self.assertIn('--similar: 99.99%', self.generate()["index.html"])
+
+    def test_every_game_has_its_own_explorer(self):
+        pages = self.generate()
+        page = pages["progress/saga-pc/index.html"]
+        payload = json.loads(re.search(r"const data = (.*);\n", page)[1])
+        self.assertEqual({f["n"]: f["p"] for f in payload["functions"]},
+                         {"windows_function": 100, "unwritten_function": 0, "library_function": None})
+        self.assertEqual(payload["units"], ["example.cpp"])
+        self.assertEqual((payload["textStart"], payload["textSize"]), (8192, 512))
+        self.assertNotIn("report_only_function", page)
+        self.assertIn('new URL("../../play/", location.href)', page)
+        for name, current in (("progress/index.html", "../progress/"), ("progress/saga-pc/index.html", "../../progress/saga-pc/")):
+            games = [attrs["href"] for tag, attrs in PageElements(pages[name]).elements
+                     if tag == "a" and attrs.get("aria-current") == "true"]
+            self.assertEqual(games, [current])
 
     def test_separates_home_progress_and_player(self):
         pages = self.generate()
@@ -138,16 +163,16 @@ class PagesTest(unittest.TestCase):
                                      for tag, attrs in elements), 1)
                 stylesheets = [attrs["href"] for tag, attrs in elements
                                if tag == "link" and attrs.get("rel") == "stylesheet"]
-                expected_css = "./site.css" if name == "index.html" else "../site.css"
+                root = "../" * name.count("/") or "./"
+                expected_css = root + "site.css"
                 self.assertEqual(stylesheets, [expected_css])
                 icons = [attrs["href"] for tag, attrs in elements
                          if tag == "link" and attrs.get("rel") == "icon"]
-                root = "./" if name == "index.html" else "../"
                 self.assertEqual(icons, [root + "favicon.png", root + "favicon.svg"])
                 self.assertNotIn("@tailwindcss/browser", html)
                 active = [attrs["href"] for tag, attrs in elements
                           if tag == "a" and attrs.get("aria-current") == "page"]
-                expected_active = ["./"] if name == "index.html" else ["../" + name.split("/")[0] + "/"]
+                expected_active = ["./"] if name == "index.html" else [root + name.split("/")[0] + "/"]
                 self.assertEqual(active, expected_active)
                 for tag, attrs in elements:
                     for attr in ("href", "src"):
