@@ -5,6 +5,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # The other games do not notify this repository when their progress changes
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
   contents: read

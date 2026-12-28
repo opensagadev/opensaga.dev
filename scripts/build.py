@@ -5,7 +5,9 @@ import argparse
 import json
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from decomps import read
 from pages import generate_site
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,9 +17,22 @@ def run(*args, cwd=ROOT):
     subprocess.run(args, cwd=cwd, check=True)
 
 
+def clone(name):
+    """The newest state of a decompilation. No submodule: its own ones would come along with every recursive checkout."""
+    path = ROOT / 'build' / name
+    shutil.rmtree(path, ignore_errors=True)
+    run('git', 'clone', '--quiet', '--depth=1', f'https://github.com/opensagadev/{name}', str(path))
+    run('git', 'submodule', '--quiet', 'update', '--init', '--depth=1', 'tools/decomp-tools', cwd=path)
+    return path
+
+
 def assemble(saga: Path, output: Path, *, skip_wasm=False):
     output.mkdir(parents=True, exist_ok=True)
-    generate_site(saga / 'matching.json', output / 'index.html', 128 * 512, 512)
+    decomps = [decomp for decomp in json.loads((ROOT / 'site/decomps.json').read_text(encoding='utf-8')) if decomp['id'] != 'saga']
+    with ThreadPoolExecutor() as pool:
+        sources = dict(zip([decomp['id'] for decomp in decomps], pool.map(clone, [decomp['id'] for decomp in decomps])))
+    games = {decomp['id']: read(decomp, sources[decomp['id']]) for decomp in decomps}
+    generate_site(saga / 'matching.json', output / 'index.html', 128 * 512, 512, games)
     assets = output / 'assets'
     assets.mkdir(exist_ok=True)
     shutil.copyfile(ROOT / 'node_modules/d3/dist/d3.min.js', assets / 'd3.min.js')
@@ -37,9 +52,9 @@ def assemble(saga: Path, output: Path, *, skip_wasm=False):
             shutil.copyfile(wasm / name, output / 'play' / name)
         for name in ['nudat', 'nusave']:
             shutil.copytree(ROOT / 'build' / name, output / name / 'pkg', dirs_exist_ok=True)
+    sources.update({name: ROOT / 'vendor' / name for name in ['saga', 'nudat', 'nusave']})
     versions = {}
-    for name in ['saga', 'nudat', 'nusave']:
-        path = ROOT / 'vendor' / name
+    for name, path in sources.items():
         versions[name] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=path, text=True).strip()
     (output / 'build-info.json').write_text(json.dumps({'sources': versions, 'wasm': not skip_wasm}, indent=2) + '\n')
     (output / 'CNAME').write_text('opensaga.dev\n')

@@ -1,0 +1,9 @@
+[
+  {"id": "saga", "short": "The Complete Saga (Android)", "title": "LEGO® Star Wars™: The Complete Saga", "build": "Android x86"},
+  {"id": "saga-pc", "short": "The Complete Saga (Windows)", "title": "LEGO® Star Wars™: The Complete Saga", "build": "Windows"},
+  {"id": "lb1", "short": "Batman", "title": "LEGO® Batman™: The Videogame", "build": "Windows"},
+  {"id": "lij1", "short": "Indiana Jones", "title": "LEGO® Indiana Jones™: The Original Adventures", "build": "Windows"},
+  {"id": "lij2", "short": "Indiana Jones 2", "title": "LEGO® Indiana Jones™ 2: The Adventure Continues", "build": "Windows"},
+  {"id": "lsw2", "short": "Star Wars II", "title": "LEGO® Star Wars™ II: The Original Trilogy", "build": "Windows"},
+  {"id": "bionicle", "short": "BIONICLE Heroes", "title": "BIONICLE® Heroes", "build": "Windows"}
+]

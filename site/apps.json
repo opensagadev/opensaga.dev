@@ -3,7 +3,7 @@
     "id": "home",
     "route": "",
     "label": "Home",
-    "title": "Completing The Saga"
+    "title": "Decompiling the classic LEGO games"
   },
   {
     "id": "play",
@@ -15,7 +15,7 @@
     "id": "progress",
     "route": "progress/",
     "label": "Progress",
-    "title": "Saga progress"
+    "title": "Decompilation progress"
   },
   {
     "id": "nudat",

@@ -103,11 +103,14 @@ input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent);
 .app-card p { margin: 0; font-size: 14px; color: var(--muted); }
 .app-card > span { color: var(--muted); }
 .home-hero { padding-block: 18px; }
-.home-hero .site-title { font-size: clamp(32px, 4vw, 42px); max-width: 680px; }
+.home-hero .site-title { font-size: clamp(32px, 4vw, 42px); max-width: 680px; text-wrap: balance; }
 .home-hero .primary-button { min-height: 44px; padding: 10px 20px; font-size: 15px; }
 .home-progress { margin-top: 28px; padding-block: 16px; border-top: 1px solid var(--ui-border); border-bottom: 1px solid var(--ui-border); }
 .home-progress-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; font-size: 13px; }
 .home-progress-heading span { font: 600 18px var(--mono); color: var(--accent); }
+.site-subtitle + .home-progress { margin-top: 16px; }
+.home-progress + .home-progress { margin-top: 0; border-top: 0; }
+.home-progress-links { display: flex; gap: 20px; margin-top: 10px; font-size: 14px; }
 /* Application workspaces sit directly on the page, with room for their content. */
 .application-workspace { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .application-workspace > .workspace-header { padding: 0 0 20px; border: 0; }
@@ -124,6 +127,10 @@ input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent);
 .progress-metrics dt { color: var(--muted); font-size: 11px; font-weight: 600; }
 .progress-metrics dd { margin: 5px 0 0; font-size: 24px; font-weight: 600; line-height: 1.35; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .progress-metrics small { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; }
+.report-games { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 20px; padding: 8px; background: var(--surface-alt); border-radius: 8px; }
+.report-games a { padding: 7px 12px; border-radius: 3px; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.4; text-decoration: none; }
+.report-games a:hover { color: var(--text); }
+.report-games a[aria-current] { color: var(--text); background: var(--surface); box-shadow: 0 1px 3px #0001; }
 #fuzzy-stat { color: var(--text); }
 #code-stat { color: var(--text); }
 #function-stat { font-size: 21px; padding-top: 4px; }

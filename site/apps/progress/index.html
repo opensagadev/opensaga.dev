@@ -6,26 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="darkreader-lock">
     <meta name="description"
-        content="Explore live LEGO&reg; Star Wars: The Complete Saga decompilation progress.">
+        content="Explore live decompilation progress for __TITLE__.">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
     <meta property="og:type" content="website">
     <meta property="og:title" content="opensaga | Decompilation Progress">
-    <meta property="og:description" content="Explore live decompilation progress for LEGO&reg; Star Wars: The Complete Saga.">
+    <meta property="og:description" content="Explore live decompilation progress for __TITLE__.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="opensaga | Decompilation Progress">
-    <meta name="twitter:description" content="Explore live decompilation progress for LEGO&reg; Star Wars: The Complete Saga.">
+    <meta name="twitter:description" content="Explore live decompilation progress for __TITLE__.">
     <title>opensaga | Decompilation Progress</title>
     <script>
         if (new URLSearchParams(location.search).has("obb")) {
-            const player = new URL("../play/", location.href);
+            const player = new URL("__ROOT__play/", location.href);
             player.search = location.search;
             player.hash = location.hash;
             location.replace(player);
         }
     </script>
-    <script src="../assets/d3.min.js"></script>
+    <script src="__ROOT__assets/d3.min.js"></script>
     <!--__HEAD__-->
 </head>
 
@@ -35,12 +35,15 @@
         <main id="progress" class="site-content">
             <section class="site-container progress-overview" aria-labelledby="progress-title">
                 <h1 id="progress-title" class="site-title">Decompilation progress</h1>
-                <p class="site-intro">Matching results for the Android x86 build of The Complete Saga.</p>
+                <p class="site-intro">Matching results for the __BUILD__ build of <a href="__REPOSITORY__" target="_blank" rel="noopener noreferrer" class="site-link">__TITLE__</a>.</p>
+                <nav class="report-games" aria-label="Games">
+                    <!--__GAMES__-->
+                </nav>
                 <dl class="progress-metrics">
                     <div><dt>Code similarity</dt><dd id="fuzzy-stat">-</dd><small>Weighted instruction match</small></div>
                     <div><dt>Exact code</dt><dd id="code-stat">-</dd><small>Byte-for-byte matching code</small></div>
                     <div><dt>Matched functions</dt><dd id="function-stat">-</dd><small>Fully matching / total</small></div>
-                    <div><dt>Build units</dt><dd id="unit-stat">-</dd><small>Source compilation units</small></div>
+                    <div><dt>__UNIT_LABEL__</dt><dd id="unit-stat">-</dd><small>__UNIT_NOTE__</small></div>
                 </dl>
                 <progress id="overall-progress" class="site-progress" max="100" value="0"
                     aria-label="Overall decompilation progress"></progress>
@@ -72,8 +75,8 @@
                             <canvas id="map-canvas" class="map-layer" aria-hidden="true"></canvas>
                             <svg id="binary-map" class="map-layer" role="img" aria-labelledby="map-title map-desc">
                                 <title id="map-title">Original binary matching by virtual address</title>
-                                <desc id="map-desc">Allocated ELF sections and a folded text-section map
-                                    colored by function matching percentage, with unit outlines.</desc>
+                                <desc id="map-desc">A folded text-section map colored by function matching
+                                    percentage, with unit outlines, below the program sections if they are known.</desc>
                             </svg>
                         </div>
                     </div>
@@ -117,10 +120,12 @@
     <script>
         const data = /*__DATA__*/;
         document.getElementById("overall-progress").value = data.metrics.fuzzyMatchPercent;
-        document.getElementById("fuzzy-stat").textContent = `${data.metrics.fuzzyMatchPercent.toFixed(2)}%`;
-        document.getElementById("code-stat").textContent = `${data.metrics.matchedCodePercent.toFixed(2)}%`;
+        // Only what is complete may say 100.
+        const formatPercent = value => `${(value >= 100 ? value : Math.min(value, 99.99)).toFixed(2)}%`;
+        document.getElementById("fuzzy-stat").textContent = formatPercent(data.metrics.fuzzyMatchPercent);
+        document.getElementById("code-stat").textContent = formatPercent(data.metrics.matchedCodePercent);
         document.getElementById("function-stat").textContent = `${data.metrics.matchedFunctions.toLocaleString()} / ${data.metrics.totalFunctions.toLocaleString()}`;
-        document.getElementById("unit-stat").textContent = data.metrics.bazelUnits.toLocaleString();
+        document.getElementById("unit-stat").textContent = data.metrics.units.toLocaleString();
         const unitVisibility = new Uint8Array(data.units.length);
         unitVisibility.fill(1);
         const base = d3.select("#map-base");
@@ -146,7 +151,7 @@
         const plotWidth = width - left - right;
         const sectionY = 34;
         const sectionHeight = 48;
-        const bitmapY = 126;
+        const bitmapY = data.sections.length ? 126 : 36;
         const minimumRowHeight = 14;
         const minimumRowBytes = 0x8 * 1024;
         const bottomPadding = 36;
@@ -192,29 +197,32 @@
             .append("rect").attr("x", left).attr("y", bitmapY)
             .attr("width", plotWidth).attr("height", bitmapHeight);
 
-        const sectionStart = d3.min(data.sections, d => d.a);
-        const sectionEnd = d3.max(data.sections, d => d.a + d.s);
-        const sectionScale = d3.scaleLinear().domain([sectionStart, sectionEnd])
-            .range([left, left + plotWidth]);
-        const sectionColors = {
-            exec: "#4c78a8", read: "#72b7b2",
-            write: "#f58518", nobits: "#9d9da1"
-        };
-        base.append("text").attr("class", "axis-label").attr("x", left)
-            .attr("y", 20).text("Allocated ELF sections by virtual address");
-        base.append("g").selectAll("rect").data(data.sections).join("rect")
-            .attr("x", d => sectionScale(d.a)).attr("y", sectionY)
-            .attr("width", d => Math.max(.5, sectionScale(d.a + d.s) - sectionScale(d.a)))
-            .attr("height", sectionHeight).attr("fill", d => sectionColors[d.k])
-            .attr("stroke", "var(--page)").attr("stroke-width", .7);
-        base.append("g").selectAll("text").data(data.sections.filter(d =>
-            sectionScale(d.a + d.s) - sectionScale(d.a) > 38)).join("text")
-            .attr("class", "section-label").attr("text-anchor", "middle")
-            .attr("x", d => (sectionScale(d.a) + sectionScale(d.a + d.s)) / 2)
-            .attr("y", sectionY + sectionHeight / 2 + 4).text(d => d.n);
-        base.append("text").attr("class", "axis-label address-label").attr("x", left)
-            .attr("y", sectionY + sectionHeight + 16)
-            .text(`0x${sectionStart.toString(16)} → 0x${sectionEnd.toString(16)}`);
+        function renderSections() {
+            const sectionStart = d3.min(data.sections, d => d.a);
+            const sectionEnd = d3.max(data.sections, d => d.a + d.s);
+            const sectionScale = d3.scaleLinear().domain([sectionStart, sectionEnd])
+                .range([left, left + plotWidth]);
+            const sectionColors = {
+                exec: "#4c78a8", read: "#72b7b2",
+                write: "#f58518", nobits: "#9d9da1"
+            };
+            base.append("text").attr("class", "axis-label").attr("x", left)
+                .attr("y", 20).text("Allocated ELF sections by virtual address");
+            base.append("g").selectAll("rect").data(data.sections).join("rect")
+                .attr("x", d => sectionScale(d.a)).attr("y", sectionY)
+                .attr("width", d => Math.max(.5, sectionScale(d.a + d.s) - sectionScale(d.a)))
+                .attr("height", sectionHeight).attr("fill", d => sectionColors[d.k])
+                .attr("stroke", "var(--page)").attr("stroke-width", .7);
+            base.append("g").selectAll("text").data(data.sections.filter(d =>
+                sectionScale(d.a + d.s) - sectionScale(d.a) > 38)).join("text")
+                .attr("class", "section-label").attr("text-anchor", "middle")
+                .attr("x", d => (sectionScale(d.a) + sectionScale(d.a + d.s)) / 2)
+                .attr("y", sectionY + sectionHeight / 2 + 4).text(d => d.n);
+            base.append("text").attr("class", "axis-label address-label").attr("x", left)
+                .attr("y", sectionY + sectionHeight + 16)
+                .text(`0x${sectionStart.toString(16)} → 0x${sectionEnd.toString(16)}`);
+        }
+        if (data.sections.length) renderSections();
 
         const layoutLabel = base.append("text")
             .attr("class", "axis-label address-label").attr("x", left)
@@ -442,7 +450,7 @@
                 { label: "Size", value: `${f.s.toLocaleString()} bytes` },
                 {
                     label: "Match", value: f.x ? "ambiguous duplicate name" :
-                        (f.p === null ? "not scored" : `${f.p.toFixed(2)}%`)
+                        (f.p === null ? "not scored" : formatPercent(f.p))
                 },
                 { label: "Symbol", value: f.r }
             ]);
