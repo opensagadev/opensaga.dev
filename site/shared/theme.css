@@ -110,17 +110,12 @@ input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent);
 .home-progress { margin-top: 28px; padding-block: 16px; border-top: 1px solid var(--ui-border); border-bottom: 1px solid var(--ui-border); }
 .home-progress-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; font-size: 13px; }
 .home-progress-heading h3 { margin: 0; font-size: 13px; font-weight: 400; }
-.home-progress-heading strong { font: 600 18px var(--mono); color: var(--accent); }
+.home-progress-heading span { font: 600 18px var(--mono); color: var(--accent); }
 /* One bar: the exact part of the code, then the part that is only similar. */
 .split-progress { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--exact), var(--accent-similar) var(--exact) var(--similar), var(--ui-border) var(--similar)); }
-.progress-key { margin: 0; white-space: nowrap; }
-.progress-key::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 2px; background: var(--accent); }
-.progress-key-similar::before { background: var(--accent-similar); }
 .site-subtitle + .home-progress { margin-top: 16px; }
 .home-progress + .home-progress { margin-top: 0; border-top: 0; }
-.home-progress-links .progress-key { margin-left: auto; }
-.home-progress-links strong { font: 600 14px var(--mono); color: var(--text); }
-.home-progress-links { display: flex; align-items: baseline; gap: 20px; margin-top: 10px; font-size: 14px; }
+.home-progress-links { display: flex; gap: 20px; margin-top: 10px; font-size: 14px; }
 /* Application workspaces sit directly on the page, with room for their content. */
 .application-workspace { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .application-workspace > .workspace-header { padding: 0 0 20px; border: 0; }
