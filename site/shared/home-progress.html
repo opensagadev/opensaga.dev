@@ -1,11 +1,12 @@
         <div class="home-progress">
           <div class="home-progress-heading">
-            <label for="__ID__-progress">__TITLE__</label>
-            <span class="tabular-nums">__PERCENT__%</span>
+            <h3>__TITLE__</h3>
+            <p class="progress-key progress-key-similar"><strong>__SIMILAR__%</strong> similar</p>
           </div>
-          <progress class="site-progress" id="__ID__-progress" max="100" value="__PERCENT__">__PERCENT__%</progress>
+          <div class="split-progress" id="__ID__-progress" role="img" aria-label="__SIMILAR__% similar, __EXACT__% exact" style="--similar: __SIMILAR__%; --exact: __EXACT__%"></div>
           <div class="home-progress-links">
             <a href="./__ROUTE__" class="site-link">View details</a>
             <a href="https://github.com/opensagadev/__ID__" target="_blank" rel="noopener noreferrer" class="site-link">Source code</a>
+            <p class="progress-key progress-key-exact"><strong>__EXACT__%</strong> exact</p>
           </div>
         </div>

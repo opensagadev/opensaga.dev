@@ -246,10 +246,12 @@ def render_home_progress(decomps, payloads):
     blocks = []
     for decomp in decomps:
         block = template
+        metrics = payloads[decomp["id"]]["metrics"]
         for name, value in (
             ("ID", decomp["id"]),
             ("TITLE", escape(home_title(decomp, decomps))),
-            ("PERCENT", format_percent(payloads[decomp["id"]]["metrics"]["fuzzyMatchPercent"])),
+            ("SIMILAR", format_percent(metrics["fuzzyMatchPercent"])),
+            ("EXACT", format_percent(metrics["matchedCodePercent"])),
             ("ROUTE", progress_route(decomp)),
         ):
             block = block.replace(f"__{name}__", value)

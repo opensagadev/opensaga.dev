@@ -94,15 +94,14 @@ class PagesTest(unittest.TestCase):
             with self.subTest(percent=percent):
                 self.report["measures"]["fuzzy_match_percent"] = percent
                 home = self.generate()["index.html"]
-                bars = [attrs for tag, attrs in PageElements(home).elements if tag == "progress"]
+                bars = [attrs for tag, attrs in PageElements(home).elements if attrs.get("class") == "split-progress"]
                 self.assertEqual([bar["id"] for bar in bars], ["saga-progress", "saga-pc-progress"])
-                self.assertEqual(bars[0]["value"], expected)
-                self.assertEqual(bars[0]["max"], "100")
+                self.assertEqual(bars[0]["style"], f"--similar: {expected}%; --exact: 7.25%")
                 self.assertIn(f"{expected}%", home)
 
     def test_unfinished_game_never_shows_100_percent(self):
         self.report["measures"]["fuzzy_match_percent"] = 99.999
-        self.assertIn('value="99.99"', self.generate()["index.html"])
+        self.assertIn('--similar: 99.99%', self.generate()["index.html"])
 
     def test_every_game_has_its_own_explorer(self):
         pages = self.generate()
