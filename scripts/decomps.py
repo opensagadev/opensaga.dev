@@ -24,7 +24,7 @@ from pathlib import Path
 
 SOURCE_FILES = {".c", ".cc", ".cpp", ".h", ".hpp", ".inl"}
 # What a decompilation's progress is made of
-REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("matching.json", "src", "config"), "lsw2": ("matching.json",), "bionicle": ("matching.json",)}
+REPORT = {"saga": ("matching.json",), "saga-pc": ("matching.json",), "lij1": ("matching.json", "src", "config"), "lsw2": ("matching.json",), "bionicle": ("matching.json",), "lij2": ("matching.json",)}
 SHARED_TOOLS = "tools/decomp-tools"  # a submodule with what the tools of the games share
 # Before lij1 had a matching.json, its own tools/progress.py worked the state out from the annotations in src/
 LIJ1_REPORT = """
@@ -153,7 +153,7 @@ def _totals(rows, total=None):
     }
 
 
-READERS = {"saga": read_saga, "saga-pc": read_saga_pc, "lij1": read_lij1, "lsw2": read_template, "bionicle": read_template}
+READERS = {"saga": read_saga, "saga-pc": read_saga_pc, "lij1": read_lij1, "lsw2": read_template, "bionicle": read_template, "lij2": read_template}
 
 
 def _git(source, *args):

@@ -15,6 +15,8 @@
 .scene.dunes { background: linear-gradient(180deg, #02040c 0%, #081233 34%, #23235a 56%, #6d3f6c 74%, #c96b50 88%, #e08a52 100%); }
 .scene.jungle { background: linear-gradient(180deg, #030806 0%, #0c1d17 30%, #3a4426 56%, #9a7430 78%, #e0a94f 100%); }
 .scene.tundra { background: linear-gradient(180deg, #03080e, #050f18); }
+.scene.depot { background: linear-gradient(180deg, #030402, #0a0d05); }
+.backdrop .mote { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #f4f8c4; opacity: 0; will-change: transform, opacity; }
 .backdrop .outside { position: absolute; overflow: hidden; }
 .backdrop .snow { position: absolute; pointer-events: none; will-change: transform; }
 .scene.island { background: linear-gradient(180deg, #050208 0%, #1c0a18 34%, #4a1522 60%, #94301f 80%, #d9622f 100%); }

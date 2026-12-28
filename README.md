@@ -11,7 +11,7 @@ and record the exact revisions in `build-info.json`.
 | `/` | Front page: every project by group, and the FAQ | `site/projects.json` and the data below |
 | `/saga/`, `/saga-pc/` | Page of each decompilation; saga's has the WebAssembly player | Its committed `matching.json` and that file's git history; for the player a Bazel build and your own Android OBB |
 | `/lij1/` | The same page for LIJ1 | Its `matching.json`, or what its `tools/progress.py` counted before it had one, in a clone made by the build |
-| `/lsw2/`, `/bionicle/` | The same page for LEGO Star Wars II and BIONICLE Heroes | Their `matching.json`, in a clone made by the build |
+| `/lij2/`, `/lsw2/`, `/bionicle/` | The same page for LEGO Indiana Jones 2, LEGO Star Wars II and BIONICLE Heroes | Their `matching.json`, in a clone made by the build |
 | `/lb1/` | The same page for LB1 | What its `tools/progress.py` works out, in a clone made by the build |
 | `/saga64/` | Planned portable version | |
 | `/how/` | How it works: examples and the matching puzzle | Compiler output kept in `site/how/` |

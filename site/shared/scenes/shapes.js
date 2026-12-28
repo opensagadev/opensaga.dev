@@ -62,6 +62,10 @@ export const crates = () => box(110, 70, rect(4, 34, 44, 36) + rect(52, 40, 34, 
 /** Somebody in a thick coat with the hood up. */
 export const parka = () => box(32, 62, path("M16 1Q24 1 25 9Q25 14 23 16Q28 19 28.500 27L29 38L25 39L25.500 45H6.500L7 39L3 38L3.500 27Q4 19 9 16Q7 14 7 9Q8 1 16 1Z") + path("M8 44H15L14.500 58L16 62H7L8 57ZM17 44H24L24 57L25 62H16.500L17.500 58Z"));
 
+/** A small truck with a crate on it, from behind. */
+export const loader = () => box(120, 150, rect(18, 24, 84, 78) + `<g fill="#4c4726">${rect(22, 28, 76, 70)}</g><path d="M22 28H98V98H22ZM30 90L90 36M22 45H98M22 63H98M22 80H98" fill="none" stroke="#25230f" stroke-width="3.4"/>` + path("M8 102H112V128H8Z")
+  + rect(14, 122, 22, 28, 'rx="4"') + rect(84, 122, 22, 28, 'rx="4"') + [18, 94].map(x => rect(x, 108, 9, 7, 'fill="#ff6a4a"')).join(""));
+
 export const sail = () => box(96, 92, path("M6 74Q48 84 90 72L82 86Q48 92 16 86Z") + line("M44 78V6", 2.4) + path("M48 8Q82 34 86 66Q66 62 48 66Z") + path("M40 18Q22 42 12 66Q28 62 40 65Z") // a small boat with an outrigger
   + line("M20 80L12 90M74 80L82 90M4 90H92", 2) + disc(30, 66, 4) + path("M25 71h10l1 10H24Z"));
 export const pillar = () => box(44, 92, path("M6 92L10 14L18 4L31 2L37 12L40 92Z") + `<path class="cut" d="M10 20L36 16M9 48L38 50M8 72L39 70M30 4L27 16" fill="none" stroke-width="1.6"/>` // an old stone with a sign on it

@@ -35,6 +35,16 @@
         "headline": "exact"
       },
       {
+        "id": "lij2",
+        "game": "The Adventure Continues",
+        "series": "LEGO® Indiana Jones™ 2",
+        "icons": ["windows"],
+        "repo": "opensagadev/lij2",
+        "accent": "#cbd65e",
+        "scene": "depot",
+        "headline": "exact"
+      },
+      {
         "id": "lsw2",
         "game": "The Original Trilogy",
         "series": "LEGO® Star Wars™ II",
