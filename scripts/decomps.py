@@ -90,9 +90,10 @@ def read_saga_pc(report, total=None):
         if not f["target_size"]:
             continue
         unit = next(iter(f["units"]), "")
+        symbol = f.get("symbol", "")  # early reports have only a name
         percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
         state = _state(percent) if unit.startswith("src/") else "l"
-        rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["name"]),
+        rows.append([int(f["address"], 16), f["target_size"], state, undecorate(symbol if "?" in symbol else f["name"]),
                      unit if state != "l" else None, percent])
     rows = _one_per_address(rows)
     totals = _totals(rows, total)
@@ -104,13 +105,20 @@ def read_saga_pc(report, total=None):
 
 
 def read_template(report, total=None):
-    """Windows games from decomp-template-msvc: every function, also those that nobody has started and that have no source file yet."""
+    """Windows games from decomp-template-msvc: every function, also those that nobody has started and that have no source file yet.
+
+    Functions of the libraries have the library's object as their unit, or none for the jumps into a DLL.
+    """
     rows = []
     for f in report["functions"]:
+        unit = next(iter(f["units"]), None)
         percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
-        state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
+        if unit.startswith("src/") if unit else not f["exact_match"]:
+            state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
+        else:
+            state, unit = "l", None
         rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["symbol"]) if "?" in f["symbol"] else f["name"],
-                     next(iter(f["units"]), None), percent])
+                     unit, percent])
     rows = _one_per_address(rows)
     return rows, _totals(rows, total)
 
