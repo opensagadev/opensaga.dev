@@ -113,10 +113,11 @@ def read_template(report, total=None):
     for f in report["functions"]:
         unit = next(iter(f["units"]), None)
         percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
-        if unit.startswith("src/") if unit else not f["exact_match"]:
-            state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
-        else:
+        library = not unit.startswith("src/") if unit else f["exact_match"] or f.get("library", False)
+        if library:
             state, unit = "l", None
+        else:
+            state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
         rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["symbol"]) if "?" in f["symbol"] else f["name"],
                      unit, percent])
     rows = _one_per_address(rows)
