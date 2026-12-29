@@ -18,9 +18,10 @@ class WindowsReportTest(unittest.TestCase):
             function(0x1030, "libcmt.lib:new.obj", "exact", 100),
             function(0x1040, "lib/ogg-vorbis/a.c", "exact", 100),
             function(0x1050, None, "exact", 100),
-            function(0x1060, None, "unknown size", 0, size=None),
+            {**function(0x1060, None, "unwritten", 0), "library": True},
+            function(0x1070, None, "unknown size", 0, size=None),
         ]})
-        self.assertEqual([row[2] for row in rows], ["m", "s", "n", "l", "l", "l"])
+        self.assertEqual([row[2] for row in rows], ["m", "s", "n", "l", "l", "l", "l"])
         self.assertEqual(rows[0][3:5], ["Game::Run", "src/a.cpp"])
         self.assertEqual((totals["matched"], totals["functions"]), (1, 3))
         self.assertAlmostEqual(totals["similar"], 50)
