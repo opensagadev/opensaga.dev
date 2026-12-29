@@ -18,10 +18,6 @@ import tempfile
 from pathlib import Path
 
 
-def _state(percent):
-    return "m" if percent >= 100 else "s" if percent > 0 else "n"
-
-
 def undecorate(symbol):
     """The readable part of an MSVC symbol; anything unusual stays as it is."""
     name = symbol.rsplit(":", 1)[-1] if ":?" in symbol else symbol
@@ -38,34 +34,23 @@ def undecorate(symbol):
     return "::".join(scopes[::-1] + ([special[kind]] if kind else []))
 
 
-def read_saga_pc(report):
-    """Windows: one row per symbol, library code included."""
+def read_windows(report):
+    """Every function, also those that nobody has started and that have no source file yet.
+
+    Functions of the libraries have the library's object as their unit, or none for the jumps into a DLL.
+    """
     rows = []
     for f in report["functions"]:
         if not f["target_size"]:
             continue
-        unit = next(iter(f["units"]), "")
+        unit = next(iter(f["units"]), None)
         percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
-        state = _state(percent) if unit.startswith("src/") else "l"
-        rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["name"]),
-                     unit if state != "l" else None, percent])
-    rows = _one_per_address(rows)
-    totals = _totals(rows)
-    progress = report.get("progress", {})
-    if "game_functions" in progress:
-        totals["functions"] = progress["game_functions"]
-        totals["matched"] = progress["exact_game_functions"]
-    return rows, totals
-
-
-def read_template(report):
-    """Windows games from decomp-template-msvc: every function, also those that nobody has started and that have no source file yet."""
-    rows = []
-    for f in report["functions"]:
-        percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
-        state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
+        if unit.startswith("src/") if unit else not f["exact_match"]:
+            state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
+        else:
+            state, unit = "l", None
         rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["symbol"]) if "?" in f["symbol"] else f["name"],
-                     next(iter(f["units"]), None), percent])
+                     unit, percent])
     rows = _one_per_address(rows)
     return rows, _totals(rows)
 
@@ -110,4 +95,4 @@ def read(decomp, source):
     if decomp["id"] == "lb1":
         return read_lb1(source)
     report = json.loads((source / "matching.json").read_text(encoding="utf-8"))
-    return (read_saga_pc if decomp["id"] == "saga-pc" else read_template)(report)
+    return read_windows(report)
