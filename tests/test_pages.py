@@ -120,6 +120,21 @@ class PagesTest(unittest.TestCase):
                      if tag == "a" and attrs.get("aria-current") == "true"]
             self.assertEqual(games, [current])
 
+    def test_saga_can_have_the_report_of_the_other_games(self):
+        self.report = {
+            "format_version": 4,
+            "functions": [{"name": "Draw(int)", "symbol": "_Z4Drawi", "address": "0x00001000", "units": ["src/a.cpp"],
+                           "target_size": 16, "exact_match": False, "status": "different", "objdiff_percent": 89.8}],
+            "progress": {"fuzzy_coverage_percent": 89.4, "exact_match_percent": 46.86, "executable_match_percent": 11.7,
+                         "exact_functions": 0, "functions": 1},
+        }
+        pages = self.generate()
+        self.assertIn("--fuzzy: 89.40%; --exact: 46.86%", pages["index.html"])
+        page = pages["progress/index.html"]
+        self.assertIn("Code and data, by size", page)
+        self.assertIn("Whole exe match</dt>", page)
+        self.assertEqual([(f["n"], f["p"]) for f in json.loads(re.search(r"const data = (.*);\n", page)[1])["functions"]], [("Draw(int)", 89.8)])
+
     def test_whole_exe_match_is_shown_where_there_is_one(self):
         self.assertNotIn("Whole exe match</dt>", self.generate()["progress/saga-pc/index.html"])
         self.executable = 45.01
