@@ -9,7 +9,7 @@ and record the exact revisions in `build-info.json`.
 | --- | --- | --- |
 | `/` | Landing page with the progress of every game, and FAQ | Each game's committed matching metrics |
 | `/progress/` | Interactive Saga decompilation statistics | `vendor/saga/matching.json` |
-| `/progress/<id>/` | The same explorer for every other game | `matching.json` of `opensagadev/<id>`; lb1's own `tools/progress.py` |
+| `/progress/<id>/` | The same explorer for every other game | `matching.json` of `opensagadev/<id>`; for lb1 its own `tools/progress.py` until it has that file |
 | `/play/` | Experimental Saga WebAssembly player | Bazel build and your own Android OBB |
 | `/nudat/` | nudat archive explorer | Rust library built to WASM and your local DAT/OBB |
 | `/nusave/` | nusave save editor | Rust library built to WASM and your local PC/Android save |

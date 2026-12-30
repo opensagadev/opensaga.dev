@@ -1,7 +1,11 @@
 """Check what the progress pages take from a game's matching.json."""
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from scripts.decomps import read_windows
+from scripts.decomps import read, read_windows
 
 
 def function(address, unit, status, percent, symbol="_name"):
@@ -28,6 +32,12 @@ class WindowsReportTest(unittest.TestCase):
                          {"fuzzy": 61.5, "exact": 40.25, "executable": None, "matched": 2, "functions": 4})
         self.report["progress"]["executable_match_percent"] = 99.5
         self.assertEqual(read_windows(self.report)[1]["executable"], 99.5)
+
+    def test_lb1_uses_its_own_tool_until_it_has_a_report(self):
+        with tempfile.TemporaryDirectory() as source, patch("scripts.decomps.read_lb1", return_value="its own tool"):
+            self.assertEqual(read({"id": "lb1"}, Path(source)), "its own tool")
+            (Path(source) / "matching.json").write_text(json.dumps(self.report))
+            self.assertEqual(read({"id": "lb1"}, Path(source)), read_windows(self.report))
 
 
 if __name__ == "__main__":

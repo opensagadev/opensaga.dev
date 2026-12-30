@@ -155,6 +155,7 @@ def build_windows_payload(rows, totals, row_bytes, cell_bytes):
         "summary": {"bazel_units": len(units)},
     }, row_bytes, cell_bytes)
     payload["metrics"]["executablePercent"] = totals["executable"]
+    payload["metrics"]["codeOnly"] = totals.get("code_only", False)
     return payload
 
 
@@ -273,7 +274,7 @@ def render_progress(decomp, decomps, payload, older):
         links.append(f'<a href="__ROOT__{progress_route(other)}"{current}>{escape(other["short"])}</a>')
     unit_label = ("Build units", "Source compilation units") if older else ("Source files", "C and C++ files")
     # Saga's older report and lb1's tool leave the data out
-    scope = "Code" if older or decomp["id"] == "lb1" else "Code and data"
+    scope = "Code" if older or payload["metrics"]["codeOnly"] else "Code and data"
     executable = "" if payload["metrics"].get("executablePercent") is None else EXECUTABLE_METRIC
     html = HTML_TEMPLATE_PATH.read_text(encoding="utf-8")
     for name, value in (
