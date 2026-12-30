@@ -43,6 +43,8 @@ def _state(percent):
 
 
 def read_saga(report):
+    if "measures" not in report:
+        return read_windows(report)
     """Android: objdiff scores grouped by Bazel translation unit."""
     groups = [(unit["source"], unit["functions"]) for unit in report["units"]]
     groups.append((None, report.get("ambiguous_functions", [])))

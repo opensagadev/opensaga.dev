@@ -26,6 +26,15 @@ class DecompsTest(unittest.TestCase):
             [64, 10, "m", "C::C()", "src/a.cpp"], [96, 10, "s", "half()", "src/a.cpp"], [128, 10, "n", "missing()", None]])
         self.assertEqual((totals["fuzzy"], totals["exact"], totals["functions"]), (85.6, 15.2, 13))
 
+    def test_saga_can_have_the_report_of_the_other_games(self):
+        rows, totals = read_saga({"format_version": 4, "progress": self.PROGRESS, "functions": [
+            {"name": "Draw(int)", "symbol": "_Z4Drawi", "address": "0x000d9470", "units": ["src/a.cpp"], "target_size": 10,
+             "exact_match": False, "status": "different", "objdiff_percent": 89.8},
+            {"name": "mdct_init", "symbol": "mdct_init", "address": "0x000d9480", "units": ["libvorbis.a:mdct.o"], "target_size": 20,
+             "exact_match": True, "status": "exact", "objdiff_percent": 100}]})
+        self.assertEqual([row[2:] for row in rows], [["s", "Draw(int)", "src/a.cpp", 89.8], ["m", "mdct_init", None, 100]])
+        self.assertEqual((totals["fuzzy"], totals["exact"]), (61.5, 40.25))
+
     def test_early_reports_give_only_the_functions(self):
         def function(name, address, unit, size, exact, percent):
             return {"name": name, "address": address, "units": [unit], "target_size": size,
