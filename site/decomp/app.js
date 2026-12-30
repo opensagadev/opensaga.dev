@@ -12,6 +12,7 @@
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const kb = b => b >= 1048576 ? (b / 1048576).toFixed(2) + " MB" : b >= 10240 ? Math.round(b / 1024) + " KB" : num(b) + " B";
   // rounded down, so 100 means nothing is left
+  const percent = x => (x >= 100 ? x : Math.min(x, 99.99)).toFixed(2); // 100.00 only when nothing is left
   const down = (x, d = 0) => (Math.floor(x * 10 ** d) / 10 ** d).toFixed(d);
   const move = (el, keys, opt) => { if (!calm) el.animate(keys, opt); };
   const EASE = "cubic-bezier(.16, 1, .3, 1)";
@@ -42,7 +43,7 @@
   const byAddr = new Map(F.map(f => [f.a, f]));
   const fnHash = /^#0x[0-9a-f]{4,8}$/i; // a link to one function
   const short = f => f.name.split("(")[0].trim();
-  const STATE = { m: "matched", s: "written, not identical", n: "to do", l: "library code" };
+  const STATE = { m: "matched", s: "written, not exact", n: "to do", l: "library code" };
 
   // every game function belongs to a unit: its file, or none that is known. Library code is in none.
   const units = [], unitBy = new Map(), libs = [], libBy = new Map();
@@ -55,15 +56,15 @@
       const lib = key.split("/")[0];
       let l = libBy.get(lib);
       if (!l) libBy.set(lib, l = { name: lib, units: [], bytes: 0, mb: 0, sb: 0, nf: 0, nm: 0 }), libs.push(l);
-      u = { key, lib: l, label: key.slice(lib.length + 1), fns: [], bytes: 0, mb: 0, sb: 0, on: true };
+      u = { key, lib: l, label: key.slice(lib.length + 1), fns: [], bytes: 0, mb: 0, sb: 0, nf: 0, nm: 0, on: true };
       unitBy.set(key, u); units.push(u); l.units.push(u);
     }
     f.u = u; u.fns.push(f);
     for (const x of [u, u.lib]) {
       x.bytes += f.s;
       if (f.st === "m") x.mb += f.s; else x.sb += f.s * f.p / 100;
+      x.nf++; if (f.st === "m") x.nm++;
     }
-    u.lib.nf++; if (f.st === "m") u.lib.nm++;
   }
   const last = l => l.name === "other" ? 1 : 0;
   libs.sort((a, b) => last(a) - last(b) || b.bytes - a.bytes);
@@ -75,9 +76,10 @@
   // --- hero ----------------------------------------------------------------------
   const N = D.totals, done = N.matched === N.functions;
   (function hero() {
-    count($("#pct"), N[D.headline], 1800, v => v.toFixed(2));
-    $("#bar").innerHTML = `<u data-w="${N.exact.toFixed(2)}"></u><u data-w="${(N.similar - N.exact).toFixed(2)}"></u>`;
-    $("#key").innerHTML = (done ? "" : `<span><i class="k-m"></i>identical <b>${N.exact.toFixed(2)}%</b></span><span><i class="k-s"></i>similar</span><span><i></i>to do</span>`) +
+    count($("#pct"), N[D.headline], 1800, percent);
+    $("#bar").innerHTML = `<u data-w="${N.exact.toFixed(2)}"></u><u data-w="${(N.fuzzy - N.exact).toFixed(2)}"></u>`;
+    $("#key").innerHTML = (done ? "" : `<span><i class="k-m"></i>exact match <b>${percent(N.exact)}%</b></span><span><i class="k-s"></i>fuzzy match <b>${percent(N.fuzzy)}%</b></span><span><i></i>to do</span>`) +
+      (N.executable == null ? "" : `<span>whole exe match <b>${percent(N.executable)}%</b></span>`) +
       `<span id="gen">updated ${esc(D.generated)} at <a href="${GH}/commit/${esc(D.sha)}">${esc(D.sha.slice(0, 7))}</a></span>`;
     // the calendar days of the repository, not of the reader
     const date = (t, year) => new Date(t * 1000).toLocaleDateString("en", { month: "short", day: "numeric", year, timeZone: "UTC" });
@@ -87,7 +89,7 @@
       [days, days === 1 ? " day" : " days", finished ? "from first commit to 100%" : "since the first commit",
         finished ? `${date(started)} to ${date(finished, "numeric")}` : `started ${date(started, "numeric")}`],
       [lines, "", "lines of C and C++", `in ${num(files)} files`],
-      [N.matched, "", done ? "functions" : "functions identical", done ? "all identical" : "of " + num(N.functions)],
+      [N.matched, "", done ? "functions" : "exact functions", done ? "all exact" : "of " + num(N.functions)],
     ];
     $("#stats").innerHTML = stats.map(([n, unit, what, more]) => `<div><dt>${num(n)}${unit}</dt><dd><b>${what}</b>${more}</dd></div>`).join("");
     $$("#stats dt").forEach((el, i) => count(el, stats[i][0], 1400, v => num(Math.round(v)) + stats[i][1], 120 * i));
@@ -303,8 +305,7 @@
         const l = g.lib, head = 17 * k;
         ctx.strokeStyle = tint(l.name); ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
         ctx.fillStyle = tint(l.name); ctx.font = "700 12px " + MONO; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-        const s = l.name + "  " + down(100 * (l.mb + l.sb) / l.bytes) + "%";
-        ctx.fillText(clip(s, w - 10, 7.3), Math.max(x, 0) + 6, Math.max(y, 0) + Math.min(head, 17) / 2 + 1);
+        ctx.fillText(clip(l.name, w - 10, 7.3), Math.max(x, 0) + 6, Math.max(y, 0) + Math.min(head, 17) / 2 + 1);
       }
     }
     for (const [f, c, lw] of [[S.pin, pal.accent, 3], [S.hover, "#ffffff", 2]]) {
@@ -335,7 +336,7 @@
     const a = addrOf(row * BPR + col), i = d3.bisector(f => f.a).right(F, a) - 1;
     return i >= 0 && a < F[i].a + F[i].s ? F[i] : null;
   }
-  const describe = f => STATE[f.st] + (f.st === "s" ? ", " + down(f.p, 1) + "% similar" : "");
+  const describe = f => STATE[f.st] + (f.st === "s" ? ", " + down(f.p, 1) + "% fuzzy match" : "");
   cv.addEventListener("pointermove", ev => {
     const f = ev.pointerType === "touch" ? null : at(ev);
     if (f !== S.hover) { S.hover = f; draw(); }
@@ -364,7 +365,7 @@
     history.replaceState(null, "", "#" + addr); // the address bar is the link to what is pinned
     const bits = [
       `<span class="tag ${f.st}">${STATE[f.st]}</span>`, `<code>${addr}</code>`, num(f.s) + " bytes",
-      f.st === "s" ? down(f.p, 1) + "% similar" : "",
+      f.st === "s" ? down(f.p, 1) + "% fuzzy match" : "",
       f.file ? `<a href="${esc(`${GH}/blob/${D.sha}/${f.file}`)}">${esc(f.file)}</a>` : "",
     ].filter(Boolean);
     el.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h4>${esc(f.name)}</h4>` +
@@ -457,7 +458,7 @@
   $("#zo").onclick = () => sel.transition().duration(250).call(zoom.scaleBy, 1 / 1.8);
   $("#zr").onclick = () => sel.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
 
-  $("#legend").innerHTML = `<span>0%<span class="ramp" style="background:linear-gradient(90deg,${d3.range(0, 101, 10).map(i => RAMP[i]).join(",")})"></span>100% identical</span>` +
+  $("#legend").innerHTML = `<span>0%<span class="ramp" style="background:linear-gradient(90deg,${d3.range(0, 101, 10).map(i => RAMP[i]).join(",")})"></span>100%</span>` +
     (F.some(f => f.st === "l") ? `<span><i style="background:${css("--lib")}"></i>library code, not counted</span>` : "");
 
   // search: a name, a file or an address
@@ -482,10 +483,10 @@
 
   // the file tree
   const files = $("#files");
-  const pc = x => down(100 * (x.mb + x.sb) / x.bytes) + "%";
+  const exact = x => `<span class="p" title="exact functions">${num(x.nm)}/${num(x.nf)}</span>`;
   const bar = x => `<span class="bar"><u style="width:${(100 * x.mb / x.bytes).toFixed(1)}%"></u><u style="width:${(100 * x.sb / x.bytes).toFixed(1)}%"></u></span>`;
-  files.innerHTML = libs.map((l, i) => `<details open><summary><input type="checkbox" checked data-l="${i}" aria-label="${esc(l.name)}"><span class="n" data-l="${i}" style="color:${tint(l.name)}">${esc(l.name)}</span><span class="p">${pc(l)}</span>${bar(l)}</summary>` +
-    l.units.map(u => `<label class="f" title="${esc(u.key)}"><input type="checkbox" checked data-u="${units.indexOf(u)}"><span class="n" data-u="${units.indexOf(u)}">${esc(u.label)}</span><span class="p">${pc(u)}</span>${bar(u)}</label>`).join("") + "</details>").join("");
+  files.innerHTML = libs.map((l, i) => `<details open><summary><input type="checkbox" checked data-l="${i}" aria-label="${esc(l.name)}"><span class="n" data-l="${i}" style="color:${tint(l.name)}">${esc(l.name)}</span>${exact(l)}${bar(l)}</summary>` +
+    l.units.map(u => `<label class="f" title="${esc(u.key)}"><input type="checkbox" checked data-u="${units.indexOf(u)}"><span class="n" data-u="${units.indexOf(u)}">${esc(u.label)}</span>${exact(u)}${bar(u)}</label>`).join("") + "</details>").join("");
   function sync() {
     $$("input[data-u]", files).forEach(c => c.checked = units[c.dataset.u].on);
     $$("input[data-l]", files).forEach(c => { const us = libs[c.dataset.l].units, n = us.filter(u => u.on).length; c.checked = n > 0; c.indeterminate = n > 0 && n < us.length; });
@@ -516,38 +517,35 @@
   // --- the climb: history, folders, recently matched -------------------------------------
   const when = t => new Date(t * 1000).toLocaleDateString("en", { month: "short", day: "numeric" });
   function chart() {
-    const svg = d3.select("#chart"), w = $("#chart").clientWidth, h = 320, m = { t: 16, r: 18, b: 28, l: 44 };
-    const hist = D.history.map(([t, similar, exact, n]) => ({ t, similar, exact, n }));
+    const svg = d3.select("#chart"), w = $("#chart").clientWidth, h = 320, m = { t: 16, r: 18, b: 28, l: 50 };
+    const hist = D.history.map(([t, n]) => ({ t, n }));
     svg.selectAll("*").remove();
     if (hist.length < 2) { svg.append("text").attr("x", 12).attr("y", 30).attr("fill", pal.dim).text(hist.length ? "One day so far, so there is no line yet." : "There is no history in this build."); return null; }
     const x = d3.scaleTime().domain(d3.extent(hist, d => d.t * 1000)).range([m.l, w - m.r]);
-    const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
+    const y = d3.scaleLinear().domain([0, N.functions]).range([h - m.b, m.t]);
     svg.attr("viewBox", `0 0 ${w} ${h}`);
     svg.append("defs").html(`<linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${pal.accent}" stop-opacity=".45"/><stop offset="1" stop-color="${pal.accent}" stop-opacity="0"/></linearGradient>`);
     svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(5)).join("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y).attr("y2", y);
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickValues(x.ticks(Math.min(8, w / 90)).filter(t => +d3.timeDay(t) === +t)).tickFormat(d3.timeFormat("%b %-d")).tickSizeOuter(0));
-    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "%").tickSize(0).tickPadding(8)).select(".domain").remove();
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(num).tickSize(0).tickPadding(8)).select(".domain").remove();
     const X = d => x(d.t * 1000), curve = d3.curveMonotoneX;
-    svg.append("path").attr("class", "area").attr("d", d3.area().x(X).y0(y(0)).y1(d => y(d.exact)).curve(curve)(hist));
-    const both = hist.some(d => d.similar != null); // lb1 records identical code only
-    if (both) svg.append("path").attr("class", "line soft").attr("d", d3.line().x(X).y(d => y(d.similar)).curve(curve)(hist));
-    svg.append("path").attr("class", "line").attr("d", d3.line().x(X).y(d => y(d.exact)).curve(curve)(hist));
+    svg.append("path").attr("class", "area").attr("d", d3.area().x(X).y0(y(0)).y1(d => y(d.n)).curve(curve)(hist));
+    svg.append("path").attr("class", "line").attr("d", d3.line().x(X).y(d => y(d.n)).curve(curve)(hist));
     const dot = svg.append("g").attr("class", "at").style("display", "none");
     dot.append("line").attr("y1", m.t).attr("y2", h - m.b);
-    if (both) dot.append("circle").attr("class", "soft").attr("r", 4);
     dot.append("circle").attr("r", 4);
     svg.on("pointermove", e => {
       const at = d3.least(hist, d => Math.abs(X(d) - d3.pointer(e)[0]));
       dot.style("display", null).attr("transform", `translate(${X(at)},0)`);
-      dot.selectAll("circle").data(both ? [at.similar, at.exact] : [at.exact]).attr("cy", y);
+      dot.select("circle").attr("cy", y(at.n));
       key(at);
     }).on("pointerleave", () => { dot.style("display", "none"); key(hist[hist.length - 1]); });
-    const key = d => { $("#chartkey").innerHTML = `<span><i class="k-m"></i>identical <b>${down(d.exact, 1)}%</b></span>${both ? `<span><i class="k-s"></i>similar <b>${down(d.similar, 1)}%</b></span>` : ""}<span id="chartday">${when(d.t)}: ${num(d.n)} functions identical</span>`; };
+    const key = d => { $("#chartkey").innerHTML = `<span id="chartday">${when(d.t)}: ${num(d.n)} of ${num(N.functions)} functions</span>`; };
     key(hist[hist.length - 1]);
-    return $("#chart .line:not(.soft)");
+    return $("#chart .line");
   }
   const stack = x => `<div class="stack"><u data-w="${(100 * x.mb / x.bytes).toFixed(2)}"></u><u data-w="${(100 * x.sb / x.bytes).toFixed(2)}"></u></div>`;
-  $("#libs").innerHTML = libs.map((l, i) => `<button type="button" class="lib" data-l="${i}"><b style="color:${tint(l.name)}">${esc(l.name)}<small>${num(l.nm)} of ${num(l.nf)}</small></b>${stack(l)}<span class="pc">${pc(l)}</span></button>`).join("");
+  $("#libs").innerHTML = libs.map((l, i) => `<button type="button" class="lib" data-l="${i}"><b style="color:${tint(l.name)}">${esc(l.name)}<small>${num(l.nm)} of ${num(l.nf)}</small></b>${stack(l)}</button>`).join("");
   $("#libs").addEventListener("click", e => {
     const el = e.target.closest(".lib");
     if (!el) return;
@@ -572,7 +570,7 @@
     grow(el);
     if (el.contains($("#chart")) && !drawn) {
       drawn = true;
-      const p = chart(); // the line of identical code, or none without a history
+      const p = chart(); // the line of exact functions, or none without a history
       if (p && !calm) { const n = p.getTotalLength(); p.style.strokeDasharray = n; move(p, { strokeDashoffset: [n, 0] }, { duration: 1800, easing: "ease-in-out" }); }
     }
   };

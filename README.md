@@ -121,9 +121,9 @@ announced without a link. To give a decompilation a page here:
 
 1. Nothing to do for the repository: the build clones `opensagadev/<id>`. Only saga and saga-pc are submodules.
 2. Add a reader for its report to `READERS` in `scripts/decomps.py`, and its files to `REPORT`. For a game made from
-   decomp-template-msvc that is `read_template`. A reader returns
-   the functions and the totals; the map, history and lists follow from them.
-3. Add `repo`, `icons` (from `site/shared/assets`), `accent` (the page's color) and `headline` (`similar`
+   decomp-template-msvc that is `read_windows`. A reader returns
+   the functions and the totals, which are the percentages of the repository's README; the map, history and lists follow from them.
+3. Add `repo`, `icons` (from `site/shared/assets`), `accent` (the page's color) and `headline` (`fuzzy`
    or `exact`, the big number) to its entry, and a `scene`: a script in `site/shared/scenes/` that draws behind the
    heading. `backdrop.js` builds a scene from the silhouettes in `shapes.js`, and `?scene=9.8` holds a drawn one at that second.
 4. Run `python3 scripts/people.py` for the names in "Thank you" and their order, now and again whenever somebody new
@@ -138,8 +138,8 @@ bricks are plain: no logo on the studs, no figures, no copies of sets.
 LB1 has no `matching.json`: the build runs its `tools/progress.py --write`, which takes about 20 seconds.
 
 `site/decomp/index.html` and `app.js` are shared by all of them. The page shows
-every function by address or by size, its source once pinned, the share of similar
-and identical code over time, and what was matched recently. The history has the
+every function by address or by size, its source once pinned, the number of
+exact functions over time, and what was matched recently. The history has the
 last report of each day, so the submodules need their full git history.
 
 Regenerate the synthetic nudat example with

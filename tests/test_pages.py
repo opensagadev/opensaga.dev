@@ -26,7 +26,7 @@ class PagesTest(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.output = Path(directory.name) / "site"
-        self.totals = {"similar": 44.536, "exact": 7.25, "matched": 1, "functions": 2, "bytes": 5, "total": 69}
+        self.totals = {"fuzzy": 44.536, "exact": 7.25, "executable": None, "matched": 1, "functions": 2}
 
     def generate(self):
         data = {
@@ -65,10 +65,10 @@ class PagesTest(unittest.TestCase):
     def test_homepage_lists_the_games_with_their_progress(self):
         for percent, expected in ((0, "0.00"), (44.536, "44.54"), (99.999, "99.99"), (100, "100.00")):
             with self.subTest(percent=percent):
-                self.totals["similar"] = percent
+                self.totals["fuzzy"] = percent
                 home = self.generate()["index.html"]
-                self.assertIn(f"<b>{expected}%</b><span>similar</span>", home)
-                self.assertEqual(home.count("<b>100.00%</b><span>identical</span>"), 2)
+                self.assertIn(f"<b>{expected}%</b><span>fuzzy match</span>", home)
+                self.assertEqual(home.count("<b>100.00%</b><span>exact match</span>"), 2)
         cards = home[home.index('id="decomp"'):]
         order = [cards.index(text) for text in ('href="./saga-pc/"', 'href="./lb1/"', 'href="./lij1/"', 'href="./lij2/"', 'href="./lsw2/"', 'href="./bionicle/"', 'href="./saga/"',
                                                 'href="./saga64/"', 'href="./nudat/"', 'href="./nusave/"')]

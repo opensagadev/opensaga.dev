@@ -154,7 +154,7 @@ h3 { margin: 0 0 12px; font: 600 15px/1.3 var(--sans); }
 .tree header input:focus { border-color: var(--accent); }
 #files { overflow: auto; padding: 6px 6px 10px; flex: 1; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #files details { margin-bottom: 2px; }
-#files summary, #files .f { display: grid; grid-template-columns: 16px minmax(0, 1fr) 42px; gap: 7px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+#files summary, #files .f { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 7px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
 #files summary { font-weight: 700; list-style: none; position: sticky; top: -6px; background: var(--panel); z-index: 1; padding-top: 7px; padding-bottom: 7px; }
 #files summary::-webkit-details-marker { display: none; }
 #files summary:hover, #files .f:hover { background: var(--panel2); }
@@ -188,11 +188,10 @@ h3 { margin: 0 0 12px; font: 600 15px/1.3 var(--sans); }
 #chart .grid line { stroke: var(--line); stroke-dasharray: 2 4; }
 #chart .area { fill: url(#fade); }
 #chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
-.lib { display: grid; grid-template-columns: 124px minmax(0, 1fr) 62px; gap: 12px; align-items: center; padding: 9px 6px; border-radius: var(--r2); cursor: pointer; width: 100%; border: 0; background: none; text-align: left; }
+.lib { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 12px; align-items: center; padding: 9px 6px; border-radius: var(--r2); cursor: pointer; width: 100%; border: 0; background: none; text-align: left; }
 .lib:hover { background: var(--panel2); }
 .lib b { font: 600 14px var(--mono); }
 .lib small { display: block; color: var(--dim); font-size: 11.5px; font-family: var(--sans); font-weight: 400; }
-.lib .pc { text-align: right; font: 600 15px/1 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
 .stack { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: var(--todo); }
 .stack u { display: block; height: 100%; width: 0; background: var(--good); } .stack u + u { background: var(--stub); }
 
@@ -385,7 +384,7 @@ h3 { margin: 0 0 12px; font: 600 15px/1.3 var(--sans); }
   .zoom button { padding: 8px 14px; }
   .tree .mini { padding: 6px 12px; }
   .tree header input { font-size: 16px; } /* smaller and iOS zooms the page on focus */
-  .lib { grid-template-columns: 118px minmax(0, 1fr) 52px; }
+  .lib { grid-template-columns: 118px minmax(0, 1fr); }
   .rec { grid-template-columns: 102px minmax(0, 1fr); }
 }
 

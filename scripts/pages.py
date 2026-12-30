@@ -21,6 +21,7 @@ SHARED_DIRECTORY = SITE_DIRECTORY / "shared"
 DECOMP_DIRECTORY = SITE_DIRECTORY / "decomp"
 AIS = {name for name, _ in TOOLS}
 # Addresses from before every project had its own page
+LABELS = {"exact": "exact match", "fuzzy": "fuzzy match"}
 MOVED = {"progress": "../saga/", "play": "../saga/?play#play"}
 
 
@@ -101,9 +102,9 @@ def render_card(project, payload):
     if payload:
         totals = payload["totals"]
         value = percent(totals[project["headline"]])
-        label = "similar" if project["headline"] == "similar" else "identical"
+        label = LABELS[project["headline"]]
         bar = (f'<div class="bar"><u style="width: {totals["exact"]:.2f}%"></u>'
-               f'<u style="width: {totals["similar"] - totals["exact"]:.2f}%"></u></div>')
+               f'<u style="width: {totals["fuzzy"] - totals["exact"]:.2f}%"></u></div>')
         body = (f'{bar}<div class="big"><b>{value}%</b><span>{label}</span>'
                 f'<span class="count">{totals["matched"]:,} of {totals["functions"]:,} functions</span></div>')
     else:
@@ -163,7 +164,7 @@ def render_decomp(project, totals):
     page = page.replace("<!--__PLAY_BUTTON__-->", button)
     page = page.replace("<!--__SCENE__-->", render_scene(project["scene"], "../")).replace("<!--__PLATFORM__-->", _icons(project)).replace("<!--__TITLE__-->", _title(project))
     for name, value in (
-        ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project.get("series", "")), ("LABEL", "similar" if project["headline"] == "similar" else "identical"),
+        ("NAME", project["id"]), ("GAME", project["game"]), ("SERIES", project.get("series", "")), ("LABEL", LABELS[project["headline"]]),
         ("PLATFORM", project["icons"][0].title()), ("REPO", project["repo"]), ("ACCENT", project["accent"]),
         ("HEADLINE", percent(totals[project["headline"]])),
     ):

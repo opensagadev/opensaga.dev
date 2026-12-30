@@ -5,10 +5,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.decomps import _source, build_data, read_lij1, read_saga, read_saga_pc, undecorate
+from scripts.decomps import _finished, build_data, read_lij1, read_saga, read_windows, undecorate
 
 
 class DecompsTest(unittest.TestCase):
+    PROGRESS = {"fuzzy_coverage_percent": 61.5, "exact_match_percent": 40.25, "exact_functions": 1, "functions": 3}
+
     def test_saga_keeps_the_official_measures_and_one_row_per_address(self):
         def function(name, address, percent):
             return {"demangled_name": name, "address": address, "size": 10, "match_percent": percent}
@@ -22,9 +24,9 @@ class DecompsTest(unittest.TestCase):
         })
         self.assertEqual([row[:5] for row in rows], [
             [64, 10, "m", "C::C()", "src/a.cpp"], [96, 10, "s", "half()", "src/a.cpp"], [128, 10, "n", "missing()", None]])
-        self.assertEqual((totals["similar"], totals["exact"], totals["functions"], totals["total"]), (85.6, 15.2, 13, 40))
+        self.assertEqual((totals["fuzzy"], totals["exact"], totals["functions"]), (85.6, 15.2, 13))
 
-    def test_saga_pc_draws_library_code_without_counting_it(self):
+    def test_early_reports_give_only_the_functions(self):
         def function(name, address, unit, size, exact, percent):
             return {"name": name, "address": address, "units": [unit], "target_size": size,
                     "exact_match": exact, "objdiff_percent": percent}
@@ -35,10 +37,9 @@ class DecompsTest(unittest.TestCase):
             function("_memcpy", "0x00401040", "lib/libcmt", 50, True, 100.0),
             function("Unsized", "0x00401080", "src/a.cpp", None, False, None),
         ]}
-        rows, totals = read_saga_pc(report)
-        self.assertEqual([row[2] for row in rows], ["m", "s", "l"])
-        self.assertEqual((totals["matched"], totals["functions"], totals["total"], totals["exact"]), (1, 2, 40, 75))
-        self.assertEqual(read_saga_pc(report, total=60)[1]["exact"], 50)
+        rows, totals = read_windows(report)
+        self.assertEqual([row[2] for row in rows], ["m", "s", "m"])
+        self.assertEqual(totals, {"matched": 2, "functions": 3})
 
     def test_lij1_counts_what_its_own_tool_found(self):
         rows, totals = read_lij1({
@@ -47,28 +48,30 @@ class DecompsTest(unittest.TestCase):
             "scores": {"4160": 40.0},
         })
         self.assertEqual([row[2:4] for row in rows], [["m", "f()"], ["l", "FUN_00001020"], ["s", "g()"], ["n", "h()"], ["n", "FUN_000010a0"]])
-        self.assertEqual((totals["matched"], totals["functions"], totals["total"], totals["exact"]), (1, 4, 120, 25))
+        self.assertEqual(totals, {"matched": 1, "functions": 4})
 
     def test_lij1_lists_what_nobody_has_started_in_its_report(self):
         def function(name, address, units, size, status, percent):
             return {"name": name, "symbol": f"?{name}@C@@QAEXXZ" if units else "", "address": address, "units": units, "target_size": size,
                     "exact_match": status == "exact", "status": status, "objdiff_percent": percent}
 
-        rows, totals = read_lij1({"progress": {}, "functions": [
+        rows, totals = read_lij1({"format_version": 4, "progress": self.PROGRESS, "functions": [
             function("f", "0x00001000", ["src/a.cpp"], 30, "exact", 100.0), function("g", "0x00001040", ["src/a.cpp"], 50, "different", 40.0),
             function("fun_00001080", "0x00001080", [], 20, "unwritten", 0.0)]})
         self.assertEqual([row[2:5] for row in rows], [["m", "C::f", "src/a.cpp"], ["s", "C::g", "src/a.cpp"], ["n", "fun_00001080", None]])
-        self.assertEqual((totals["functions"], totals["exact"], totals["similar"]), (3, 30, 50))
+        self.assertEqual(totals, {"fuzzy": 61.5, "exact": 40.25, "executable": None, "matched": 1, "functions": 3})
 
     def test_lb1_comes_from_its_own_tool(self):
         report = {
-            "sha": "abc", "total": 40, "units": ["src/a.cpp"],
-            "bytes": {"matched": 30}, "counts": {"matched": 1, "untouched": 1},
+            "sha": "abc", "exe": {"file": [45, 100]}, "units": ["src/a.cpp"],
             "functions": [[4096, 30, "m", "f()", 0], [4128, 10, "u"]],
             "history": [[86400, "a", 0, 0, 0], [90000, "b", 1, 10, 0], [200000, "c", 1, 30, 0]],
         }
+        measures = {"fuzzy_match_percent": 80, "matched_code_percent": 75, "matched_functions": 1, "total_functions": 2}
+
         def write(command, **_):
             (Path(command[-1]) / "data.json").write_text(json.dumps(report))
+            (Path(command[-1]) / "report.json").write_text(json.dumps({"measures": measures}))
 
         with patch("subprocess.run", side_effect=write), tempfile.TemporaryDirectory() as tree:
             (Path(tree) / "src/game").mkdir(parents=True)
@@ -76,16 +79,15 @@ class DecompsTest(unittest.TestCase):
             (Path(tree) / "src/notes.md").write_text("no code\n")
             data = build_data({"id": "lb1", "repo": "wasdhjklxyz/lb1", "headline": "exact"}, Path(tree))
         self.assertEqual(data["functions"], [[4096, 30, "m", "f()", 0], [4128, 10, "n", "FUN_00001020"]])
-        self.assertEqual((data["totals"]["exact"], data["totals"]["functions"], data["sha"]), (75, 2, "abc"))
-        self.assertEqual(data["history"], [[90000, None, 25, 1], [200000, None, 75, 1]])  # the last of each day
+        self.assertEqual((data["totals"], data["sha"]), ({"fuzzy": 80, "exact": 75, "executable": 45, "matched": 1, "functions": 2}, "abc"))
+        self.assertEqual(data["history"], [[90000, 1], [200000, 1]])  # the last of each day
         self.assertEqual(data["source"], {"started": 86400, "finished": None, "files": 1, "lines": 2})
         self.assertEqual(data["recent"], [[90000, "b", 1, 10, []]])
 
     def test_a_finished_game_ends_on_its_first_complete_day(self):
-        points = [[1, 50, 50, 1], [2, 100, 100, 2], [3, 100, 100, 2]]
-        with tempfile.TemporaryDirectory() as tree:
-            self.assertEqual(_source(Path(tree), 0, points, {"matched": 2, "functions": 2})["finished"], 2)
-            self.assertIsNone(_source(Path(tree), 0, points, {"matched": 2, "functions": 3})["finished"])
+        points = [(1, 1, 2), (2, 2, 2), (3, 2, 2)]
+        self.assertEqual(_finished(points, {"matched": 2, "functions": 2}), 2)
+        self.assertIsNone(_finished(points, {"matched": 2, "functions": 3}))
 
     def test_undecorate(self):
         for symbol, name in (
