@@ -132,25 +132,27 @@ def build_windows_payload(rows, totals, row_bytes, cell_bytes):
     """The same browser payload for a game that scripts/decomps.py read."""
     start, end = rows[0][0], max(row[0] + row[1] for row in rows)
     units = {}
-    for address, size, state, name, unit, percent in rows:
+    for address, size, name, unit, percent in rows:
         units.setdefault(unit and unit.removeprefix("src/"), []).append({
             "address": address, "size": size, "demangled_name": name, "name": name,
-            "match_percent": None if state == "l" else percent,
+            "match_percent": percent,
         })
     unassigned = units.pop(None, [])
-    return build_payload({
+    payload = build_payload({
         "text": {"address": start, "size": end - start},
         "sections": [],
         "units": [{"name": name, "functions": functions} for name, functions in units.items()],
         "unassigned_functions": unassigned,
         "measures": {
-            "fuzzy_match_percent": totals["similar"],
+            "fuzzy_match_percent": totals["fuzzy"],
             "matched_functions": totals["matched"],
             "total_functions": totals["functions"],
             "matched_code_percent": totals["exact"],
         },
         "summary": {"bazel_units": len(units)},
     }, row_bytes, cell_bytes)
+    payload["metrics"]["executablePercent"] = totals["executable"]
+    return payload
 
 
 def format_percent(value):
@@ -161,6 +163,7 @@ def format_percent(value):
 SITE_DIRECTORY = Path(__file__).resolve().parents[1] / "site"
 SHARED_DIRECTORY = SITE_DIRECTORY / "shared"
 HTML_TEMPLATE_PATH = SITE_DIRECTORY / "apps/progress/index.html"
+EXECUTABLE_METRIC = '<div><dt>Whole exe match</dt><dd id="executable-stat">-</dd><small>The same bytes in the linked file</small></div>'
 
 
 COI_SERVICE_WORKER = r"""if (typeof window === "undefined") {
@@ -250,7 +253,7 @@ def render_home_progress(decomps, payloads):
         for name, value in (
             ("ID", decomp["id"]),
             ("TITLE", escape(home_title(decomp, decomps))),
-            ("SIMILAR", format_percent(metrics["fuzzyMatchPercent"])),
+            ("FUZZY", format_percent(metrics["fuzzyMatchPercent"])),
             ("EXACT", format_percent(metrics["matchedCodePercent"])),
             ("ROUTE", progress_route(decomp)),
         ):
@@ -266,12 +269,17 @@ def render_progress(decomp, decomps, payload):
         current = ' aria-current="true"' if other is decomp else ""
         links.append(f'<a href="__ROOT__{progress_route(other)}"{current}>{escape(other["short"])}</a>')
     unit_label = ("Build units", "Source compilation units") if decomp["id"] == "saga" else ("Source files", "C and C++ files")
+    # Android's report and lb1's tool leave the data out
+    scope = "Code" if decomp["id"] in ("saga", "lb1") else "Code and data"
+    executable = "" if payload["metrics"].get("executablePercent") is None else EXECUTABLE_METRIC
     html = HTML_TEMPLATE_PATH.read_text(encoding="utf-8")
     for name, value in (
         ("<!--__GAMES__-->", "\n".join(links)),
         ("__TITLE__", escape(decomp["title"])),
         ("__BUILD__", escape(decomp["build"])),
         ("__REPOSITORY__", f"https://github.com/opensagadev/{decomp['id']}"),
+        ("__SCOPE__", scope),
+        ("<!--__EXECUTABLE__-->", executable),
         ("__UNIT_LABEL__", unit_label[0]),
         ("__UNIT_NOTE__", unit_label[1]),
     ):

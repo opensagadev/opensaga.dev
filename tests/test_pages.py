@@ -51,14 +51,16 @@ class PagesTest(unittest.TestCase):
             "summary": {"bazel_units": 1},
         }
 
+        self.executable = None
+
     def generate(self):
         self.report_path.write_text(json.dumps(self.report), encoding="utf-8")
         rows = [
-            [8192, 256, "m", "windows_function", "src/example.cpp", 100],
-            [8448, 128, "n", "unwritten_function", None, 0],
-            [8576, 128, "l", "library_function", None, 0],
+            [8192, 256, "windows_function", "src/example.cpp", 100],
+            [8448, 128, "unwritten_function", None, 0],
+            [8576, 128, "library_function", None, None],
         ]
-        totals = {"similar": 66.67, "exact": 66.67, "matched": 1, "functions": 2}
+        totals = {"fuzzy": 66.67, "exact": 50.5, "executable": self.executable, "matched": 1, "functions": 2}
         generate_site(self.report_path, self.output, 512, 512, {"saga-pc": (rows, totals)})
         assets = self.output.parent / "assets"
         assets.mkdir(exist_ok=True)
@@ -96,12 +98,12 @@ class PagesTest(unittest.TestCase):
                 home = self.generate()["index.html"]
                 bars = [attrs for tag, attrs in PageElements(home).elements if attrs.get("class") == "split-progress"]
                 self.assertEqual([bar["id"] for bar in bars], ["saga-progress", "saga-pc-progress"])
-                self.assertEqual(bars[0]["style"], f"--similar: {expected}%; --exact: 7.25%")
+                self.assertEqual(bars[0]["style"], f"--fuzzy: {expected}%; --exact: 7.25%")
                 self.assertIn(f"{expected}%", home)
 
     def test_unfinished_game_never_shows_100_percent(self):
         self.report["measures"]["fuzzy_match_percent"] = 99.999
-        self.assertIn('--similar: 99.99%', self.generate()["index.html"])
+        self.assertIn('--fuzzy: 99.99%', self.generate()["index.html"])
 
     def test_every_game_has_its_own_explorer(self):
         pages = self.generate()
@@ -117,6 +119,14 @@ class PagesTest(unittest.TestCase):
             games = [attrs["href"] for tag, attrs in PageElements(pages[name]).elements
                      if tag == "a" and attrs.get("aria-current") == "true"]
             self.assertEqual(games, [current])
+
+    def test_whole_exe_match_is_shown_where_there_is_one(self):
+        self.assertNotIn("Whole exe match</dt>", self.generate()["progress/saga-pc/index.html"])
+        self.executable = 45.01
+        pages = self.generate()
+        self.assertIn("Whole exe match</dt>", pages["progress/saga-pc/index.html"])
+        self.assertIn('"executablePercent":45.01', pages["progress/saga-pc/index.html"])
+        self.assertNotIn("Whole exe match</dt>", pages["progress/index.html"])
 
     def test_separates_home_progress_and_player(self):
         pages = self.generate()

@@ -1,11 +1,11 @@
 """Read each game's committed progress for the progress pages.
 
-A reader returns the game's functions as rows of [address, size, state, name, unit, percent] and the totals:
+A reader returns the game's functions as rows of [address, size, name, unit, percent] and the totals:
 
-    state    m = identical, s = written but not identical, n = not started,
-             l = library code, which is drawn but not counted
-    unit     path of the source file, or None when it is not known
-    percent  how similar the compiled function is, 0 to 100
+    unit        path of the source file, or None when it has none
+    percent     how similar the compiled function is, 0 to 100, or None when it is not compared
+    fuzzy, exact, executable    the three percentages of the repository's README, never worked out here;
+                executable is None as long as nobody compares the linked program
 """
 
 from __future__ import annotations
@@ -35,65 +35,45 @@ def undecorate(symbol):
 
 
 def read_windows(report):
-    """Every function, also those that nobody has started and that have no source file yet.
-
-    Functions of the libraries have the library's object as their unit, or none for the jumps into a DLL.
-    """
+    """Every function, also those that nobody has started. Those of the libraries have no source file."""
     rows = []
     for f in report["functions"]:
-        if not f["target_size"]:
-            continue
-        unit = next(iter(f["units"]), None)
-        percent = 100 if f["exact_match"] else min(f.get("objdiff_percent") or 0, 99.99)
-        library = not unit.startswith("src/") if unit else f["exact_match"] or f.get("library", False)
-        if library:
-            state, unit = "l", None
-        else:
-            state = "m" if f["exact_match"] else "n" if f["status"] == "unwritten" else "s"
-        rows.append([int(f["address"], 16), f["target_size"], state, undecorate(f["symbol"]) if "?" in f["symbol"] else f["name"],
-                     unit, percent])
-    rows = _one_per_address(rows)
-    return rows, _totals(rows)
+        unit = next(iter(f["units"]), "")
+        rows.append([int(f["address"], 16), f["target_size"], undecorate(f["symbol"]) if "?" in f["symbol"] else f["name"],
+                     unit if unit.startswith("src/") else None, 100 if f["exact_match"] else min(f["objdiff_percent"], 99.99)])
+    progress = report["progress"]
+    return rows, {
+        "fuzzy": progress["fuzzy_coverage_percent"],
+        "exact": progress["exact_match_percent"],
+        "executable": progress.get("executable_match_percent"),
+        "matched": progress["exact_functions"],
+        "functions": progress["functions"],
+    }
 
 
 def read_lb1(source):
-    """lb1's own tool works its progress out from the annotations in src/."""
+    """lb1 has no matching.json yet: its own tool writes the same numbers in another form."""
     with tempfile.TemporaryDirectory() as output:
         subprocess.run([sys.executable, "tools/progress.py", "--write", output], cwd=source, check=True, stdout=subprocess.DEVNULL)
-        report = json.loads((Path(output) / "data.json").read_text(encoding="utf-8"))
+        data = json.loads((Path(output) / "data.json").read_text(encoding="utf-8"))
+        measures = json.loads((Path(output) / "report.json").read_text(encoding="utf-8"))["measures"]
     rows = []
-    for address, size, state, *rest in report["functions"]:
+    for address, size, state, *rest in data["functions"]:
         name, unit = (rest + [None, None])[:2]
-        rows.append([address, size, "m" if state == "m" else "n", name or f"FUN_{address:08x}",
-                     report["units"][unit] if isinstance(unit, int) else unit, 100 if state == "m" else 0])
-    return rows, _totals(rows)
-
-
-def _one_per_address(rows):
-    """Aliases share an address: keep the best one, with a source file if any has it."""
-    best = {}
-    for row in rows:
-        kept = best.get(row[0])
-        if kept is None or (row[5], row[4] is not None) > (kept[5], kept[4] is not None):
-            best[row[0]] = row
-    return [best[address] for address in sorted(best)]
-
-
-def _totals(rows):
-    game = [row for row in rows if row[2] != "l"]
-    matched = [row for row in game if row[2] == "m"]
-    total = sum(row[1] for row in game)
-    return {
-        "similar": sum(row[1] * row[5] for row in game) / total,
-        "exact": 100 * sum(row[1] for row in matched) / total,
-        "matched": len(matched),
-        "functions": len(game),
+        rows.append([address, size, name or f"FUN_{address:08x}", data["units"][unit] if isinstance(unit, int) else unit,
+                     {"m": 100, "l": None}.get(state, 0)])
+    done, size = data["exe"]["file"]
+    return rows, {
+        "fuzzy": measures["fuzzy_match_percent"],
+        "exact": measures["matched_code_percent"],
+        "executable": 100 * done / size,
+        "matched": measures["matched_functions"],
+        "functions": measures["total_functions"],
     }
 
 
 def read(decomp, source):
-    """The rows and totals of a game from a checkout of its repository."""
+    """The functions of a game and the numbers that its repository gives, from a checkout of it."""
     if decomp["id"] == "lb1":
         return read_lb1(source)
-    report = json.loads((source / "matching.json").read_text(encoding="utf-8"))
-    return read_windows(report)
+    return read_windows(json.loads((source / "matching.json").read_text(encoding="utf-8")))
