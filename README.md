@@ -135,7 +135,7 @@ The front page shows brick-built worlds instead. `art/worlds.py` renders them wi
 only when they change. What moves is rendered too, as a sheet of pictures that `site/shared/worlds.js` plays. The
 bricks are plain: no logo on the studs, no figures, no copies of sets.
 
-LB1 has no `matching.json`: the build runs its `tools/progress.py --write`, which takes about 20 seconds.
+Until LB1 has a `matching.json`, the build takes its numbers from its `tools/progress.py --write` (about 20 seconds), and the history always.
 
 `site/decomp/index.html` and `app.js` are shared by all of them. The page shows
 every function by address or by size, its source once pinned, the number of

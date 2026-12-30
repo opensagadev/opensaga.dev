@@ -197,7 +197,7 @@ def _finished(points, totals):
 
 
 def from_lb1(decomp, source):
-    """lb1's own tool works its progress out from the annotations in src/, with the history."""
+    """lb1's own tool has the history, and also the progress as long as there is no matching.json."""
     with tempfile.TemporaryDirectory() as output:
         subprocess.run([sys.executable, "tools/progress.py", "--write", output], cwd=source, check=True, stdout=subprocess.DEVNULL)
         report = json.loads((Path(output) / "data.json").read_text(encoding="utf-8"))
@@ -216,6 +216,8 @@ def from_lb1(decomp, source):
         "matched": measures["matched_functions"], "functions": measures["total_functions"],
     }
     finished = _finished([(stamp, functions, totals["functions"]) for stamp, functions in sorted(days.values())], totals)
+    if (source / "matching.json").is_file():
+        rows, totals = read_windows(json.loads((source / "matching.json").read_text(encoding="utf-8")))
     points = sorted(days.values())
     recent = [[now[0], now[1], now[2] - before[2], now[3] - before[3], []]
               for before, now in zip(report["history"], report["history"][1:]) if now[2] > before[2]]
