@@ -52,7 +52,7 @@ def read_windows(report):
 
 
 def read_lb1(source):
-    """lb1 has no matching.json yet: its own tool writes the same numbers in another form."""
+    """Until lb1 has a matching.json, its own tool writes the same numbers in another form, without the data."""
     with tempfile.TemporaryDirectory() as output:
         subprocess.run([sys.executable, "tools/progress.py", "--write", output], cwd=source, check=True, stdout=subprocess.DEVNULL)
         data = json.loads((Path(output) / "data.json").read_text(encoding="utf-8"))
@@ -69,11 +69,12 @@ def read_lb1(source):
         "executable": 100 * done / size,
         "matched": measures["matched_functions"],
         "functions": measures["total_functions"],
+        "code_only": True,
     }
 
 
 def read(decomp, source):
     """The functions of a game and the numbers that its repository gives, from a checkout of it."""
-    if decomp["id"] == "lb1":
+    if decomp["id"] == "lb1" and not (source / "matching.json").is_file():
         return read_lb1(source)
     return read_windows(json.loads((source / "matching.json").read_text(encoding="utf-8")))
