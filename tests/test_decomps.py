@@ -4,28 +4,30 @@ import unittest
 from scripts.decomps import read_windows
 
 
-def function(address, unit, status, percent, size=16, symbol="_name"):
-    return {"name": "name", "symbol": symbol, "address": f"{address:#010x}", "units": [unit] if unit else [], "target_size": size,
+def function(address, unit, status, percent, symbol="_name"):
+    return {"name": "name", "symbol": symbol, "address": f"{address:#010x}", "units": [unit] if unit else [], "target_size": 16,
             "exact_match": status == "exact", "status": status, "objdiff_percent": percent}
 
 
 class WindowsReportTest(unittest.TestCase):
-    def test_libraries_are_drawn_but_not_counted(self):
-        rows, totals = read_windows({"functions": [
+    def setUp(self):
+        self.report = {"functions": [
             function(0x1000, "src/a.cpp", "exact", 100, symbol="?Run@Game@@QAEXXZ"),
-            function(0x1010, "src/a.cpp", "different", 50),
+            function(0x1010, "src/a.cpp", "different", 100),
             function(0x1020, None, "unwritten", 0),
             function(0x1030, "libcmt.lib:new.obj", "exact", 100),
-            function(0x1040, "lib/ogg-vorbis/a.c", "exact", 100),
-            function(0x1050, None, "exact", 100),
-            {**function(0x1060, None, "unwritten", 0), "library": True},
-            function(0x1070, None, "unknown size", 0, size=None),
-        ]})
-        self.assertEqual([row[2] for row in rows], ["m", "s", "n", "l", "l", "l", "l"])
-        self.assertEqual(rows[0][3:5], ["Game::Run", "src/a.cpp"])
-        self.assertEqual((totals["matched"], totals["functions"]), (1, 3))
-        self.assertAlmostEqual(totals["similar"], 50)
-        self.assertAlmostEqual(totals["exact"], 100 / 3)
+        ], "progress": {"fuzzy_coverage_percent": 61.5, "exact_match_percent": 40.25, "exact_functions": 2, "functions": 4}}
+
+    def test_every_function_is_on_the_map(self):
+        rows, _ = read_windows(self.report)
+        self.assertEqual([row[2:] for row in rows], [
+            ["Game::Run", "src/a.cpp", 100], ["name", "src/a.cpp", 99.99], ["name", None, 0], ["name", None, 100]])
+
+    def test_the_totals_are_the_repository_s_own(self):
+        self.assertEqual(read_windows(self.report)[1],
+                         {"fuzzy": 61.5, "exact": 40.25, "executable": None, "matched": 2, "functions": 4})
+        self.report["progress"]["executable_match_percent"] = 99.5
+        self.assertEqual(read_windows(self.report)[1]["executable"], 99.5)
 
 
 if __name__ == "__main__":

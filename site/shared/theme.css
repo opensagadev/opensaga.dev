@@ -12,7 +12,7 @@
   --accent: #654395;
   --accent-soft: #f0edf5;
   --accent-text: #fff;
-  --accent-similar: color-mix(in srgb, var(--accent) 45%, var(--page));
+  --accent-fuzzy: color-mix(in srgb, var(--accent) 45%, var(--page));
   --blue: #4c78a8;
   --gold: #be7e0d;
   --button: var(--accent);
@@ -33,7 +33,7 @@
     --surface-raised: #242524; --text: #e8e8e3; --muted: #ababa4;
     --ui-border: #393b38; --ui-border-strong: #595c56;
     --accent: #b9a1db; --accent-soft: #312c39; --accent-text: #211735;
-    --accent-similar: color-mix(in srgb, var(--accent) 60%, var(--page));
+    --accent-fuzzy: color-mix(in srgb, var(--accent) 60%, var(--page));
     --button-text: #211735; --blue: #88b0de; --gold: #e8b42b;
     --success: #78c7a9; --danger: #f493a4; --row: #30384b;
     --surface-raised: #242524; --shadow: none;
@@ -111,8 +111,8 @@ input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent);
 .home-progress-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; font-size: 13px; }
 .home-progress-heading h3 { margin: 0; font-size: 13px; font-weight: 400; }
 .home-progress-heading span { font: 600 18px var(--mono); color: var(--accent); }
-/* One bar: the exact part of the code, then the part that is only similar. */
-.split-progress { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--exact), var(--accent-similar) var(--exact) var(--similar), var(--ui-border) var(--similar)); }
+/* One bar: the exact part of the code, then the rest of what lines up. */
+.split-progress { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--exact), var(--accent-fuzzy) var(--exact) var(--fuzzy), var(--ui-border) var(--fuzzy)); }
 .site-subtitle + .home-progress { margin-top: 16px; }
 .home-progress + .home-progress { margin-top: 0; border-top: 0; }
 .home-progress-links { display: flex; gap: 20px; margin-top: 10px; font-size: 14px; }
@@ -127,7 +127,7 @@ input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent);
 /* Progress: compact summary and a larger, screen-height workspace. */
 .progress-overview { margin-bottom: 28px; }
 .progress-overview .site-title { font-size: 30px; }
-.progress-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 24px 0 16px; padding: 20px 24px; background: var(--surface); border-radius: 8px; }
+.progress-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; margin: 24px 0 16px; padding: 20px 24px; background: var(--surface); border-radius: 8px; }
 .progress-metrics > div { padding: 0; }
 .progress-metrics dt { color: var(--muted); font-size: 11px; font-weight: 600; }
 .progress-metrics dd { margin: 5px 0 0; font-size: 24px; font-weight: 600; line-height: 1.35; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }

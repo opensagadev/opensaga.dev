@@ -88,8 +88,14 @@
           <p>A matching decompilation aims to recreate readable source code that compiles into exactly the same machine code as the original game. Doing this helps us verify that our reconstruction has exactly the same behavior as the original.</p>
         </details>
         <details>
-          <summary>What do "similar" and "identical" mean?</summary>
-          <p>Every function is compared with the original, instruction by instruction. "Similar" gives it credit for the part that lines up. "Identical" only counts functions whose machine code is exactly the same, so it is always the lower number.</p>
+          <summary>What do the percentages mean?</summary>
+          <p>Every game has the same three, taken from its repository:</p>
+          <ul>
+            <li><strong>Fuzzy match</strong> is the share of the original's code and data that lines up with ours. A function that differs counts for the part that is the same. This is the number on this page, and the whole length of the bar.</li>
+            <li><strong>Exact match</strong> only counts functions and variables that are the original's byte for byte. This is the part of the bar in the strong colour.</li>
+            <li><strong>Whole exe match</strong> compares the finished program with the original file, byte by byte. It is there once a game can be linked.</li>
+          </ul>
+          <p>Some of the games count only code so far, without data.</p>
         </details>
         <details>
           <summary>Does this project use AI?</summary>

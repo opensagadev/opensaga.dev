@@ -40,8 +40,9 @@
                     <!--__GAMES__-->
                 </nav>
                 <dl class="progress-metrics">
-                    <div><dt>Code similarity</dt><dd id="fuzzy-stat">-</dd><small>Weighted instruction match</small></div>
-                    <div><dt>Exact code</dt><dd id="code-stat">-</dd><small>Byte-for-byte matching code</small></div>
+                    <div><dt>Fuzzy match</dt><dd id="fuzzy-stat">-</dd><small>__SCOPE__, by size</small></div>
+                    <div><dt>Exact match</dt><dd id="code-stat">-</dd><small>Byte for byte the same</small></div>
+                    <!--__EXECUTABLE__-->
                     <div><dt>Matched functions</dt><dd id="function-stat">-</dd><small>Fully matching / total</small></div>
                     <div><dt>__UNIT_LABEL__</dt><dd id="unit-stat">-</dd><small>__UNIT_NOTE__</small></div>
                 </dl>
@@ -122,11 +123,13 @@
         const formatPercent = value => `${(value >= 100 ? value : Math.min(value, 99.99)).toFixed(2)}%`;
         document.getElementById("fuzzy-stat").textContent = formatPercent(data.metrics.fuzzyMatchPercent);
         document.getElementById("code-stat").textContent = formatPercent(data.metrics.matchedCodePercent);
+        const executableStat = document.getElementById("executable-stat");
+        if (executableStat) executableStat.textContent = formatPercent(data.metrics.executablePercent);
         const overallProgress = document.getElementById("overall-progress");
-        overallProgress.style.setProperty("--similar", `${data.metrics.fuzzyMatchPercent}%`);
+        overallProgress.style.setProperty("--fuzzy", `${data.metrics.fuzzyMatchPercent}%`);
         overallProgress.style.setProperty("--exact", `${data.metrics.matchedCodePercent}%`);
         overallProgress.setAttribute("aria-label",
-            `${formatPercent(data.metrics.fuzzyMatchPercent)} similar, ${formatPercent(data.metrics.matchedCodePercent)} exact`);
+            `Fuzzy match ${formatPercent(data.metrics.fuzzyMatchPercent)}, exact match ${formatPercent(data.metrics.matchedCodePercent)}`);
         document.getElementById("function-stat").textContent = `${data.metrics.matchedFunctions.toLocaleString()} / ${data.metrics.totalFunctions.toLocaleString()}`;
         document.getElementById("unit-stat").textContent = data.metrics.units.toLocaleString();
         const unitVisibility = new Uint8Array(data.units.length);
