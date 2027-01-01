@@ -70,34 +70,31 @@ class DecompsTest(unittest.TestCase):
         self.assertEqual([row[2:5] for row in rows], [["m", "C::f", "src/a.cpp"], ["s", "C::g", "src/a.cpp"], ["n", "fun_00001080", None]])
         self.assertEqual(totals, {"fuzzy": 61.5, "exact": 40.25, "executable": None, "matched": 1, "functions": 3})
 
-    def test_lb1_comes_from_its_own_tool(self):
-        report = {
-            "sha": "abc", "exe": {"file": [45, 100]}, "units": ["src/a.cpp"],
-            "functions": [[4096, 30, "m", "f()", 0], [4128, 10, "u"]],
-            "history": [[86400, "a", 0, 0, 0], [90000, "b", 1, 10, 0], [200000, "c", 1, 30, 0]],
-        }
-        measures = {"fuzzy_match_percent": 80, "matched_code_percent": 75, "matched_functions": 1, "total_functions": 2}
+    def test_lb1_has_its_history_from_its_own_site(self):
+        report = {"sha": "abc", "counts": {"matched": 1, "unknown": 1},
+                  "history": [[86400, "a", 0, 0, 0], [90000, "b", 1, 10, 0], [200000, "c", 1, 30, 0]]}
+        commands = []
 
         def write(command, **_):
+            commands.append(command[1:-1])
             (Path(command[-1]) / "data.json").write_text(json.dumps(report))
-            (Path(command[-1]) / "report.json").write_text(json.dumps({"measures": measures}))
 
         with patch("subprocess.run", side_effect=write), tempfile.TemporaryDirectory() as tree:
             (Path(tree) / "src/game").mkdir(parents=True)
             (Path(tree) / "src/game/a.cpp").write_text("int a;\nint b;\n")
             (Path(tree) / "src/notes.md").write_text("no code\n")
-            decomp = {"id": "lb1", "repo": "wasdhjklxyz/lb1", "headline": "exact"}
-            data = build_data(decomp, Path(tree))
             (Path(tree) / "matching.json").write_text(json.dumps({"format_version": 4, "progress": self.PROGRESS, "functions": [
                 {"name": "g", "symbol": "g", "address": "0x00001000", "units": ["src/game/a.cpp"], "target_size": 30, "exact_match": True}]}))
-            newer = build_data(decomp, Path(tree))
-        self.assertEqual(data["functions"], [[4096, 30, "m", "f()", 0], [4128, 10, "n", "FUN_00001020"]])
-        self.assertEqual((data["totals"], data["sha"]), ({"fuzzy": 80, "exact": 75, "executable": 45, "matched": 1, "functions": 2}, "abc"))
+            decomp = {"id": "lb1", "repo": "opensagadev/lb1", "headline": "exact"}
+            data = build_data(decomp, Path(tree))
+            (Path(tree) / "site").mkdir()
+            (Path(tree) / "site/build.py").touch()
+            self.assertEqual(build_data(decomp, Path(tree)), data)
+        self.assertEqual(commands, [["tools/progress.py", "--write"], [str(Path(tree) / "site/build.py")]])
+        self.assertEqual((data["totals"]["exact"], data["sha"], data["functions"]), (40.25, "abc", [[4096, 30, "m", "g", 0]]))
         self.assertEqual(data["history"], [[90000, 1], [200000, 1]])  # the last of each day
         self.assertEqual(data["source"], {"started": 86400, "finished": None, "files": 1, "lines": 2})
         self.assertEqual(data["recent"], [[90000, "b", 1, 10, []]])
-        self.assertEqual((newer["totals"]["exact"], newer["functions"]), (40.25, [[4096, 30, "m", "g", 0]]))
-        self.assertEqual((newer["history"], newer["source"]), (data["history"], data["source"]))
 
     def test_a_finished_game_ends_on_its_first_complete_day(self):
         points = [(1, 1, 2), (2, 2, 2), (3, 2, 2)]
