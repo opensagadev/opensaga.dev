@@ -197,28 +197,18 @@ def _finished(points, totals):
 
 
 def from_lb1(decomp, source):
-    """lb1's own tool has the history, and also the progress as long as there is no matching.json."""
+    """The progress is in matching.json as everywhere, the history comes from the code of lb1's own site."""
+    site = source / "site/build.py"
+    command = [str(site)] if site.is_file() else ["tools/progress.py", "--write"]  # where it was until lb1's PR 837
     with tempfile.TemporaryDirectory() as output:
-        subprocess.run([sys.executable, "tools/progress.py", "--write", output], cwd=source, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, *command, output], cwd=source, check=True, stdout=subprocess.DEVNULL)
         report = json.loads((Path(output) / "data.json").read_text(encoding="utf-8"))
-        measures = json.loads((Path(output) / "report.json").read_text(encoding="utf-8"))["measures"]
-    rows = []
-    for address, size, state, *rest in report["functions"]:
-        name, unit = (rest + [None, None])[:2]
-        rows.append([address, size, {"u": "n"}.get(state, state), name or f"FUN_{address:08x}",
-                     report["units"][unit] if isinstance(unit, int) else unit])
+    rows, totals = read_windows(json.loads((source / "matching.json").read_text(encoding="utf-8")))
     days = {}
     for stamp, _, functions, *_ in report["history"]:
         days[time.strftime("%F", time.gmtime(stamp))] = [stamp, functions]
-    done, size = report["exe"]["file"]
-    totals = {
-        "fuzzy": measures["fuzzy_match_percent"], "exact": measures["matched_code_percent"], "executable": 100 * done / size,
-        "matched": measures["matched_functions"], "functions": measures["total_functions"],
-    }
-    finished = _finished([(stamp, functions, totals["functions"]) for stamp, functions in sorted(days.values())], totals)
-    if (source / "matching.json").is_file():
-        rows, totals = read_windows(json.loads((source / "matching.json").read_text(encoding="utf-8")))
     points = sorted(days.values())
+    finished = _finished([(stamp, functions, sum(report["counts"].values())) for stamp, functions in points], totals)
     recent = [[now[0], now[1], now[2] - before[2], now[3] - before[3], []]
               for before, now in zip(report["history"], report["history"][1:]) if now[2] > before[2]]
     # Its history starts with the first commit
